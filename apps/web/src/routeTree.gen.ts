@@ -27,6 +27,7 @@ import { Route as Tdt4160FormelarkRouteImport } from './routes/tdt4160/formelark
 import { Route as Tdt4160NotaterRouteImport } from './routes/tdt4160/notater'
 import { Route as Tdt4160OvRouteImport } from './routes/tdt4160/ov'
 import { Route as Tdt4160RiscvRouteImport } from './routes/tdt4160/riscv'
+import { Route as Tdt4160SamlebandRouteImport } from './routes/tdt4160/samleband'
 import { Route as Ttk4115IndexRouteImport } from './routes/ttk4115/index'
 import { Route as Ttk4115EksamenerRouteImport } from './routes/ttk4115/eksamener'
 import { Route as Ttk4115FlervalgRouteImport } from './routes/ttk4115/flervalg'
@@ -144,6 +145,11 @@ const Tdt4160OvRoute = Tdt4160OvRouteImport.update({
 const Tdt4160RiscvRoute = Tdt4160RiscvRouteImport.update({
   id: '/riscv',
   path: '/riscv',
+  getParentRoute: () => Tdt4160RouteRoute,
+} as any)
+const Tdt4160SamlebandRoute = Tdt4160SamlebandRouteImport.update({
+  id: '/samleband',
+  path: '/samleband',
   getParentRoute: () => Tdt4160RouteRoute,
 } as any)
 const Ttk4115IndexRoute = Ttk4115IndexRouteImport.update({
@@ -304,6 +310,7 @@ export interface FileRoutesByFullPath {
   '/tdt4160/notater': typeof Tdt4160NotaterRouteWithChildren
   '/tdt4160/ov': typeof Tdt4160OvRoute
   '/tdt4160/riscv': typeof Tdt4160RiscvRoute
+  '/tdt4160/samleband': typeof Tdt4160SamlebandRoute
   '/ttk4115/eksamener': typeof Ttk4115EksamenerRoute
   '/ttk4115/flervalg': typeof Ttk4115FlervalgRoute
   '/ttk4115/formelark': typeof Ttk4115FormelarkRoute
@@ -347,6 +354,7 @@ export interface FileRoutesByTo {
   '/tdt4160/formelark': typeof Tdt4160FormelarkRoute
   '/tdt4160/ov': typeof Tdt4160OvRoute
   '/tdt4160/riscv': typeof Tdt4160RiscvRoute
+  '/tdt4160/samleband': typeof Tdt4160SamlebandRoute
   '/ttk4115/eksamener': typeof Ttk4115EksamenerRoute
   '/ttk4115/flervalg': typeof Ttk4115FlervalgRoute
   '/ttk4115/formelark': typeof Ttk4115FormelarkRoute
@@ -395,6 +403,7 @@ export interface FileRoutesById {
   '/tdt4160/notater': typeof Tdt4160NotaterRouteWithChildren
   '/tdt4160/ov': typeof Tdt4160OvRoute
   '/tdt4160/riscv': typeof Tdt4160RiscvRoute
+  '/tdt4160/samleband': typeof Tdt4160SamlebandRoute
   '/ttk4115/eksamener': typeof Ttk4115EksamenerRoute
   '/ttk4115/flervalg': typeof Ttk4115FlervalgRoute
   '/ttk4115/formelark': typeof Ttk4115FormelarkRoute
@@ -445,6 +454,7 @@ export interface FileRouteTypes {
     | '/tdt4160/notater'
     | '/tdt4160/ov'
     | '/tdt4160/riscv'
+    | '/tdt4160/samleband'
     | '/ttk4115/eksamener'
     | '/ttk4115/flervalg'
     | '/ttk4115/formelark'
@@ -488,6 +498,7 @@ export interface FileRouteTypes {
     | '/tdt4160/formelark'
     | '/tdt4160/ov'
     | '/tdt4160/riscv'
+    | '/tdt4160/samleband'
     | '/ttk4115/eksamener'
     | '/ttk4115/flervalg'
     | '/ttk4115/formelark'
@@ -535,6 +546,7 @@ export interface FileRouteTypes {
     | '/tdt4160/notater'
     | '/tdt4160/ov'
     | '/tdt4160/riscv'
+    | '/tdt4160/samleband'
     | '/ttk4115/eksamener'
     | '/ttk4115/flervalg'
     | '/ttk4115/formelark'
@@ -702,6 +714,13 @@ declare module '@tanstack/react-router' {
       path: '/riscv'
       fullPath: '/tdt4160/riscv'
       preLoaderRoute: typeof Tdt4160RiscvRouteImport
+      parentRoute: typeof Tdt4160RouteRoute
+    }
+    '/tdt4160/samleband': {
+      id: '/tdt4160/samleband'
+      path: '/samleband'
+      fullPath: '/tdt4160/samleband'
+      preLoaderRoute: typeof Tdt4160SamlebandRouteImport
       parentRoute: typeof Tdt4160RouteRoute
     }
     '/ttk4115/': {
@@ -949,6 +968,7 @@ interface Tdt4160RouteRouteChildren {
   Tdt4160NotaterRoute: typeof Tdt4160NotaterRouteWithChildren
   Tdt4160OvRoute: typeof Tdt4160OvRoute
   Tdt4160RiscvRoute: typeof Tdt4160RiscvRoute
+  Tdt4160SamlebandRoute: typeof Tdt4160SamlebandRoute
   Tdt4160IndexRoute: typeof Tdt4160IndexRoute
   Tdt4160EksamenIdRoute: typeof Tdt4160EksamenIdRoute
   Tdt4160TemaIdRoute: typeof Tdt4160TemaIdRoute
@@ -966,6 +986,7 @@ const Tdt4160RouteRouteChildren: Tdt4160RouteRouteChildren = {
   Tdt4160NotaterRoute: Tdt4160NotaterRouteWithChildren,
   Tdt4160OvRoute: Tdt4160OvRoute,
   Tdt4160RiscvRoute: Tdt4160RiscvRoute,
+  Tdt4160SamlebandRoute: Tdt4160SamlebandRoute,
   Tdt4160IndexRoute: Tdt4160IndexRoute,
   Tdt4160EksamenIdRoute: Tdt4160EksamenIdRoute,
   Tdt4160TemaIdRoute: Tdt4160TemaIdRoute,

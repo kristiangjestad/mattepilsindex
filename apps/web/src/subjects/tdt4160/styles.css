@@ -1515,3 +1515,45 @@ td.dp-v { display: table-cell; }
   .af-table .af-input { width: auto; field-sizing: content; }
 }
 .af-table .af-fasit { display: block; padding: 2px 4px 0; }
+
+/* ── Samlebånd (components/Pipeline.tsx) ─────────────────── */
+.pl-settings { gap: 8px 18px; }
+.pl-settings label, .pl-quiz label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.875rem; }
+.pl-settings select, .pl-quiz input {
+  max-width: 100%; min-width: 0; color: var(--ink); background: var(--paper); border: 1px solid var(--btn-line);
+  border-radius: var(--r); padding: 4px 7px; font: inherit;
+}
+.pl-settings input { accent-color: var(--accent); }
+.pl-quiz { display: grid; gap: 8px; }
+.pl-quiz input { width: 5em; }
+.pl-quiz p, .pl-legend { margin: 0; }
+.pl-correct { color: var(--kan); }
+.pl-incorrect { color: var(--nei); }
+.pl-details, .pl-legend { font-size: 0.8125rem; color: var(--muted); }
+.pl-details summary { width: fit-content; color: var(--ink); cursor: pointer; }
+.pl-details ol, .pl-details ul { margin: 5px 0; padding-inline-start: 2em; }
+.pl-controls output { color: var(--ink); font: 600 0.8125rem var(--mono); }
+.pl-svg { min-width: 860px; }
+.pl-latch { fill: var(--well); stroke: var(--pencil-soft); }
+.pl-latch.on { fill: var(--hl); stroke: var(--accent); }
+.pl-stage.on > rect { stroke: var(--accent); }
+.pl-stage.pl-flush > rect { stroke: var(--nei); stroke-dasharray: 4 2; }
+.pl-stage.pl-hold > rect { stroke: var(--usikker); stroke-width: 2; }
+.pl-stage-name { font: 700 13px var(--mono); fill: var(--strong); }
+.pl-asm { font: 600 11px var(--mono); fill: var(--ink); }
+.pl-stage-status { font-size: 10px; fill: var(--muted); }
+.pl-forward:not(.on) .dp-wire { stroke-dasharray: 4 3; }
+
+.pl-timeline { position: relative; max-width: 100%; }
+.pl-timeline .dp-table { width: max-content; min-width: 100%; }
+.pl-timeline :is(th, td) { min-width: 3em; padding: 3px 6px; text-align: center; font: 600 0.75rem var(--mono); white-space: nowrap; }
+.pl-timeline th:first-child {
+  position: sticky; z-index: 1; inset-inline-start: 0; text-align: left; color: var(--ink);
+  background: var(--paper); border-inline-end: 1px solid var(--line);
+}
+.pl-timeline .dp-link { font-size: inherit; }
+.pl-timeline .pl-current { background: var(--well); box-shadow: inset 2px 0 var(--accent), inset -2px 0 var(--accent); }
+.pl-timeline .pl-cell-stage { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--paper)); }
+.pl-timeline .pl-cell-hold { color: var(--ink); background: color-mix(in srgb, var(--usikker) 25%, var(--paper)); }
+.pl-timeline .pl-cell-flush { color: var(--nei); background: color-mix(in srgb, var(--nei) 12%, var(--paper)); }
+.pl-timeline .pl-cell-bubble, .pl-timeline .pl-bubble-label { color: var(--muted); font-weight: 400; }

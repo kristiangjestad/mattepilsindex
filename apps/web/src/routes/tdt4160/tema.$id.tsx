@@ -5,6 +5,7 @@ import { Md } from '#/shared/components/Md'
 import { Tex } from '#/shared/components/Tex'
 import { useHydrated } from '#/shared/state/store'
 import { Datapath } from '#/subjects/tdt4160/components/Datapath'
+import { Pipeline } from '#/subjects/tdt4160/components/Pipeline'
 import { QuestionItem } from '#/subjects/tdt4160/components/Question'
 import { Multicycle } from '#/subjects/tdt4160/components/Multicycle'
 import { Dot, Progress, Win } from '#/subjects/tdt4160/components/ui'
@@ -50,6 +51,7 @@ function TopicPage({ topic }: { topic: Topic }) {
         <nav className="chips" aria-label="Hopp til">
           {topic.id === '3' && <a href="#datasti" className="chip">Datasti</a>}
           {topic.id === '4' && <a href="#flersykel" className="chip">Flersykel</a>}
+          {topic.id === '5' && <a href="#samleband" className="chip">Samlebånd</a>}
           <a href="#notater" className="chip">Notater</a>
           <a href="#sporsmal" className="chip">Spørsmål</a>
           {topic.formulas.length > 0 && <a href="#formler" className="chip">Formler</a>}
@@ -78,6 +80,18 @@ function TopicPage({ topic }: { topic: Topic }) {
       {topic.id === '4' && (
         <Win title="Flersykelprosessoren fra kont 2026" icon="chip" id="flersykel" className="ux-anchor">
           <Multicycle />
+        </Win>
+      )}
+
+      {topic.id === '5' && (
+        <Win
+          title="Femstegs samlebånd"
+          icon="chip"
+          id="samleband"
+          className="ux-anchor"
+          menu={<Link to="/tdt4160/samleband">Åpne på egen side</Link>}
+        >
+          <Pipeline />
         </Win>
       )}
 

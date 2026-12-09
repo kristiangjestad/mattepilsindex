@@ -174,6 +174,12 @@ function Prioritert() {
                 </Link>
               </li>
               <li>
+                <Link to="/tdt4160/samleband" className="icon-tile">
+                  <Icon name="chip" large />
+                  <span className="icon-name">Samlebånd</span>
+                </Link>
+              </li>
+              <li>
                 <Link to="/tdt4160/riscv" className="icon-tile">
                   <Icon name="computer" large />
                   <span className="icon-name">Kjør RISC-V</span>

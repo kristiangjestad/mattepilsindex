@@ -33,6 +33,7 @@
 //  ui:motivasjon-vist   number         da popupen etter tre feil på rad sist ble vist (components/Motivation.tsx, maks én gang i timen)
 //  ui:datasti             'utforsk' | 'kontroll' | 'baklengs'   modusen i datastien på T3 (components/Datapath.tsx)
 //  ui:flersykel           'utforsk' | 'kontroll' | 'baklengs'   modusen i flersykelprosessoren på T4 (components/Multicycle.tsx)
+//  ui:samleband           'utforsk' | 'ov'   modusen i samlebåndet på T5 (components/Pipeline.tsx)
 import { createFileStore } from '#/shared/state/files'
 import type { SeenState } from '#/shared/video/watch'
 import { createStore } from '#/shared/state/store'

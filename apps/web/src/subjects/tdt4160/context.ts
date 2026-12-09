@@ -13,6 +13,7 @@ import { fieldGrid, tierInfo, type AnswerField, type Exam, type Problem, type Ti
 import { drills } from './lib/drill'
 import { occurrences, problemsOfTopic, relevanceInfo } from './lib/exams'
 import { allSteps, controlTable, mcSignals, stepName } from './lib/multicycle'
+import { assembly, branchLabel, pipelineExamples, pipelineRules } from './lib/pipeline'
 
 type Link = ContextTools['link']
 
@@ -77,6 +78,9 @@ function topicMd(t: Topic, link: Link) {
       : t.id === '4'
         ? 'Siden har en interaktiv flersykelprosessor (datastien fra kont 2026 og ordinær 2024, egen tegning) for add, sub, and, or, srl, lw og sw. «Utforsk» går sykel for sykel og viser ledningene, kontrollordet og de interne registrene PC, IR, MDR, A, B og ALUOut ved slutten av hver sykel. «Sett kontrollordet» lar studenten fylle ut PCWrite, IorD, MemRead, MemWrite, IRWrite, MemToReg, RegWrite, ALUSrcA og ALUSrcB for hver sykel og retter med regelen fra kont 2026 (0,25 per riktig signal). «Finn steget» går motsatt vei. Samme diagram står på /flersykel.'
         : '',
+    t.id === '5'
+      ? `Det interaktive ${link('samlebåndet', '/samleband')} viser stans, bobler, tømming og fremoversending sykel for sykel. Modusen «Tell sykler» lar studenten beregne totalen selv.`
+      : '',
     section('Læringsutbytte', t.goals.map((g) => `### ${g.id} ${g.title}\n\n${bullets(g.items)}`).join('\n\n')),
     t.notes,
     section('Formler', t.formulas.map((f) => `${f.name}:\n\n$$${f.tex}$$`).join('\n\n')),
@@ -272,6 +276,29 @@ export const context = defineContext({
               '\n\nR-type: hent, dekod, utfør, skriv tilbake (4 sykler). lw: hent, dekod, adresse, les, skriv tilbake (5). sw: hent, dekod, adresse, skriv minnet (4). MDR har ingen skriveaktivering og er udefinert i sykler der minnet ikke leses.',
           ),
           `Notatene står på ${link('T4 Flersykelprosessor', '/tema/4')}. Enkeltsykelprosessoren er på ${link('Datasti', '/datasti')}.`,
+        ),
+    },
+    {
+      path: '/samleband',
+      title: 'Samlebånd',
+      summary: 'Interaktiv femstegsprosessor og øving på syklustelling.',
+      render: (_, { link }) =>
+        join(
+          'Velg program, fremoversending og om hopp avgjøres i EX eller ID. «Utforsk» viser IF, ID, EX, MEM og WB per sykel, med stans, bobler, tømming og operandene sendt fra EX/MEM eller MEM/WB. «Tell sykler» (?modus=ov) retter antall sykler fra første IF til siste WB.',
+          section('Antakelser', bullets(pipelineRules)),
+          section('Eksempler', pipelineExamples.map(({ label, about, program }) => join(
+            `### ${label}`,
+            about,
+            [
+              ...Object.entries(program.registers ?? {}).map(([register, value]) => `x${register} = ${value}`),
+              ...Object.entries(program.memory ?? {}).map(([address, value]) => `Minne[${address}] = ${value}`),
+            ].join(', '),
+            ['```asm', ...program.code.map((ins, pc) => {
+              const target = program.code.some((branch) => branch.op === 'beq' && branch.target === pc)
+              return `${target ? `${branchLabel(pc)}: ` : ''}${assembly(ins)}`
+            }), '```'].join('\n'),
+          )).join('\n\n')),
+          `Se ${link('T5 Samlebåndsprosessorer', '/tema/5')} og ${link('k26 oppgave 5', '/eksamen/k26')}. Med fremoversending bruker løkkeeksempelet 35 sykler i EX og 32 i ID. Omstokking sparer fire sykler i begge oppsett.`,
         ),
     },
     {
