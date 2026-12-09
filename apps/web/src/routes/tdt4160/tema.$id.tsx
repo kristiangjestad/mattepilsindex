@@ -1,6 +1,7 @@
 // Ett tema: notater, kontrollspørsmål, formler og eksamensoppgavene i temaet.
 // Markdown-versjonen står i src/subjects/tdt4160/context.ts (samme sti).
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { Md } from '#/shared/components/Md'
 import { Tex } from '#/shared/components/Tex'
 import { useHydrated } from '#/shared/state/store'
@@ -16,6 +17,13 @@ import { taskTypes } from '#/subjects/tdt4160/data/tasktypes'
 import type { Topic } from '#/subjects/tdt4160/data/types'
 import { problemsOfTopic, relevanceInfo } from '#/subjects/tdt4160/lib/exams'
 import { questionKey, useLevels } from '#/subjects/tdt4160/lib/store'
+
+/** Det interaktive diagrammet til temaet. Det står under teorien i full bredde, med en lenke fra notatene. */
+const tools: Partial<Record<string, { title: string; name: string; chip: string; anchor: string; page: '/tdt4160/datasti' | '/tdt4160/flersykel' | '/tdt4160/samleband'; el: ReactNode }>> = {
+  '3': { title: 'Datastien i P&H figur 4.21', name: 'datastien', chip: 'Datasti', anchor: 'datasti', page: '/tdt4160/datasti', el: <Datapath /> },
+  '4': { title: 'Flersykelprosessoren fra kont 2026', name: 'flersykelprosessoren', chip: 'Flersykel', anchor: 'flersykel', page: '/tdt4160/flersykel', el: <Multicycle /> },
+  '5': { title: 'Femstegs samlebånd', name: 'samlebåndet', chip: 'Samlebånd', anchor: 'samleband', page: '/tdt4160/samleband', el: <Pipeline /> },
+}
 
 export const Route = createFileRoute('/tdt4160/tema/$id')({
   loader: ({ params }) => {
@@ -42,6 +50,7 @@ function TopicPage({ topic }: { topic: Topic }) {
   const i = topics.indexOf(topic)
   const prev = topics[i - 1]
   const next = topics[i + 1]
+  const tool = tools[topic.id]
 
   return (
     <>
@@ -49,13 +58,15 @@ function TopicPage({ topic }: { topic: Topic }) {
         <p className="lede">{topic.short}</p>
         <Progress done={known} total={topic.questions.length} label="Kontrollspørsmål du kan" />
         <nav className="chips" aria-label="Hopp til">
-          {topic.id === '3' && <a href="#datasti" className="chip">Datasti</a>}
-          {topic.id === '4' && <a href="#flersykel" className="chip">Flersykel</a>}
-          {topic.id === '5' && <a href="#samleband" className="chip">Samlebånd</a>}
           <a href="#notater" className="chip">Notater</a>
           <a href="#sporsmal" className="chip">Spørsmål</a>
           {topic.formulas.length > 0 && <a href="#formler" className="chip">Formler</a>}
           <a href="#eksamensoppgaver" className="chip">Eksamensoppgaver</a>
+          {tool && (
+            <a href={`#${tool.anchor}`} className="chip">
+              {tool.chip}
+            </a>
+          )}
         </nav>
         {types.length > 0 && (
           <div className="chips" aria-label="Oppgavetyper i temaet">
@@ -71,36 +82,17 @@ function TopicPage({ topic }: { topic: Topic }) {
         )}
       </Win>
 
-      {topic.id === '3' && (
-        <Win title="Datastien i P&H figur 4.21" icon="chip" id="datasti" className="ux-anchor">
-          <Datapath />
-        </Win>
-      )}
-
-      {topic.id === '4' && (
-        <Win title="Flersykelprosessoren fra kont 2026" icon="chip" id="flersykel" className="ux-anchor">
-          <Multicycle />
-        </Win>
-      )}
-
-      {topic.id === '5' && (
-        <Win
-          title="Femstegs samlebånd"
-          icon="chip"
-          id="samleband"
-          className="ux-anchor"
-          menu={<Link to="/tdt4160/samleband">Åpne på egen side</Link>}
-        >
-          <Pipeline />
-        </Win>
-      )}
-
       <div className="cols">
         <div className="stack">
           <Win title="Notater" icon="notepad" id="notater" className="ux-anchor">
             <div className="sunken">
               <Md>{topic.notes}</Md>
             </div>
+            {tool && (
+              <p className="tool-callout">
+                Prøv det selv: <a href={`#${tool.anchor}`}>{tool.name} nederst på siden</a> eller <Link to={tool.page}>på egen side</Link>.
+              </p>
+            )}
           </Win>
           <Win title={`Kontrollspørsmål (${topic.questions.length})`} icon="question" id="sporsmal" className="ux-anchor">
             <div className="sunken">
@@ -186,6 +178,12 @@ function TopicPage({ topic }: { topic: Topic }) {
           </Win>
         </div>
       </div>
+
+      {tool && (
+        <Win title={tool.title} icon="chip" id={tool.anchor} className="ux-anchor" menu={<Link to={tool.page}>Åpne på egen side</Link>}>
+          {tool.el}
+        </Win>
+      )}
 
       <div className="prevnext">
         {prev ? (

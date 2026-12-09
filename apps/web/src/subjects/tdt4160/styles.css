@@ -596,6 +596,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
 .select { font-size: 0.875rem; padding: 3px 6px; min-height: 30px; max-width: 100%; min-width: 0; }
 .row > label { max-width: 100%; }
 .prevnext { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.tool-callout { margin: 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--well); border-radius: 0 var(--r) var(--r) 0; font-size: 0.875rem; }
 .prevnext .btn { white-space: normal; text-align: left; }
 .empty { padding: 16px; text-align: center; color: var(--muted); }
 .section-title { font-family: var(--display); font-size: 1.5rem; font-weight: 400; letter-spacing: -0.01em; line-height: 1.3; }
