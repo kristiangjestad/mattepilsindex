@@ -32,6 +32,7 @@
 //  ui:video-bredde         number         bredden på videospilleren i piksler, 0 er normal (components/ResizablePlayer.tsx)
 //  ui:motivasjon-vist   number         da popupen etter tre feil på rad sist ble vist (components/Motivation.tsx, maks én gang i timen)
 //  ui:datasti             'utforsk' | 'kontroll' | 'baklengs'   modusen i datastien på T3 (components/Datapath.tsx)
+//  ui:flersykel           'utforsk' | 'kontroll' | 'baklengs'   modusen i flersykelprosessoren på T4 (components/Multicycle.tsx)
 import { createFileStore } from '#/shared/state/files'
 import type { SeenState } from '#/shared/video/watch'
 import { createStore } from '#/shared/state/store'
