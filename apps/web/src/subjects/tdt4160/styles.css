@@ -1369,6 +1369,24 @@ td.dp-v { display: table-cell; }
 .dp-answers { gap: 8px; }
 .dp-answers .btn.is-right { background: color-mix(in srgb, var(--kan) 16%, var(--paper)); border-color: var(--kan); color: var(--strong); opacity: 1; }
 .dp-answers .btn.is-wrong { background: color-mix(in srgb, var(--nei) 14%, var(--paper)); border-color: var(--nei); opacity: 1; }
+
+/* ── Flersykelprosessoren (components/Multicycle.tsx), i tillegg til dp-* ── */
+.mc-table { min-width: 34rem; }
+.mc-table thead th { border-top: 0; }
+.mc-table tbody tr { cursor: pointer; }
+.mc-table tbody tr:hover { background: var(--hover); }
+.mc-table tr.is-now { background: var(--hl); }
+.mc-table tr.is-later td { opacity: 0.45; }
+.mc-step { font-family: var(--font); font-weight: 500; color: var(--muted); margin-left: 4px; }
+.mc-reg { font: 0.8125rem var(--mono); white-space: nowrap; }
+.mc-reg.is-changed { color: var(--accent); font-weight: 700; }
+.mc-reg.is-unknown { color: var(--muted); font-style: italic; }
+.mc-note { margin: 6px 0 0; font-size: 0.8125rem; }
+.mc-why { margin: 10px 0 0; padding-left: 1.1em; font-size: 0.875rem; display: flex; flex-direction: column; gap: 3px; }
+.mc-why b { font-family: var(--mono); font-size: 0.8125rem; }
+.mc-cycles { flex-wrap: wrap; align-self: flex-start; }
+.mc-cycles button:disabled { opacity: 0.4; cursor: default; }
+.dp-svg .mc-note-svg { font-size: 13px; }
 @media (prefers-reduced-motion: reduce) {
   .dp-flow { animation: none; display: none; }
   .dp-badge.is-wrong, .dp-pill { animation: none; }

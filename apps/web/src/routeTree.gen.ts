@@ -22,6 +22,7 @@ import { Route as Tdt4110OvRouteImport } from './routes/tdt4110/ov'
 import { Route as Tdt4160IndexRouteImport } from './routes/tdt4160/index'
 import { Route as Tdt4160DatastiRouteImport } from './routes/tdt4160/datasti'
 import { Route as Tdt4160FlashkortRouteImport } from './routes/tdt4160/flashkort'
+import { Route as Tdt4160FlersykelRouteImport } from './routes/tdt4160/flersykel'
 import { Route as Tdt4160FormelarkRouteImport } from './routes/tdt4160/formelark'
 import { Route as Tdt4160NotaterRouteImport } from './routes/tdt4160/notater'
 import { Route as Tdt4160OvRouteImport } from './routes/tdt4160/ov'
@@ -118,6 +119,11 @@ const Tdt4160DatastiRoute = Tdt4160DatastiRouteImport.update({
 const Tdt4160FlashkortRoute = Tdt4160FlashkortRouteImport.update({
   id: '/flashkort',
   path: '/flashkort',
+  getParentRoute: () => Tdt4160RouteRoute,
+} as any)
+const Tdt4160FlersykelRoute = Tdt4160FlersykelRouteImport.update({
+  id: '/flersykel',
+  path: '/flersykel',
   getParentRoute: () => Tdt4160RouteRoute,
 } as any)
 const Tdt4160FormelarkRoute = Tdt4160FormelarkRouteImport.update({
@@ -293,6 +299,7 @@ export interface FileRoutesByFullPath {
   '/tdt4110/ov': typeof Tdt4110OvRoute
   '/tdt4160/datasti': typeof Tdt4160DatastiRoute
   '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
+  '/tdt4160/flersykel': typeof Tdt4160FlersykelRoute
   '/tdt4160/formelark': typeof Tdt4160FormelarkRoute
   '/tdt4160/notater': typeof Tdt4160NotaterRouteWithChildren
   '/tdt4160/ov': typeof Tdt4160OvRoute
@@ -336,6 +343,7 @@ export interface FileRoutesByTo {
   '/tdt4110/ov': typeof Tdt4110OvRoute
   '/tdt4160/datasti': typeof Tdt4160DatastiRoute
   '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
+  '/tdt4160/flersykel': typeof Tdt4160FlersykelRoute
   '/tdt4160/formelark': typeof Tdt4160FormelarkRoute
   '/tdt4160/ov': typeof Tdt4160OvRoute
   '/tdt4160/riscv': typeof Tdt4160RiscvRoute
@@ -382,6 +390,7 @@ export interface FileRoutesById {
   '/tdt4110/ov': typeof Tdt4110OvRoute
   '/tdt4160/datasti': typeof Tdt4160DatastiRoute
   '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
+  '/tdt4160/flersykel': typeof Tdt4160FlersykelRoute
   '/tdt4160/formelark': typeof Tdt4160FormelarkRoute
   '/tdt4160/notater': typeof Tdt4160NotaterRouteWithChildren
   '/tdt4160/ov': typeof Tdt4160OvRoute
@@ -431,6 +440,7 @@ export interface FileRouteTypes {
     | '/tdt4110/ov'
     | '/tdt4160/datasti'
     | '/tdt4160/flashkort'
+    | '/tdt4160/flersykel'
     | '/tdt4160/formelark'
     | '/tdt4160/notater'
     | '/tdt4160/ov'
@@ -474,6 +484,7 @@ export interface FileRouteTypes {
     | '/tdt4110/ov'
     | '/tdt4160/datasti'
     | '/tdt4160/flashkort'
+    | '/tdt4160/flersykel'
     | '/tdt4160/formelark'
     | '/tdt4160/ov'
     | '/tdt4160/riscv'
@@ -519,6 +530,7 @@ export interface FileRouteTypes {
     | '/tdt4110/ov'
     | '/tdt4160/datasti'
     | '/tdt4160/flashkort'
+    | '/tdt4160/flersykel'
     | '/tdt4160/formelark'
     | '/tdt4160/notater'
     | '/tdt4160/ov'
@@ -655,6 +667,13 @@ declare module '@tanstack/react-router' {
       path: '/flashkort'
       fullPath: '/tdt4160/flashkort'
       preLoaderRoute: typeof Tdt4160FlashkortRouteImport
+      parentRoute: typeof Tdt4160RouteRoute
+    }
+    '/tdt4160/flersykel': {
+      id: '/tdt4160/flersykel'
+      path: '/flersykel'
+      fullPath: '/tdt4160/flersykel'
+      preLoaderRoute: typeof Tdt4160FlersykelRouteImport
       parentRoute: typeof Tdt4160RouteRoute
     }
     '/tdt4160/formelark': {
@@ -925,6 +944,7 @@ const Tdt4160NotaterRouteWithChildren = Tdt4160NotaterRoute._addFileChildren(
 interface Tdt4160RouteRouteChildren {
   Tdt4160DatastiRoute: typeof Tdt4160DatastiRoute
   Tdt4160FlashkortRoute: typeof Tdt4160FlashkortRoute
+  Tdt4160FlersykelRoute: typeof Tdt4160FlersykelRoute
   Tdt4160FormelarkRoute: typeof Tdt4160FormelarkRoute
   Tdt4160NotaterRoute: typeof Tdt4160NotaterRouteWithChildren
   Tdt4160OvRoute: typeof Tdt4160OvRoute
@@ -941,6 +961,7 @@ interface Tdt4160RouteRouteChildren {
 const Tdt4160RouteRouteChildren: Tdt4160RouteRouteChildren = {
   Tdt4160DatastiRoute: Tdt4160DatastiRoute,
   Tdt4160FlashkortRoute: Tdt4160FlashkortRoute,
+  Tdt4160FlersykelRoute: Tdt4160FlersykelRoute,
   Tdt4160FormelarkRoute: Tdt4160FormelarkRoute,
   Tdt4160NotaterRoute: Tdt4160NotaterRouteWithChildren,
   Tdt4160OvRoute: Tdt4160OvRoute,

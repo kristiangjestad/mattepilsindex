@@ -12,6 +12,7 @@ import { getTopic, topics } from './data/topics'
 import { fieldGrid, tierInfo, type AnswerField, type Exam, type Problem, type Tier, type Topic } from './data/types'
 import { drills } from './lib/drill'
 import { occurrences, problemsOfTopic, relevanceInfo } from './lib/exams'
+import { allSteps, controlTable, mcSignals, stepName } from './lib/multicycle'
 
 type Link = ContextTools['link']
 
@@ -73,7 +74,9 @@ function topicMd(t: Topic, link: Link) {
     t.short,
     t.id === '3'
       ? 'Siden har en interaktiv datasti (P&H figur 4.21, egen tegning) for add, sub, and, or, lw, sw og beq. «Utforsk» viser hvilke ledninger og verdier en instruksjon bruker, trinn for trinn gjennom IF, ID, EX, MEM og WB. «Sett kontrollordet» lar studenten sette RegWrite, ALUSrc, MemRead, MemWrite, MemtoReg, Branch, PCSrc og ALUOp til 0, 1 eller X, viser hva kontrollordet gjør, og retter med eksamensregelen (+0,5 for riktig, −0,25 for feil, X der det er mulig). «Finn instruksjonen» går motsatt vei. Kontrollordene står i tabellen under «Datasti og kontrollord».'
-      : '',
+      : t.id === '4'
+        ? 'Siden har en interaktiv flersykelprosessor (datastien fra kont 2026 og ordinær 2024, egen tegning) for add, sub, and, or, srl, lw og sw. «Utforsk» går sykel for sykel og viser ledningene, kontrollordet og de interne registrene PC, IR, MDR, A, B og ALUOut ved slutten av hver sykel. «Sett kontrollordet» lar studenten fylle ut PCWrite, IorD, MemRead, MemWrite, IRWrite, MemToReg, RegWrite, ALUSrcA og ALUSrcB for hver sykel og retter med regelen fra kont 2026 (0,25 per riktig signal). «Finn steget» går motsatt vei. Samme diagram står på /flersykel.'
+        : '',
     section('Læringsutbytte', t.goals.map((g) => `### ${g.id} ${g.title}\n\n${bullets(g.items)}`).join('\n\n')),
     t.notes,
     section('Formler', t.formulas.map((f) => `${f.name}:\n\n$$${f.tex}$$`).join('\n\n')),
@@ -248,6 +251,27 @@ export const context = defineContext({
             '| Klasse | RegWrite | ALUSrc | MemRead | MemWrite | MemtoReg | Branch | ALUOp |\n|---|---|---|---|---|---|---|---|\n| R (add, sub, and, or) | 1 | 0 | 0 | 0 | 0 | 0 | 10 |\n| lw | 1 | 1 | 1 | 0 | 1 | 0 | 00 |\n| sw | 0 | 1 | 0 | 1 | X | 0 | 00 |\n| beq | 0 | 0 | 0 | 0 | X | 1 | 01 |\n\nPCSrc = Branch AND Zero: 1 bare for beq når registerverdiene er like.',
           ),
           `Notatene om datastien står på ${link('T3 Enkeltsykelprosessor', '/tema/3')}.`,
+        ),
+    },
+    {
+      path: '/flersykel',
+      title: 'Flersykelprosessor',
+      summary: 'Flersykelprosessoren fra kont 2026 og ordinær 2024 som interaktivt diagram, med øving på kontrollordet per sykel.',
+      render: (_, { link }) =>
+        join(
+          'Interaktiv flersykelprosessor (egen tegning av datastien i kont 2026 oppgave 4 og ordinær 2024 oppgave 3): PC, ett felles minne med IorD-mux, IR, MDR, registerfil, A, B, ImmGen, én ALU med ALUSrcA og ALUSrcB, ALU control og ALUOut. ALU-resultatet går både til PC og ALUOut. Datastien har ingen egen vei for hopp. Instruksjoner: add, sub, and, or, srl, lw og sw. Tre moduser, valgt med ?modus=:',
+          bullets([
+            '«Utforsk» (standard): gå sykel for sykel. Diagrammet viser hvilke ledninger som brukes og verdiene, og tabellene viser kontrollordet per sykel og PC, IR, MDR, A, B og ALUOut ved slutten av hver sykel.',
+            '«Sett kontrollordet» (?modus=kontroll): fyll ut PCWrite, IorD, MemRead, MemWrite, IRWrite, MemToReg, RegWrite, ALUSrcA og ALUSrcB for én sykel om gangen. Rettingen gir 0,25 poeng per riktig signal, som i kont 2026, og godtar X for XX.',
+            '«Finn steget» (?modus=baklengs): gitt et kontrollord, velg steget i tilstandsmaskinen.',
+          ]),
+          section(
+            'Kontrollordene',
+            '| Steg | PCWrite | IorD | MemRead | MemWrite | IRWrite | MemToReg | RegWrite | ALUSrcA | ALUSrcB | ALUOp |\n|---|---|---|---|---|---|---|---|---|---|---|\n' +
+              allSteps.map((st) => `| ${stepName[st]} | ${mcSignals.map((s) => controlTable[st][s]).join(' | ')} |`).join('\n') +
+              '\n\nR-type: hent, dekod, utfør, skriv tilbake (4 sykler). lw: hent, dekod, adresse, les, skriv tilbake (5). sw: hent, dekod, adresse, skriv minnet (4). MDR har ingen skriveaktivering og er udefinert i sykler der minnet ikke leses.',
+          ),
+          `Notatene står på ${link('T4 Flersykelprosessor', '/tema/4')}. Enkeltsykelprosessoren er på ${link('Datasti', '/datasti')}.`,
         ),
     },
     {
