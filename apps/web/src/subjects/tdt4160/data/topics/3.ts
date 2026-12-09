@@ -11,14 +11,14 @@ const topic: Topic = {
   ],
   notes: String.raw`## Datasti og kontrollord
 
-Datastien fører verdier mellom PC, instruksjonsminne, registerfil, ALU, dataminne og multipleksere. Kontrollenheten dekoder opcode og bestemmer hvilke veier som brukes. Instruksjonsminnet adresseres med PC. Registerfila leser rs1 og rs2 samtidig. ImmGen setter sammen konstanten og fortegnsutvider den der formatet krever det. To egne addere kan i parallell beregne PC + 4 og PC + forgreningsforskyvning. Hver instruksjon bruker én sykel. Klokkeperioden må romme den langsomste instruksjonen, typisk en load som går fra instruksjonshenting via ALU og dataminne til tilbakeskriving.
+Datastien fører verdier mellom PC, instruksjonsminne, registerfil, ALU, dataminne og multipleksere. Kontrollenheten dekoder opcode og bestemmer hvilke veier som brukes. Instruksjonsminnet adresseres med PC. Registerfila leser rs1 og rs2 samtidig. ImmGen setter sammen konstanten og fortegnsutvider den der formatet krever det. For grener bygger P&H figur 4.21 i 2. utgave venstreskiftet inn i ImmGen, slik at utgangen er forskyvningen i byte. Eldre eksamensfigurer kan vise skiftet som en egen blokk. To egne addere kan i parallell beregne PC + 4 og PC + forgreningsforskyvning. Hver instruksjon bruker én sykel. Klokkeperioden må romme den langsomste instruksjonen, typisk en load som går fra instruksjonshenting via ALU og dataminne til tilbakeskriving.
 
-| Klasse i P&H figur 4.21 | RegWrite | ALUSrc | MemRead | MemWrite | MemtoReg | Branch | ALUOp |
+| Klasse i P&H figur 4.22 | ALUSrc | MemtoReg | RegWrite | MemRead | MemWrite | Branch | ALUOp |
 |---|---|---|---|---|---|---|---|
-| R (add, sub, and, or) | 1 | 0 | 0 | 0 | 0 | 0 | 10 |
-| lw | 1 | 1 | 1 | 0 | 1 | 0 | 00 |
-| sw | 0 | 1 | 0 | 1 | X | 0 | 00 |
-| beq | 0 | 0 | 0 | 0 | X | 1 | 01 |
+| R (add, sub, and, or) | 0 | 0 | 1 | 0 | 0 | 0 | 10 |
+| lw | 1 | 1 | 1 | 1 | 0 | 0 | 00 |
+| sw | 1 | X | 0 | 0 | 1 | 0 | 00 |
+| beq | 0 | X | 0 | 0 | 0 | 1 | 01 |
 
 ALUSrc velger rs2-verdien ved 0 og immediate ved 1. For **lw** og **sw** brukes ALU-en til å legge immediate til rs1-verdien. Ved **sw** går rs2-verdien direkte til minnet som skrivedata, selv om ALUSrc velger immediate til ALU-en. Ved **lw** velger MemtoReg = 1 lest minnedata til rd. Ved R-type velger MemtoReg = 0 ALU-resultatet til rd. Andre last- og lagreinstruksjoner bruker de samme hovedveiene dersom dataminnet støtter deres bredde og eventuell fortegnsutvidelse. **beq** subtraherer registerverdiene for å teste likhet. Branch er hovedkontrollens signal. PCSrc er resultatet av Branch AND Zero og velger grenmålet når begge er 1, ellers PC + 4. For **beq** med ulike registerverdier er derfor Branch = 1 og PCSrc = 0.
 
@@ -50,15 +50,23 @@ En 2-til-1-multiplekser velger D0 eller D1 etter selektoren S. En 2-til-4-dekode
 
 ## ALU og heltallsaritmetikk
 
-En 1-bits ALU kan regne AND, OR og sum parallelt og velge utgangen med en multiplekser. I en ripple-carry-adder går $C_{out}$ fra hvert bit til $C_{in}$ på neste mer signifikante bit. For subtraksjon velger du invertert B, setter første mente til 1 og velger sum. Det gir $A+\bar B+1$. I P&H-kretsen settes Ainvert = 0, Bnegate = 1 og Operation = 10. Signert overflyt kan testes med XOR av mente inn i og ut av fortegnsbiten. Zero er NOR av alle resultatbitene. Carry-lookahead beregner mente raskere ved å bruke hvilke bit som genererer og propagerer mente. I SIMD kan for eksempel fire 8-bits par adderes i en 32-bits enhet ved å holde mente innenfor hver bane.
+En 1-bits ALU kan regne AND, OR og sum parallelt og velge utgangen med en multiplekser. I en ripple-carry-adder går $C_{out}$ fra hvert bit til $C_{in}$ på neste mer signifikante bit. For subtraksjon velger du invertert B, setter første mente til 1 og velger sum. Det gir $A+\bar B+1$. I P&H-kretsen settes Ainvert = 0, Bnegate = 1 og Operation = 10. Den mest signifikante biten har utgangen Overflow for signert overflyt, beregnet med XOR av mente inn og ut. Zero er NOR av alle resultatbitene. Carry-lookahead beregner mente raskere ved å bruke hvilke bit som genererer og propagerer mente. I SIMD kan for eksempel fire 8-bits par adderes i en 32-bits enhet ved å holde mente innenfor hver bane.
 
-Binær multiplikasjon uten fortegn er skift og addisjon. For hver 1-bit i multiplikatoren legger du til multiplikanden forskjøvet med bitens posisjon. I den enkle maskinvarevarianten begynner Product på 0, multiplikanden skiftes til venstre og multiplikatoren til høyre hver runde. For 6 × 5 gir de tre rundene produktverdier 6, 6 og 30. Ved binær divisjon kan du prøve å trekke fra en venstreforskjøvet divisor og deretter skifte den mot høyre for hver neste kvotientbit. En vellykket subtraksjon gir 1. Blir den negative, gjenopprettes resten og kvotientbiten blir 0. For 23 / 5 prøver du blant annet 20, 10 og 5. Første forsøk gir rest 3, og de neste forkastes. Kvotienten er 4, resten 3.
+I P&H figur A.5.12 velger Ainvert invertert A. Velg Ainvert = Bnegate = 1 og AND for å få NOR via De Morgans lov, $\bar A\land\bar B=\overline{A\lor B}$.
+
+For slt trekker ALU-en B fra A og velger Less som resultat. Set fra øverste bit leverer testen A < B til Less på nederste bit. De andre Less-inngangene får 0. Ved signert overflyt må fortegnet fra differansen korrigeres for at sammenligningen skal stemme.
+
+Binær multiplikasjon uten fortegn er skift og addisjon. For hver 1-bit i multiplikatoren legger du til multiplikanden forskjøvet med bitens posisjon. I den enkle maskinvarevarianten begynner Product på 0, multiplikanden skiftes til venstre og multiplikatoren til høyre hver runde. For 6 × 5 gir de tre rundene produktverdier 6, 6 og 30. I den forbedrede multiplikatoren (fig. 3.5) starter multiplikatoren i høyre halvdel av Product. ALU-en legger multiplikanden til venstre halvdel ved behov, og hele produktregisteret skiftes mot høyre. I den raske multiplikatoren (fig. 3.7) kan flere addere summere delprodukter parallelt.
+
+Ved binær divisjon kan du prøve å trekke fra en venstreforskjøvet divisor og deretter skifte den mot høyre for hver neste kvotientbit. En vellykket subtraksjon gir 1. Blir den negative, gjenopprettes resten og kvotientbiten blir 0. For 23 / 5 prøver du blant annet 20, 10 og 5. Første forsøk gir rest 3, og de neste forkastes. Kvotienten er 4, resten 3. I den første divisjonsalgoritmen (fig. 3.8–3.9) starter en n-bits divisor i venstre halvdel av et dobbelt bredt register. Algoritmen gjør n + 1 runder.
+
+For multiplikasjon og divisjon med fortegn kan du regne med absoluttverdier først. Produktet eller kvotienten får negativt fortegn ved ulike operandfortegn. En rest ulik null får samme fortegn som dividenden.
 
 ## IEEE 754 og fastpunkt
 
 Fastpunkt bruker en avtalt plassering av binærkommaet og har konstant oppløsning. Med tre brøkbit har et heltallsmønster verdi lik heltallstolkingen delt på 8. Det gir enkel addisjon ved lik skalering, men et begrenset spenn. Flyttall flytter kommaet via eksponenten og gir mye større spenn. Oppløsningen varierer med størrelsen på tallet.
 
-IEEE 754 binary32 har fortegn s i bit 31, eksponentfelt E i bit 30–23 og brøkfelt F i bit 22–0. Les E og F som heltall uten fortegn. For normaliserte tall er verdien $(-1)^s(1+F/2^{23})2^{E-127}$.
+IEEE 754 enkel presisjon (single precision, binary32) har fortegn s i bit 31, eksponentfelt E i bit 30–23 og brøkfelt F i bit 22–0. Les E og F som heltall uten fortegn. For normaliserte tall er verdien $(-1)^s(1+F/2^{23})2^{E-127}$, med eksponent $E-127$ fra −126 til 127. Dobbel presisjon (double precision, binary64) bruker 1 fortegnsbit, 11 eksponentbit og 52 brøkbit. For normaliserte tall er verdien $(-1)^s(1+F/2^{52})2^{E-1023}$.
 
 1. **Fra bit til desimal.** Skriv hvert heksadesimale siffer som fire bit og del ordet i 1, 8 og 23 bit. Bruk tabellen og trekk bias 127 fra eksponenten for et normalt tall. Eksempel: 0xC0B00000 gir s = 1, E = 129 og brøkbitene 011 etterfulgt av nuller. Da blir verdien $-(1+1/4+1/8)2^2=-5{,}5$.
 2. **Fra desimal til bit.** Velg s fra fortegnet. Finn heltallet e slik at $2^e\le |x|<2^{e+1}$. For en normal verdi lagrer du E = e + 127 og koder brøkdelen $|x|/2^e-1$. For hvert brøkbit dobler du gjenværende brøk, tar heltallsdelen som neste bit og fortsetter med resten. Avrund til 23 bit, normalt til nærmeste med partall ved lik avstand. Det betyr at siste beholdte bit skal være 0 ved et eksakt midtpunkt. Mente ut av brøkfeltet øker eksponenten. Eksempel: $2{,}75=1{,}011_2\cdot2^1$ gir s = 0, E = 128, F med 011 først og deretter nuller. Sett feltene sammen til 32 bit før du grupperer til heksadesimalt. Resultatet er 0x40300000.
@@ -72,7 +80,11 @@ IEEE 754 binary32 har fortegn s i bit 31, eksponentfelt E i bit 30–23 og brøk
 | 255 | 0 | fortegnet uendelig |
 | 255 | utenom 0 | NaN |
 
-Ved flyttallsaddisjon gjør du eksponentene like ved å høyreskifte signifikanden til tallet med minst eksponent. Kombiner signifikandene, normaliser og avrund. Ved multiplikasjon XOR-es fortegnene, de ubiaserte eksponentene adderes og signifikandene multipliseres før normalisering og avrunding.
+Ved flyttallsaddisjon gjør du eksponentene like ved å høyreskifte signifikanden til tallet med minst eksponent. Kombiner signifikandene, normaliser og kontroller eksponenten for overflyt og underflyt. Avrund og normaliser på nytt hvis avrundingen gjør resultatet unormalisert (fig. 3.14).
+
+Ved multiplikasjon av normale flyttall legger du sammen de lagrede eksponentfeltene og trekker fra bias én gang (127 i enkel presisjon). Multipliser signifikandene, normaliser med sjekk for overflyt og underflyt, og avrund. Normaliser på nytt ved behov. Fortegnsbiten er XOR av operandenes fortegnsbit (fig. 3.16).
+
+Ved avrunding er **guard** og **round** de to første bitene etter siste beholdte bit. **Sticky** er OR av alle bitene lenger til høyre. Med guard = 1 og round = 0 er du på eksakt midtpunkt når sticky = 0, og over midtpunktet når sticky = 1.
 
 Tren datasti med oppgave 2 på kont 2026, ordinær 2025, kont 2025 og ordinær 2024, samt ordinær 2023 oppgave 5 og kont 2023 oppgave 3. For ALU, multiplikasjon og flyttall, bruk ordinær 2025 oppgave 3–5, kont 2026 oppgave 3 og ordinær 2022 oppgave 6–7. For kombinatorikk, se kont 2024 oppgave 2, ordinær 2023 oppgave 3, kont 2023 oppgave 2, ordinær 2022 oppgave 4–5 og kont 2022 oppgave 3.`,
   formulas: [
@@ -91,9 +103,11 @@ Tren datasti med oppgave 2 på kont 2026, ordinær 2025, kont 2025 og ordinær 2
     'Ved subtraksjon må du både invertere B og sette første mente til 1.',
     'Følg multiplikand og multiplikator slik figuren kobler dem. Samme sluttprodukt kan ha andre mellomverdier.',
     'Ta bort eksponentbias og bruk den implisitte eneren når flyttallet er normalt. Vis feltgrensene også når de skjærer gjennom et heksadesimalt siffer.',
+    String.raw`Aritmetisk høyreskift (arithmetic right shift) av negative oddetall runder ned. Heltallsdivisjon med 2 runder mot null. For −3 får du henholdsvis −2 og −1.`,
+    String.raw`Flyttallsaddisjon er ikke assosiativ. Mellomavrunding kan gi ulikt resultat for (a + b) + c og a + (b + c).`,
   ],
   questions: [
-    { id: 'lw-kontroll', q: 'Gi RegWrite, ALUSrc, MemRead, MemWrite, MemtoReg, Branch og ALUOp for lw i standard enkeltsyklusdatasti.', a: 'I oppgitt rekkefølge: 1, 1, 1, 0, 1, 0, 00.' },
+    { id: 'lw-kontroll', q: 'Gi ALUSrc, MemtoReg, RegWrite, MemRead, MemWrite, Branch og ALUOp for lw i standard enkeltsyklusdatasti.', a: 'I oppgitt rekkefølge: 1, 1, 1, 1, 0, 0, 00.' },
     { id: 'store-vei', q: 'For sw x12, −8(x3) er x3 = 100 og x12 = 44. Hva går til adresse og skrivedata i dataminnet, og hva settes MemtoReg til?', a: 'Adresse 100 − 8 = 92, skrivedata 44. MemtoReg = X fordi RegWrite = 0.' },
     { id: 'gren-pc', q: 'En beq ved PC = 100 har forskyvning −16 byte. Hva blir PCSrc og ny PC når operandene er ulike?', a: 'Zero = 0, så PCSrc = 0 og ny PC = 100 + 4 = 104.' },
     { id: 'r-type', q: 'ALUOp = 10, funct7 = 0100000 og funct3 = 000. Hva gjør ALU-en i standard enkeltsyklusdatasti?', a: 'Den subtraherer rs2-verdien fra rs1-verdien. ALU-koden er 0110.' },
@@ -110,7 +124,7 @@ Tren datasti med oppgave 2 på kont 2026, ordinær 2025, kont 2025 og ordinær 2
     { id: 'flyttall-add', q: 'Hvorfor høyreskiftes signifikanden til operanden med minst eksponent ved flyttallsaddisjon?', a: 'Da kan begge signifikandene uttrykkes ved samme eksponent, slik at bit med samme plassverdi summeres.' },
     { id: 'simd', q: 'Hvorfor må mente sperres mellom banene ved fire parallelle 8-bits addisjoner i en 32-bits ALU?', a: 'En mente fra bit 7 i én bane skal ikke endre resultatet i nabobanen. Hver bane regner sin egen sum modulo 256.' },
   ],
-  chapters: ['P&H 4.1–4.4', 'P&H A.1–A.3', 'P&H 3.1–3.6', 'P&H A.5'],
+  chapters: ['P&H 4.1–4.4', 'P&H A.1–A.3', 'P&H 3.1–3.6', 'P&H 3.9–3.10', 'P&H A.5'],
   lectures: ['F4 Enkeltsykelprosessor', 'E1 Kombinatorisk logikk', 'F5 Aritmetisk-logisk enhet', 'F6 Flyttall og flersykelprosessor'],
   exercises: ['Teoretisk øving 2', 'Teoretisk øving 3'],
   bookProblems: ['4.1', '4.3', '4.5', '4.7', 'A.5', 'A.7', 'A.8', 'A.10', 'A.11', '3.3', '3.6', '3.7', '3.8', '3.12', '3.18', '3.20', '3.21', '3.22', '3.23'],

@@ -18,7 +18,7 @@ const topic: Topic = {
       id: 'T6.2',
       title: 'Minneteknologier',
       items: [
-        'Skille flyktig fra ikke-flyktig minne og forklare hvordan hastighet og kostnad per bit bestemmer bruken av SRAM, DRAM, flash og magnetisk disk.',
+        'Skille flyktig fra ikke-flyktig minne, anslå aksesstid og kostnad per bit for SRAM, DRAM, flash og magnetisk disk og forklare hvor de brukes.',
         'Tegne SRAM med låser og dekoder og forklare DRAM-cellen og oppslag med rad- og kolonneadresse.',
       ],
     },
@@ -60,32 +60,46 @@ Gå motsatt vei når formatet er gitt. Ni indeksbit og fem offsetbit gir $2^9$ s
 
 ## Bom, skriving og utskifting
 
-**De tre C-ene** klassifiserer bom. Første tilgang til en blokk gir førstegangs- eller tvungen bom (compulsory). En senere bom som også ville skjedd med samme kapasitet og full assosiativitet under LRU, er kapasitetsbom (capacity) i den vanlige 3C-modellen. En ekstra bom fordi blokker konkurrerer om samme sett, er konfliktbom (conflict). Ved bom brukes en ledig plass hvis mulig. Ellers må en blokk byttes ut. Direkte tilordning gir én kandidat. LRU velger den minst nylig brukte, FIFO den eldste innlastede og tilfeldig utskifting velger en tilfeldig kandidat.
+**De tre C-ene** (P&H 5.8) klassifiserer bom. Første tilgang til en blokk gir førstegangs- eller tvungen bom (compulsory). En senere bom som også ville skjedd med samme kapasitet og full assosiativitet under LRU, er kapasitetsbom (capacity) i den vanlige 3C-modellen. En ekstra bom fordi blokker konkurrerer om samme sett, er konfliktbom (conflict). Ved bom brukes en ledig plass hvis mulig. Ellers må en blokk byttes ut. Direkte tilordning gir én kandidat. Med LRU (least recently used) kastes blokka som er minst nylig brukt ut. FIFO kaster ut blokka som ble lastet inn først. Tilfeldig utskifting velger en tilfeldig kandidat.
 
-Ved **gjennomskriving** (write-through) sendes endringen også nedover, ofte via en skrivebuffer. Ved **tilbakeskriving** (write-back) oppdateres blokka lokalt og merkes endret med et dirty-bit. Ved utskifting må endrede blokker skrives ned. Ved skrivebom kan systemet hente blokka og oppdatere den (write-allocate) eller skrive direkte til neste nivå (no-write-allocate). Vanlige kombinasjoner er tilbakeskriving med allokering og gjennomskriving uten allokering.
+Større blokker kan senke bomraten ved å hente flere naboord i ett oppslag. Samtidig øker bomtillegget fordi det er mer å hente. Ved fast kapasitet kan bomraten stige igjen når hver blokk tar så stor plass at få blokker får plass samtidig (P&H 5.3, fig. 5.11).
+
+Ved **gjennomskriving** (write-through) sendes endringen også nedover, ofte via en skrivebuffer (write buffer). Trenger prosessoren å legge inn en skriving når bufferen er full, må den vente på ledig plass. Ved **tilbakeskriving** (write-back) oppdateres blokka lokalt og merkes endret med et dirty-bit. Ved utskifting må endrede blokker skrives ned. Ved skrivebom kan systemet hente blokka og oppdatere den (write-allocate) eller skrive direkte til neste nivå uten å hente den (no-write-allocate). P&H 5.3 beskriver allokering som det vanligste valget også ved gjennomskriving.
 
 ## Gjennomsnittlig aksesstid
 
-Betal oppslagstiden for hvert nivå forespørselen faktisk besøker. L2s lokale bomrate gjelder bare forespørslene som bommet i L1. Ved serielle oppslag er $\mathrm{AMAT}=t_1+m_1(t_2+m_2t_M)$, der $m_i$ er lokale bomrater og hver $t$ er ekstra latens for det aktuelle nivået. Et oppgitt samlet bomtillegg kan allerede inneholde latensen til neste nivå.
+Betal oppslagstiden for hvert nivå forespørselen faktisk besøker. L2s **lokale bomrate** (local miss rate) er andelen av L2-oppslagene som bommer. Den **globale bomraten** (global miss rate) er andelen av alle de opprinnelige forespørslene som bommer på alle hurtigbuffernivåene, altså $m_1m_2$ med to nivåer. Ved serielle oppslag er $\mathrm{AMAT}=t_1+m_1(t_2+m_2t_M)$, der $m_i$ er lokale bomrater og hver $t$ er ekstra latens for det aktuelle nivået. Et oppgitt samlet bomtillegg kan allerede inneholde latensen til neste nivå.
 
 Eksempel med $t_1=2$, $t_2=9$, $t_M=70$ sykler og lokale bomrater på 20 % og 25 %. L1 treffes av 80 %, L2 av $0{,}20\cdot0{,}75=15$ % og minnet av $0{,}20\cdot0{,}25=5$ %. Bruk latensene 2, 11 og 81, slik at AMAT blir $0{,}80\cdot2+0{,}15\cdot11+0{,}05\cdot81=7{,}3$ sykler. Når basiskjøringen allerede inkluderer L1-treff, kan du ved full stans legge til antall aksesser per instruksjon ganger forventet bomtillegg per aksess. Bruk Amdahls lov hvis bare en oppgitt del av original kjøretid påvirkes.
 
 ## Minneteknologier
 
-| Type | Lagring og egenskap | Typisk bruk |
-|---|---|---|
-| SRAM | Flyktige låser, ingen oppfrisking mens strømmen er på. Raskest og dyrest per bit av disse. | Hurtigbuffer |
-| DRAM | Flyktig kondensatorladning, krever oppfrisking. Tettere og tregere enn SRAM. | Hovedminne |
-| Flash | Ikke-flyktig halvlederminne, begrenset antall skrivesykluser og tregere tilgang enn DRAM. | SSD |
-| Magnetisk disk | Ikke-flyktig magnetisering, mekanisk søk og rotasjon gir høy latens og lav kostnad per bit. | Masselagring |
+| Type | Lagring og typisk bruk | Typisk størrelsesorden for aksesstid | Relativ pris per bit |
+|---|---|---|---|
+| SRAM | Flyktige låser i hurtigbuffer | Rundt 1 ns | Dyrest |
+| DRAM | Flyktig kondensatorladning i hovedminne | Titalls ns | Omtrent en hundredel av SRAM |
+| Flash | Ikke-flyktig halvlederminne i SSD | Titalls µs | Billigere enn DRAM |
+| Magnetisk disk | Ikke-flyktig magnetisering for masselagring | Millisekunder | Billigst |
 
-I SRAM-eksemplet i A.9.3 velger en dekoder en ordlinje. Hver rad har én lås per bit. Skriveaktivering og valgt rad lar inngangsbitene lagres. Tristate-utgangene lar bare valgt rad drive de felles bitlinjene. Større matriser bruker deler av adressen til radvalg og resten til kolonnevalg. I DRAM kobler en transistor kondensatoren til bitlinja. Lesing forstyrrer ladningen, så raden leses til radbufferen og skrives tilbake. En ny kolonne i åpen rad kan velges uten å åpne raden på nytt. Flash fordeler skrivingene med slitasjeutjevning (wear leveling).
+SRAM bruker typisk 6–8 transistorer per bit i §5.2, mens DRAM bruker én transistor og én kondensator per bit. Flash tåler et begrenset antall skrivesykluser og fordeler dem med slitasjeutjevning (wear leveling). På magnetisk disk gir mekanisk søk og rotasjon høy latens.
+
+I SRAM-eksemplet i fig. A.9.3 velger en dekoder en ordlinje. Hver rad har én lås per bit. Skriveaktivering og valgt rad lar inngangsbitene lagres. Tristate-utgangene lar bare valgt rad drive de felles bitlinjene. SRAM trenger ingen oppfrisking mens strømmen er på.
+
+DRAM må friske opp kondensatorladningen med millisekunders mellomrom. Ved **oppfrisking** (refresh) leses en hel rad og skrives rett tilbake. Rad- og kolonneadressen kommer inn på de samme pinnene etter tur, med RAS (row access strobe) for radvalg og CAS (column access strobe) for kolonnevalg. Den åpne raden ligger i kolonnelåser (column latches), og en mux velger kolonnen. Flere kolonner i samme rad kan derfor aksesseres uten nytt radoppslag.
 
 ## Virtuelt minne
 
-En virtuell adresse har virtuelt sidenummer (VPN) og sideoffset. Sidetabellen til prosessen gir fysisk rammenummer (PPN) og status og rettigheter. Med 4 KiB sider har offset 12 bit. Bytt ut sidenummeret og behold offset, slik at for eksempel VPN 0x17 med offset 0x2A0 blir fysisk adresse 0x052A0 når PPN er 0x05. Separate kart og håndhevede rettigheter isolerer prosesser. Operativsystemet setter opp tabellene og håndterer feil, mens maskinvaren oversetter og kontrollerer rettighetene ved aksess.
+En virtuell adresse har virtuelt sidenummer (VPN) og sideoffset. Sidetabellen til prosessen gir fysisk rammenummer (PPN), status og rettigheter. Med 4 KiB sider har offset 12 bit. Bytt ut sidenummeret og behold offset, slik at for eksempel VPN 0x17 med offset 0x2A0 blir fysisk adresse 0x052A0 når PPN er 0x05.
 
-En **TLB** (Translation Lookaside Buffer) mellomlagrer nyere adresseoversettelser og rettigheter. Et treff unngår oppslag i sidetabellen. En TLB-bom utløser et tabelloppslag i maskinvare eller via programvare, avhengig av arkitekturen. Ved gyldig oversettelse kan TLB fylles og aksessen fortsette. Hvis en lovlig side mangler i fysisk minne, tar prosessoren et presist sideunntak. Operativsystemet skaffer en ramme, henter eller oppretter siden, oppdaterer tabellen og lar instruksjonen prøves på nytt. En ulovlig adresse eller tilgang behandles som en feil. En virtuell maskin lar et gjesteoperativsystem kjøre mot virtualisert maskinvare som styres av en hypervisor.
+Et **sidetabellregister** (page table register) peker til toppen av den aktive sidetabellen. RISC-V bruker flernivå sidetabeller, der deler av VPN indekserer ett nivå om gangen. Indeksene identifiserer oppføringen, så sidetabellen trenger ingen tag. Gyldighetsbiten (valid) angir om oppføringen kan brukes, referansebiten (reference bit) viser bruk siden forrige nullstilling og hjelper OS å tilnærme LRU, og endringsbiten (dirty bit) viser om siden er skrevet til.
+
+En **TLB** (Translation Lookaside Buffer) mellomlagrer nyere adresseoversettelser og rettigheter. Den trenger en tag for å kjenne igjen siden, og et treff sparer oppslaget i sidetabellen. Ved TLB-bom slår maskinvaren eller programvaren opp i sidetabellen, avhengig av arkitekturen. Ved gyldig oversettelse kan TLB fylles og aksessen fortsette.
+
+Hvis en lovlig side mangler i fysisk minne, får prosessoren et presist sideunntak. Operativsystemet skaffer en ramme, henter eller oppretter siden, oppdaterer tabellen og lar instruksjonen prøves på nytt. Store sider fordeler kostnaden ved å hente en side over flere byte. Plasseringen er fullt assosiativ, så en side kan ligge i hvilken som helst ledig fysisk ramme. Ved sidefeil er kostnaden ved å kjøre programvare liten sammenliknet med å hente siden fra bakgrunnslager. Virtuelt minne bruker alltid tilbakeskriving, så bare endrede sider må skrives til bakgrunnslager ved utskifting.
+
+**Prosessisolasjon** bygger på separate sidetabeller og maskinvare som håndhever tilgangsrettigheter og skiller bruker- og supervisormodus (user mode og supervisor mode). Bokas beskyttelsesmodell lar brukerkode lese deler av prosessortilstanden, mens endringer i beskyttet tilstand krever supervisormodus. Operativsystemet kontrollerer dermed sidetabellpekeren og TLB-tilstanden. I RISC-V kan et systemkall med ecall overføre kontroll til supervisormodus, og sret kan returnere til brukermodus. Operativsystemet avviser ulovlige aksesser.
+
+En virtuell maskin lar et gjesteoperativsystem kjøre mot virtualisert maskinvare som styres av en **hypervisor** (virtual machine monitor, VMM).
 
 Øv på k26 oppgave 6 og d25 oppgave 7 for adressefelt og AMAT, k25 oppgave 4 for lokalitet og tagplass og d24 oppgave 5 for AMAT, ytelse og virtuelt minne.
 `,
@@ -114,13 +128,14 @@ En **TLB** (Translation Lookaside Buffer) mellomlagrer nyere adresseoversettelse
     { id: 'amat', q: String.raw`L1, L2 og hovedminne har ekstra latenser på henholdsvis 1, 12 og 90 sykler. De lokale bomratene er 10 % i L1 og 40 % i L2. Finn AMAT ved serielle oppslag.`, a: String.raw`$1+0{,}10(12+0{,}40\cdot90)=5{,}8$ sykler.` },
     { id: 'minnecpi', q: String.raw`Basis-CPI er 1. Hver instruksjon gir én instruksjonsaksess med 2 % bomrate. 30 % av instruksjonene gir én dataaksess med 5 % bomrate. Hver bom gir 20 ekstra sykler med full stans. Finn CPI.`, a: String.raw`$1+0{,}02\cdot20+0{,}30\cdot0{,}05\cdot20=1{,}7$.` },
     { id: 'konflikt', q: String.raw`To blokker er de eneste som aksesseres og brukes vekselvis. Begge tilordnes samme sett i en direkte tilordnet hurtigbuffer med 16 plasser. Hvilke bomtyper oppstår?`, a: String.raw`Begge førsteoppslag er tvungne bom. Senere bom er konfliktbom fordi de to kunne fått plass samtidig i en fullt assosiativ hurtigbuffer med 16 plasser.` },
-    { id: 'utskifting', q: String.raw`I et fullt 2-veis sett ble A lastet inn før B, og så ble A lest igjen. En ny blokk C skal inn. Hvilken blokk kastes med LRU og FIFO?`, a: String.raw`LRU kaster B fordi den ble brukt minst nylig. FIFO kaster A fordi den ble lastet inn først.` },
+    { id: 'utskifting', q: String.raw`I et fullt 2-veis sett ble A lastet inn før B, og så ble A lest igjen. En ny blokk C skal inn. Hvilken blokk kastes med LRU og FIFO?`, a: String.raw`Med LRU kastes B ut fordi den er minst nylig brukt. Med FIFO kastes A ut fordi den ble lastet inn først.` },
     { id: 'skriving', q: String.raw`En write-back-buffer med write-allocate bommer på en skriv. Hva skjer med blokka når den blir tatt inn og senere kastes?`, a: String.raw`Blokka hentes, endres lokalt og merkes dirty. Ved utskifting skrives den endrede blokka tilbake til neste nivå.` },
     { id: 'sram-dram', q: String.raw`Hvorfor brukes normalt SRAM i hurtigbufferet og DRAM i hovedminnet?`, a: String.raw`Raske SRAM-låser gir kort tilgangstid, men koster mer per bit. DRAMs kondensatorceller gir høyere tetthet og lavere kostnad, med tregere oppslag og behov for oppfrisking.` },
     { id: 'dramside', q: String.raw`Hvorfor kan en DRAM-aksess til en ny kolonne i en åpen rad være raskere enn en aksess til en annen rad?`, a: String.raw`Raden ligger allerede i radbufferen. En ny kolonne kan velges direkte fra bufferen, mens en annen rad må åpnes først.` },
     { id: 'sideadresse', q: String.raw`Sidestørrelsen er 8 KiB. Virtuell byteadresse 0xB234 tilhører VPN 5, som mappes til fysisk ramme 3. Finn fysisk adresse.`, a: String.raw`Siden er 0x2000 B, så offset er 0x1234. Fysisk adresse er $3\cdot8192+4660=29236$ = 0x7234.` },
     { id: 'tlb-sidefeil', q: String.raw`Hva er forskjellen på en TLB-bom og en sidefeil for en side som mangler i fysisk minne?`, a: String.raw`TLB-bom betyr at oversettelsen må hentes fra sidetabellen. Den kan finnes der for en side som allerede ligger i minnet. Sidefeil for en lovlig, ikke-resident side krever at operativsystemet gjør siden tilgjengelig.` },
-    { id: 'isolasjon', q: String.raw`Hvordan kan to prosesser bruke samme virtuelle adresse uten å dele den fysiske minneplassen?`, a: String.raw`De bruker separate sidetabeller som kan oversette samme VPN til ulike fysiske rammer. Maskinvaren sjekker tilgangsrettighetene for gjeldende prosess.` },
+    { id: 'isolasjon', q: String.raw`Hvordan kan to prosesser bruke samme virtuelle adresse uten å dele den fysiske minneplassen? Hva må maskinvaren støtte for å håndheve isolasjonen?`, a: String.raw`Separate sidetabeller kan mappe samme VPN til ulike fysiske rammer. Maskinvaren sjekker tilgangsrettighetene og skiller brukermodus fra supervisormodus. Brukerkode kan lese tillatt prosessortilstand, mens operativsystemet alene kan endre beskyttet tilstand som sidetabellpekeren og TLB-tilstanden. I RISC-V kan ecall gi et kontrollert skifte til supervisormodus og sret kan returnere til brukermodus.` },
+    { id: 'tlb-cache', q: String.raw`Anta at en lovlig adresse må oversettes før oppslaget i datahurtigbufferet. Kan en TLB-bom etterfølges av et hurtigbuffertreff? Hva kan skje i hurtigbufferet hvis siden er i RAM, og hva skjer ved første forsøk etter at en manglende side er hentet inn? Forklar også hva et TLB-treff sier om sidetabellen.`, a: String.raw`Med siden i RAM kan dataoppslaget treffe eller bomme, uansett om oversettelsen allerede finnes i TLB eller må hentes fra sidetabellen. Et TLB-treff forutsetter en fortsatt gyldig sidetabelloppføring, så sidetabellen kan hoppes over. En side som mangler gir TLB-bom og sidefeil. I modellen i fig. 5.32 bommer det første dataoppslaget etter innlasting, siden blokka ennå ikke ligger i hurtigbufferet.` },
   ],
   chapters: ['P&H 5.1', 'P&H 5.3–5.4', 'P&H 5.2 og A.9', 'P&H 5.6–5.7', 'P&H 5.16–5.17'],
   lectures: ['F9 Høyytelsesprosessorer og minnehierarki', 'F10 Minneteknologi og bedre hurtigbuffer', 'F11 Virtuelt minne og parallelle datamaskiner', 'F13 Ønskereprise'],

@@ -1,6 +1,7 @@
 // LLM-kontekst for TDT4160: hva hver side gir en chatbot som markdown. Én oppføring per side i
 // src/routes/tdt4160/, med samme sti. Se src/shared/context/context.ts og AGENTS.md.
 import { defineContext, type ContextTools } from '#/shared/context/context'
+import { releases } from './data/changelog'
 import { examPoints, exams, getExam } from './data/exams'
 import { deckCount, decks } from './data/flashcards'
 import { riscvExample } from './data/riscv-example'
@@ -323,6 +324,21 @@ export const context = defineContext({
       title: 'Flashkort',
       summary: 'Flyttet: flashkortene er en modus på Øv-siden.',
       render: (_, { link }) => `Flashkortene ligger nå på ${link('Øv-siden', '/ov')}, under modusen Flashkort. Adressen /flashkort sender dit.`,
+    },
+    {
+      path: '/changelog',
+      title: 'Changelog',
+      summary: 'Endringer på TDT4160-siden, med kilder.',
+      render: (_, { link }) =>
+        join(...releases.map(({ date, title, intro, areas }) =>
+          section(`${date} – ${title}`, join(
+            intro,
+            ...areas.map(({ area, link: areaLink, changes }) => join(
+              `### ${link(area, areaLink.slice('/tdt4160'.length) || '/')}`,
+              bullets(changes.map(({ kind, title, detail, source }) => `**${title}** (${kind}). ${detail} Kilde: ${source}`)),
+            )),
+          )),
+        )),
     },
     {
       path: '/formelark',

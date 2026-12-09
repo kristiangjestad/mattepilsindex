@@ -12,7 +12,7 @@ import { followUps, getProblem, problemAnchor, problems, type ProblemRef } from 
 import { taskTypes } from '#/subjects/tdt4160/data/tasktypes'
 import { topicIds, topicNames } from '#/subjects/tdt4160/data/topics'
 import type { DeckId } from '#/subjects/tdt4160/data/flashcards'
-import type { DrillId, TopicId } from '#/subjects/tdt4160/data/types'
+import type { TopicId } from '#/subjects/tdt4160/data/types'
 import { drills, seeded, type DrillTask } from '#/subjects/tdt4160/lib/drill'
 import { occurrences } from '#/subjects/tdt4160/lib/exams'
 import { pickWeighted } from '#/subjects/tdt4160/lib/pick'
@@ -20,6 +20,7 @@ import { store, useLevels, type DrillEvent, type Level } from '#/subjects/tdt416
 
 type Modus = 'oppgaver' | 'flashkort' | 'drill'
 type Search = { modus?: Modus; type?: string; tema?: TopicId; bunke?: DeckId; vurdering?: 'repeter'; oppgave?: string }
+type DrillId = keyof typeof drills
 
 const drillIds = Object.keys(drills) as DrillId[]
 const isTopic = (v: unknown): v is TopicId => typeof v === 'string' && (topicIds as string[]).includes(v)

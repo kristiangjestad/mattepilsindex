@@ -20,6 +20,7 @@ import { Route as Tdt4110EksamenRouteImport } from './routes/tdt4110/eksamen'
 import { Route as Tdt4110KodeRouteImport } from './routes/tdt4110/kode'
 import { Route as Tdt4110OvRouteImport } from './routes/tdt4110/ov'
 import { Route as Tdt4160IndexRouteImport } from './routes/tdt4160/index'
+import { Route as Tdt4160ChangelogRouteImport } from './routes/tdt4160/changelog'
 import { Route as Tdt4160DatastiRouteImport } from './routes/tdt4160/datasti'
 import { Route as Tdt4160FlashkortRouteImport } from './routes/tdt4160/flashkort'
 import { Route as Tdt4160FlersykelRouteImport } from './routes/tdt4160/flersykel'
@@ -110,6 +111,11 @@ const Tdt4110OvRoute = Tdt4110OvRouteImport.update({
 const Tdt4160IndexRoute = Tdt4160IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => Tdt4160RouteRoute,
+} as any)
+const Tdt4160ChangelogRoute = Tdt4160ChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
   getParentRoute: () => Tdt4160RouteRoute,
 } as any)
 const Tdt4160DatastiRoute = Tdt4160DatastiRouteImport.update({
@@ -303,6 +309,7 @@ export interface FileRoutesByFullPath {
   '/tdt4110/eksamen': typeof Tdt4110EksamenRoute
   '/tdt4110/kode': typeof Tdt4110KodeRoute
   '/tdt4110/ov': typeof Tdt4110OvRoute
+  '/tdt4160/changelog': typeof Tdt4160ChangelogRoute
   '/tdt4160/datasti': typeof Tdt4160DatastiRoute
   '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
   '/tdt4160/flersykel': typeof Tdt4160FlersykelRoute
@@ -348,6 +355,7 @@ export interface FileRoutesByTo {
   '/tdt4110/eksamen': typeof Tdt4110EksamenRoute
   '/tdt4110/kode': typeof Tdt4110KodeRoute
   '/tdt4110/ov': typeof Tdt4110OvRoute
+  '/tdt4160/changelog': typeof Tdt4160ChangelogRoute
   '/tdt4160/datasti': typeof Tdt4160DatastiRoute
   '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
   '/tdt4160/flersykel': typeof Tdt4160FlersykelRoute
@@ -396,6 +404,7 @@ export interface FileRoutesById {
   '/tdt4110/eksamen': typeof Tdt4110EksamenRoute
   '/tdt4110/kode': typeof Tdt4110KodeRoute
   '/tdt4110/ov': typeof Tdt4110OvRoute
+  '/tdt4160/changelog': typeof Tdt4160ChangelogRoute
   '/tdt4160/datasti': typeof Tdt4160DatastiRoute
   '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
   '/tdt4160/flersykel': typeof Tdt4160FlersykelRoute
@@ -447,6 +456,7 @@ export interface FileRouteTypes {
     | '/tdt4110/eksamen'
     | '/tdt4110/kode'
     | '/tdt4110/ov'
+    | '/tdt4160/changelog'
     | '/tdt4160/datasti'
     | '/tdt4160/flashkort'
     | '/tdt4160/flersykel'
@@ -492,6 +502,7 @@ export interface FileRouteTypes {
     | '/tdt4110/eksamen'
     | '/tdt4110/kode'
     | '/tdt4110/ov'
+    | '/tdt4160/changelog'
     | '/tdt4160/datasti'
     | '/tdt4160/flashkort'
     | '/tdt4160/flersykel'
@@ -539,6 +550,7 @@ export interface FileRouteTypes {
     | '/tdt4110/eksamen'
     | '/tdt4110/kode'
     | '/tdt4110/ov'
+    | '/tdt4160/changelog'
     | '/tdt4160/datasti'
     | '/tdt4160/flashkort'
     | '/tdt4160/flersykel'
@@ -665,6 +677,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/tdt4160/'
       preLoaderRoute: typeof Tdt4160IndexRouteImport
+      parentRoute: typeof Tdt4160RouteRoute
+    }
+    '/tdt4160/changelog': {
+      id: '/tdt4160/changelog'
+      path: '/changelog'
+      fullPath: '/tdt4160/changelog'
+      preLoaderRoute: typeof Tdt4160ChangelogRouteImport
       parentRoute: typeof Tdt4160RouteRoute
     }
     '/tdt4160/datasti': {
@@ -961,6 +980,7 @@ const Tdt4160NotaterRouteWithChildren = Tdt4160NotaterRoute._addFileChildren(
 )
 
 interface Tdt4160RouteRouteChildren {
+  Tdt4160ChangelogRoute: typeof Tdt4160ChangelogRoute
   Tdt4160DatastiRoute: typeof Tdt4160DatastiRoute
   Tdt4160FlashkortRoute: typeof Tdt4160FlashkortRoute
   Tdt4160FlersykelRoute: typeof Tdt4160FlersykelRoute
@@ -979,6 +999,7 @@ interface Tdt4160RouteRouteChildren {
 }
 
 const Tdt4160RouteRouteChildren: Tdt4160RouteRouteChildren = {
+  Tdt4160ChangelogRoute: Tdt4160ChangelogRoute,
   Tdt4160DatastiRoute: Tdt4160DatastiRoute,
   Tdt4160FlashkortRoute: Tdt4160FlashkortRoute,
   Tdt4160FlersykelRoute: Tdt4160FlersykelRoute,

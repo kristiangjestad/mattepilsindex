@@ -1,8 +1,10 @@
 import { expect, test } from 'bun:test'
 import {
   amat, drills, explainFloatToHex, explainHexToFloat, floatToHex, fromFormat, hexToFloat, parseDecimal,
-  randomAmat, randomCache, randomCacheReverse, randomFloat, randomNumberTask, seeded, solveCache,
+  randomAmat, randomCache, randomCacheReverse, randomFloat, randomNumberTask, seeded, solveCache, traceCache,
 } from './index'
+
+const draws = (...values: number[]) => () => values.shift() ?? 0
 
 test('D25 5.1–5.2 og K26 3.1–3.4: IEEE 754-fasiter i begge retninger', () => {
   for (const [hex, decimal] of [['0x40980000', 4.75], ['0x410C0000', 8.75], ['0x40D00000', 6.5]] as const) {
@@ -84,6 +86,8 @@ test('Tilfeldige flyttall og hurtigbufferoppgaver har konsistente fasiter', () =
     expect(solveCache(reverse)).toMatchObject({ offset: reverse.offset, index: reverse.index, tag: reverse.tag })
     const access = randomAmat(rand)
     expect(access.value).toBe(amat(access.levels, access.memory).value)
+    expect(access.text).toContain('Raten for nivå 2 gjelder aksessene som når nivå 2')
+    expect(access.text).toContain('kommer i tillegg')
   }
   expect(signs.size).toBe(2)
 })
@@ -94,7 +98,8 @@ test('Talloppgaver godtar grupperte sifre og valgfrie prefiks', () => {
   for (let i = 0; i < 100; i++) {
     const task = randomNumberTask(rand)
     expect(task.check(task.answer)).toBe(true)
-    expect(task.check(task.answer.replace(/^0[bBxX]/, '').toLowerCase().split('').join(' '))).toBe(true)
+    const input = task.answer.replace(/^0[bBxX]/, '').toLowerCase()
+    expect(task.check(/^(ja|nei)$/.test(input) ? input.toUpperCase() : input.split('').join(' '))).toBe(true)
     expect(task.check('')).toBe(false)
     const width = /i toerkomplement med (\d+) bit\.$/.exec(task.prompt)
     if (width) {
@@ -110,6 +115,62 @@ test('Talloppgaver godtar grupperte sifre og valgfrie prefiks', () => {
   expect(smallest.prompt).toContain('`-2147483648`')
   expect(smallest.answer).toBe('1' + '0'.repeat(31))
   expect(smallest.check('0B' + smallest.answer)).toBe(true)
+})
+
+test('Tallsystemer trener fortegnsutvidelse og overflyt i begge retninger', () => {
+  const negative = randomNumberTask(draws(0.7, 0, 0, 0.625))
+  expect(negative.answer).toBe('1111111111111010')
+  expect(negative.check('0b1111 1111 1111 1010')).toBe(true)
+  expect(negative.check('0000000000001010')).toBe(false)
+  const positive = randomNumberTask(draws(0.7, 0, 0, 0.375))
+  expect(positive.answer).toBe('0000000000000110')
+  expect(positive.check('0110')).toBe(false)
+
+  const positiveOverflow = randomNumberTask(draws(0.9, 0, 0.9375, 0.5625))
+  expect(positiveOverflow.answer).toBe('ja')
+  expect(positiveOverflow.steps[0]).toContain('`1000`')
+  expect(randomNumberTask(draws(0.9, 0, 0, 0.4375)).answer).toBe('ja')
+  const carryOnly = randomNumberTask(draws(0.9, 0, 0.9375, 0.4375))
+  expect(carryOnly.check(' NEI ')).toBe(true)
+  expect(carryOnly.check('ja')).toBe(false)
+})
+
+test('Hurtigbuffersporing holder sett adskilt og oppdaterer LRU ved treff', () => {
+  const addresses = [0, 1, 4, 8, 2, 16, 4, 8]
+  const direct = traceCache(addresses, { block: 4, sets: 2, ways: 1 })
+  expect(direct.map(row => row.hit)).toEqual([false, true, false, false, false, false, true, false])
+  const twoWays = traceCache(addresses, { block: 4, sets: 2, ways: 2 })
+  expect(twoWays.map(row => row.hit)).toEqual([false, true, false, false, true, false, true, false])
+  expect(twoWays[4].tags).toEqual([1, 0])
+  expect(twoWays[5]).toMatchObject({ index: 0, tag: 2, evicted: 1, tags: [0, 2] })
+
+  const task = drills.cache.make(() => 0.5)
+  const answers = { 1: ' B ', 2: 'bom', 3: 'B', 4: 'treff', 5: 'b', 6: 'b', 7: 'T', 8: 'treff' }
+  expect(task.check(answers).ok).toBe(true)
+  expect(task.check({ ...answers, 4: 'bom' }).perInput['4']).toBe(false)
+})
+
+test('Ytelsesdrillen regner om GHz til ms og bruker Amdahl på hele programmet', () => {
+  const cpu = drills.ytelse.make(draws(0.2, 0, 0.25, 0.5))
+  expect(cpu.solution).toBe('50 ms')
+  expect(cpu.check({ time: '50,000' }).ok).toBe(true)
+  expect(cpu.check({ time: '0,05' }).ok).toBe(false)
+
+  const amdahl = drills.ytelse.make(draws(0.8, 0.4, 0.3))
+  expect(amdahl.solution).toBe('1,6')
+  expect(amdahl.check({ speedup: '1,600' }).ok).toBe(true)
+  expect(amdahl.check({ speedup: '4' }).ok).toBe(false)
+  const rounded = drills.ytelse.make(draws(0.8, 0, 0))
+  expect(rounded.solution).toBe('1,111')
+  expect(rounded.check({ speedup: '1,111' }).ok).toBe(true)
+})
+
+test('Maskinkodedrillen krever de faktiske immediate-feltene og retter dem hver for seg', () => {
+  const branch = drills.koding.make(draws(0, 0.99))
+  expect(branch.inputs.map(input => input.label)).toEqual(['imm[12|10:5]', 'rs2', 'rs1', 'funct3', 'imm[4:1|11]', 'opcode'])
+  const answer = { immHi: '0b100 0000', rs2: '00000', rs1: '00000', funct3: '000', immLo: '00000', opcode: '1100011' }
+  expect(branch.check(answer).ok).toBe(true)
+  expect(branch.check({ ...answer, immLo: '1' }).perInput['immLo']).toBe(false)
 })
 
 test('Øvelses-API gir fasit og delvis retting for dynamiske felt', () => {

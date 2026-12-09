@@ -184,16 +184,29 @@ function result(instruction: Instruction, operands: Operands, word: number, deco
     fields.push({ name, label, bits: bits(value, width) })
   }
 
-  addField('opcode', opcode, 7)
-  if (format !== 'U' && format !== 'UJ') addField('rs1', rs1, 5)
-  if (format === 'R' || format === 'S' || format === 'SB') addField('rs2', rs2, 5)
-  if (format !== 'S' && format !== 'SB') addField('rd', rd, 5)
-  if (format !== 'R') {
-    const label = format === 'U' ? 'imm[31:12]' : `imm[${immWidth(format) - 1}:0]`
-    addField('imm', isShift(instruction) ? imm | ((funct7 ?? 0) << 5) : imm, immWidth(format), label)
+  if (format === 'S' || format === 'SB') {
+    addField('immHi', word >>> 25, 7, format === 'S' ? 'imm[11:5]' : 'imm[12|10:5]')
+    addField('rs2', rs2, 5)
+    addField('rs1', rs1, 5)
+    addField('funct3', funct3 ?? 0, 3)
+    addField('immLo', word >>> 7, 5, format === 'S' ? 'imm[4:0]' : 'imm[4:1|11]')
+    addField('opcode', opcode, 7)
+  } else if (format === 'UJ') {
+    addField('imm', word >>> 12, 20, 'imm[20|10:1|11|19:12]')
+    addField('rd', rd, 5)
+    addField('opcode', opcode, 7)
+  } else {
+    addField('opcode', opcode, 7)
+    if (format !== 'U') addField('rs1', rs1, 5)
+    if (format === 'R') addField('rs2', rs2, 5)
+    addField('rd', rd, 5)
+    if (format !== 'R') {
+      const label = format === 'U' ? 'imm[31:12]' : 'imm[11:0]'
+      addField('imm', isShift(instruction) ? imm | ((funct7 ?? 0) << 5) : imm, immWidth(format), label)
+    }
+    if (funct3 !== undefined) addField('funct3', funct3, 3)
+    if (format === 'R' && funct7 !== undefined) addField('funct7', funct7, 7)
   }
-  if (funct3 !== undefined) addField('funct3', funct3, 3)
-  if (format === 'R' && funct7 !== undefined) addField('funct7', funct7, 7)
 
   const binary = '`' + bits(word, 32).match(/.{4}/g)?.join(' ') + '`'
   const steps = decoding
@@ -207,22 +220,27 @@ function result(instruction: Instruction, operands: Operands, word: number, deco
   }
   const registers = fields.filter(field => ['rd', 'rs1', 'rs2'].includes(field.name))
   steps.push(registers.map(field => `\`${field.name}\` er \`x${Number.parseInt(field.bits, 2)}\`, med feltverdi \`${field.bits}\``).join('. ') + '.')
-  const immField = fields.find(field => field.name === 'imm')
-  if (immField) {
+  if (format !== 'R') {
+    const width = immWidth(format)
+    const immediateBits = bits(imm, width)
+    const placements: Partial<Record<Format, string>> = {
+      S: 'Instruksjonsbit 31–25 er `imm[11:5]`, og bit 11–7 er `imm[4:0]`.',
+      SB: 'Instruksjonsbit 31–25 er `imm[12|10:5]`, og bit 11–7 er `imm[4:1|11]`. `imm[0]` er alltid 0.',
+      UJ: 'Instruksjonsbit 31–12 er `imm[20|10:1|11|19:12]`. `imm[0]` er alltid 0.',
+    }
+    const placement = placements[format]
+    if (placement && decoding) steps.push(placement)
     if (isShift(instruction)) {
       steps.push(`I \`imm[11:0]\` er de øverste sju bitene \`${bits(funct7 ?? 0, 7)}\` for skifttypen og de nederste fem \`${bits(imm, 5)}\` for skiftlengden ${imm}.`)
     } else if (imm < 0) {
-      const width = immWidth(format)
       const raw = 2 ** width + imm
       steps.push(decoding
-        ? `\`${immField.label}\` er \`${immField.bits}\`. Fortegnsbitet er 1, så verdien i toerkomplement er $${raw}-2^{${width}}=${imm}$.`
-        : `Med ${width} bit er bitmønsteret for ${imm} i toerkomplement det samme som $2^{${width}}+(${imm})=${raw}$ uten fortegn. Det gir \`${immField.bits}\`.`)
+        ? `Konstanten i bitrekkefølge er \`${immediateBits}\`. Fortegnsbitet er 1, så verdien i toerkomplement er $${raw}-2^{${width}}=${imm}$.`
+        : `Med ${width} bit gir $2^{${width}}+(${imm})=${raw}$ bitmønsteret \`${immediateBits}\` i toerkomplement.`)
     } else {
-      steps.push(`\`${immField.label}\` er \`${immField.bits}\`, som gir ${imm}.`)
+      steps.push(`Konstanten i bitrekkefølge er \`${immediateBits}\`, som gir ${imm}.`)
     }
-    if (format === 'S') steps.push('Instruksjonsordet plasserer `imm[11:5]` i bit 31–25 og `imm[4:0]` i bit 11–7.')
-    if (format === 'SB') steps.push('Sett sammen `imm[12]`, `imm[11]`, `imm[10:5]` og `imm[4:1]` fra bit 31, 7, 30–25 og 11–8. `imm[0]` er alltid 0.')
-    if (format === 'UJ') steps.push('Sett sammen `imm[20]`, `imm[19:12]`, `imm[11]` og `imm[10:1]` fra bit 31, 19–12, 20 og 30–21. `imm[0]` er alltid 0.')
+    if (placement && !decoding) steps.push(placement)
     if (format === 'U') steps.push('Assembly angir de øverste 20 bitene. Under kjøring forskyves de 12 plasser til venstre.')
   }
   steps.push(decoding ? `Instruksjonen er \`${asm}\`.` : `Instruksjonsordet er ${binary}, altså \`${hex}\`.`)
@@ -267,7 +285,8 @@ export function randomInstruction(rand: Rand): string {
   if (isShift(instruction)) {
     imm = int(rand, 1, 31)
   } else if (format === 'SB' || format === 'UJ') {
-    imm = 4 * int(rand, -64, 63)
+    const wordRange = 2 ** (immWidth(format) - 3)
+    imm = 4 * int(rand, -wordRange, wordRange - 1)
   } else if (format === 'U') {
     imm = int(rand, 0, 0xfffff)
   } else if (mnemonic === 'lw' || mnemonic === 'sw') {

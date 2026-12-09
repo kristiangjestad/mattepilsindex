@@ -1,7 +1,7 @@
-import { randomAmat, randomCache, randomCacheReverse, solveCache } from './cache'
+import { randomAmat, randomCache, randomCacheReverse, randomCacheTrace, solveCache } from './cache'
 import { explainFloatToHex, explainHexToFloat, floatToHex, hexToFloat, parseDecimal, randomFloat } from './float'
 import { randomNumberTask } from './numbers'
-import type { Rand } from './rand'
+import { int, pick, type Rand } from './rand'
 import { assemble, disassemble, randomInstruction, sameInstruction } from './riscv'
 
 export * from './rand'
@@ -50,7 +50,8 @@ function makeEncoding(rand: Rand): DrillTask {
   }))
   const expected = new Map(encoded.fields.map(field => [field.name, field.bits]))
   return {
-    prompt: `Angi maskinkodefeltene for \`${asm}\` i binær med riktig antall bit.`,
+    prompt: `Angi maskinkodefeltene for \`${asm}\` i binær med riktig antall bit.`
+      + (encoded.format === 'SB' || encoded.format === 'UJ' ? ' Avviket i assembly er i byte.' : ''),
     inputs,
     check: grading(inputs, (id, value) => value.replace(/\s/g, '').replace(/^0b/i, '') === expected.get(id)),
     solution: encoded.fields.map(field => `- \`${field.label}\` → \`${field.bits}\``).join('\n'),
@@ -116,6 +117,26 @@ function makeCache(rand: Rand): DrillTask {
       },
     )
   }
+  if (variant < 0.65) {
+    const task = randomCacheTrace(rand)
+    const inputs = task.trace.map(({ hex }, i) => ({
+      id: String(i + 1),
+      label: `${i + 1}. ${hex}`,
+      placeholder: 'Treff eller bom',
+    }))
+    const outcomes = task.trace.map(({ hit }) => hit ? 'treff' : 'bom')
+    return {
+      prompt: `${task.text} Angi treff (T) eller bom (B) for hver lesing i rekkefølgen under.`,
+      inputs,
+      check: grading(inputs, (id, input) => {
+        const expected = outcomes[Number(id) - 1]
+        const value = input.trim().toLowerCase()
+        return value === expected || value === expected[0]
+      }),
+      solution: outcomes.map((outcome, i) => `- ${inputs[i].label} → ${outcome}`).join('\n'),
+      steps: task.steps,
+    }
+  }
   const task = randomCache(rand)
   const { offset, index, tag, steps } = solveCache(task)
   const expected = new Map([['offset', offset], ['index', index], ['tag', tag]])
@@ -131,6 +152,52 @@ function makeCache(rand: Rand): DrillTask {
     solution: `Offset har ${offset} bit, indeks har ${index} bit og tag har ${tag} bit.`,
     steps,
   }
+}
+
+function rounded(value: number): string {
+  return String(Number(value.toFixed(3))).replace('.', ',')
+}
+
+function matchesRounded(value: string, expected: number): boolean {
+  const parsed = parseDecimal(value)
+  return parsed !== null && parsed.toFixed(3) === expected.toFixed(3)
+}
+
+function makePerformance(rand: Rand): DrillTask {
+  if (rand() < 0.5) {
+    const instructions = int(rand, 10, 90) * 10
+    const cpiTenths = int(rand, 9, 34)
+    const frequency = pick(rand, [1.5, 2, 2.5, 3, 3.5, 4])
+    const cycles = instructions * cpiTenths / 10
+    // A million cycles at one GHz take one millisecond.
+    const time = cycles / frequency
+    return oneInput(
+      `Et program utfører ${instructions} millioner instruksjoner med CPI ${rounded(cpiTenths / 10)} ved ${rounded(frequency)} GHz. Hva er CPU-tiden i millisekunder? Rund av til tre desimaler ved behov.`,
+      { id: 'time', label: 'CPU-tid (ms)' },
+      `${rounded(time)} ms`,
+      [
+        `Gang instruksjonstallet med CPI for å få ${cycles} millioner klokkesykler.`,
+        `Del på ${rounded(frequency)} milliarder sykler per sekund. Med millioner i telleren og milliarder i nevneren får du ${rounded(time)} ms.`,
+      ],
+      value => matchesRounded(value, time),
+    )
+  }
+
+  const percent = int(rand, 2, 9) * 10
+  const factor = int(rand, 2, 8)
+  const share = percent / 100
+  const relativeTime = (1 - share) + share / factor
+  const speedup = 1 / relativeTime
+  return oneInput(
+    `En del av et program står for ${percent} % av den opprinnelige kjøretiden. Den delen får ${factor} ganger så høy ytelse, og resten tar like lang tid som før. Hva er ytelsesfaktoren for hele programmet? Rund av til tre desimaler ved behov.`,
+    { id: 'speedup', label: 'Ytelsesfaktor (gammel tid / ny tid)' },
+    rounded(speedup),
+    [
+      `Mål tiden som andel av den opprinnelige kjøretiden. Den uendrede delen tar ${100 - percent} %, og den forbedrede delen går fra ${percent} % til ${percent} % delt på ${factor}.`,
+      `Ny tid delt på gammel tid blir omtrent ${rounded(relativeTime)}. Snu brøken for å få ytelsesfaktoren ${rounded(speedup)}. Bruk uavrundet tid i utregningen.`,
+    ],
+    value => matchesRounded(value, speedup),
+  )
 }
 
 export const drills = {
@@ -151,15 +218,20 @@ export const drills = {
   },
   cache: {
     title: 'Hurtigbuffer',
-    blurb: 'Regn ut adressefelt, kapasitet og gjennomsnittlig minneaksesstid.',
+    blurb: 'Regn ut adressefelt, kapasitet og gjennomsnittlig minneaksesstid, eller spor treff og bom.',
     make: makeCache,
   },
   tall: {
     title: 'Tallsystemer',
-    blurb: 'Øv på binær, desimal, heksadesimal og toerkomplement.',
+    blurb: 'Øv på konvertering, toerkomplement, fortegnsutvidelse og overflyt.',
     make(rand: Rand): DrillTask {
       const task = randomNumberTask(rand)
       return oneInput(task.prompt, { id: 'value', label: 'Svar', mono: true }, `\`${task.answer}\``, task.steps, task.check)
     },
+  },
+  ytelse: {
+    title: 'CPU-tid og Amdahl',
+    blurb: 'Regn ut CPU-tid med Iron Law og ytelsesfaktor med Amdahls lov.',
+    make: makePerformance,
   },
 } satisfies Record<string, Drill>

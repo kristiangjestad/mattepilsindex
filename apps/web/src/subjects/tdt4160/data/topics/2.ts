@@ -12,9 +12,11 @@ const topic: Topic = {
   ],
   notes: String.raw`## RV32 og kontrollflyt
 
-ISA-en definerer hva hver maskininstruksjon gjør. I RV32 er heltallsregistrene 32 bit, registeradressene er 5 bit og x0 gir alltid null. Instruksjonene her er 32 bit, så vanlig neste adresse er PC + 4. RISC-V er en last/lagre-arkitektur. Hent en variabel fra minnet til et register med en load, regn på registerverdien, og skriv resultatet til minnet med en store.
+ISA-en definerer hva hver maskininstruksjon gjør. I RV32 er heltallsregistrene 32 bit, registeradressene er 5 bit og x0 gir alltid null. Etter prinsippet om lagrede programmer (stored-program concept) ligger instruksjonene som tall i minnet, og PC angir adressen til instruksjonen som hentes. Instruksjonene her er 32 bit, så vanlig neste adresse er PC + 4.
 
-De tre designprinsippene er **regelmessighet forenkler**, **mindre er raskere** og **gode løsninger krever gode kompromisser**. Samme plassering av registerfelt forenkler dekoding, og en liten registerfil gir rask aksess. Flere formater gir plass til konstanter og forgreningsavstander innenfor samme instruksjonslengde.
+RISC-V er en last/lagre-arkitektur. Hent en variabel fra minnet til et register med en load, regn på registerverdien, og skriv resultatet til minnet med en store. Minnet er byteadressert (byte-addressed). I little-endian ligger den minst signifikante byten av et flerbytetall på den laveste adressen.
+
+**Regelmessighet forenkler** (Simplicity favors regularity) vises ved at aritmetiske instruksjoner har tre operander, to kilder og ett mål. **Mindre er raskere** (Smaller is faster) motiverer en liten registerfil med rask aksess. **Gode løsninger krever gode kompromisser** (Good design demands good compromises) vises ved at RV32I har flere formater med samme instruksjonslengde. Formatene gir plass til blant annet konstanter og forgreningsavstander og beholder felles felt på samme plass der det går, slik at dekodingen blir enklere.
 
 Instruksjonen **add x6, x7, x8** betyr x6 = x7 + x8. **lw x6, 12(x7)** leser fire byte fra adressen x7 + 12, som er adressen til element 3 hvis x7 peker på starten av en tabell med 32-bits elementer. **sw x6, 12(x7)** skriver de fire bytene tilbake fra x6. **beq x6, x8, mål** tar grenen hvis registrene er like. For å oversette en løkke kan du lage en etikett ved testen, en betinget gren ut av løkka og et ubetinget hopp tilbake. Følg både registerverdier og PC for å lese koden motsatt vei.
 
@@ -59,7 +61,9 @@ Ved koding finner du format og operasjonsfelt først. Skriv registrene som fem b
 
 ## Toerkomplement og bitoperasjoner
 
-Fire bit tilsvarer ett heksadesimalt siffer. Behold innledende nuller når feltbredden betyr noe. For toerkomplement med $n$ bit har øverste bit vekten $-2^{n-1}$. Med øverste bit lik 1 får du dermed fortegnsverdien ved å trekke $2^n$ fra verdien uten fortegn. For å kode en negativ verdi kan du invertere bitene til absoluttverdien og legge til 1 innenfor feltbredden. Fem bit for −7 gir 11001. Til åtte bit kopierer du fortegnsbiten inn i de tre nye posisjonene, som gir 11111001 og samme verdi.
+Fire bit tilsvarer ett heksadesimalt siffer. Behold innledende nuller når feltbredden betyr noe. For toerkomplement med $n$ bit har øverste bit vekten $-2^{n-1}$. Med øverste bit lik 1 får du dermed fortegnsverdien ved å trekke $2^n$ fra verdien uten fortegn. For å kode en negativ verdi kan du invertere bitene til absoluttverdien og legge til 1 innenfor feltbredden. Fem bit for −7 gir 11001. Til åtte bit kopierer du fortegnsbiten inn i de tre nye posisjonene, som gir 11111001 og samme verdi. For hver ny bit har de to øverste posisjonene til sammen vekten $-2^n+2^{n-1}=-2^{n-1}$, altså samme bidrag som før når fortegnsbiten er 1. Med fortegnsbit 0 er bidraget fortsatt null.
+
+I fortegn-tallverdi (sign and magnitude) angir øverste bit fortegnet (0 for pluss, 1 for minus), og resten av bitene koder absoluttverdien. På fire bit betyr 1011 dermed −3. Null har to representasjoner, 0000 og 1000.
 
 Ved addisjon med fortegn kan overflyt oppstå når operandene har samme fortegn og resultatet får motsatt fortegn. Ved subtraksjon kan det skje når operandene har ulike fortegn og resultatet får annet fortegn enn første operand. Uten fortegn viser mente ut av høyeste bit ved addisjon at den riktige summen er for stor. Vanlig RV32-heltallsaddisjon beholder de nederste 32 bitene.
 
@@ -67,11 +71,22 @@ AND maskerer bit, OR setter bit og XOR veksler bit der masken er 1. Venstreskift
 
 ## Kall, adressering og programmer i minnet
 
-Argumenter går normalt i a0–a7, og returverdier i a0 og eventuelt a1. **jal ra, mål** lagrer PC + 4 i ra og hopper PC-relativt. **ret** er **jalr x0, ra, 0**. JALR bruker registersummen med bit 0 klarert. Kalleren må sikre levende a- og t-verdier over et kall. En kalt funksjon gjenoppretter s-registre den endrer og setter sp tilbake. En funksjon som selv kaller en annen, må sikre sin egen returadresse før ra overskrives.
+Kalleren (caller) starter kallet, og den kalte funksjonen (callee) tar over. En stakkramme (procedure frame eller activation record) er plassen et kall bruker på stakken til blant annet lokale variabler og lagrede registre. Følg kallet i seks steg.
 
-Minnekartet har programtekst, statiske data, en heap som typisk vokser mot høyere adresser, og en stakk som vokser mot lavere adresser. Statiske data eksisterer gjennom programkjøringen. Heapobjekter tildeles ved kjøring, mens stakken kan holde lokale data og lagrede registre i et stakkrammeområde. Tekst lagres som tegnkoder, for eksempel ASCII eller UTF-8. En C-streng avsluttes med en nullbyte.
+1. Kalleren legger argumentene i a0–a7 og eventuelle ekstra argumenter på stakken.
+2. En kallinstruksjon overfører kontrollen. **jal ra, mål** lagrer PC + 4 i ra og hopper PC-relativt.
+3. Den kalte funksjonen justerer sp for en stakkramme hvis den trenger plass, og lagrer s-registre den kommer til å endre.
+4. Funksjonen utfører jobben sin.
+5. Funksjonen legger returverdier i a0 og eventuelt a1.
+6. Funksjonen gjenoppretter lagrede registre og sp før **ret** (**jalr x0, ra, 0**) går tilbake til instruksjonen etter kallet. JALR setter bit 0 i den beregnede måladressen til 0.
 
-De fire adresseringsmåtene er konstant i instruksjonen, register, base pluss forskyvning og PC pluss forskyvning. For en stor konstant bruker du **lui** og **addi**. Dersom de lave tolv bitene har fortegnsbit 1, rundes det øvre feltet opp med 1 og den lave delen legges til som negativ verdi. Et langt hopp kan bruke **auipc** for PC-relativ øvre del og **jalr** for den lave delen. Kompilatoren oversetter kildekode, assembleren lager objektkode, lenkeren løser symbolreferanser og setter modulene sammen, og lasteren legger programmet i minnet og starter det.
+På eksamen følger du referansekortet og RISC-V ABI. Der er ra kaller-lagret (caller-saved), selv om P&H fig. 2.11 og 2.14 fører det opp som bevart. Kalleren må sikre verdier i a-registre, t-registre og ra hvis de trengs etter kallet. En funksjon som selv kaller en annen og skal returnere, må derfor sikre sin egen returadresse før det nye kallet overskriver ra.
+
+I bokas minnekart kommer områdene i denne rekkefølgen fra lave til høye adresser. Først kommer reservert område, så programtekst (text segment), statiske data, dynamiske data (heap) og stakk (stack). Statiske data finnes gjennom hele kjøringen, og gp (global pointer) peker inn i dette området når det brukes. Heapobjekter tildeles ved kjøring, og heapen vokser typisk mot høyere adresser. Stakkpekeren sp (stack pointer) starter øverst i brukerområdet, og stakken vokser mot lavere adresser. Tegn lagres som koder, for eksempel ASCII eller UTF-8. En C-streng avsluttes med en nullbyte.
+
+De fire adresseringsmåtene er konstant i instruksjonen, register, base pluss forskyvning og PC pluss forskyvning. For en stor konstant bruker du **lui** og **addi**. Dersom de lave tolv bitene har fortegnsbit 1, rundes det øvre feltet opp med 1 og den lave delen legges til som negativ verdi. Et langt hopp kan bruke **lui + jalr** for en absolutt adresse eller **auipc + jalr** for et PC-relativt hopp, som i pseudoinstruksjonen **call**. I begge tilfeller legger jalr til en fortegnsutvidet 12-bits forskyvning, så samme justering av øvre felt gjelder.
+
+Kompilatoren oversetter kildekode til assembly. Assembleren utvider pseudoinstruksjoner (pseudoinstructions) og lager en objektfil med maskinkode, symboltabell (symbol table) og relokasjonsinformasjon (relocation information) som peker ut hvilke referanser som må justeres. Lenkeren plasserer kode og data fra modulene, bestemmer de endelige adressene til etikettene og retter referansene. Ved statisk lenking (static linking) bygges bibliotekskoden inn i kjørbarfilen. Ved dynamisk lenking (dynamic linking) hentes biblioteket separat og kobles til programmet ved oppstart eller under kjøring. Lasteren (loader) gjør programmet klart i minnet og starter kjøringen.
 
 Tren maskinkoding med oppgave 1 på kont 2026, ordinær 2025, kont 2025, ordinær 2024 og kont 2024. Ordinær 2022 oppgave 11 trener en lignende metode med en annen ISA.`,
   formulas: [

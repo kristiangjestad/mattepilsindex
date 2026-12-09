@@ -107,10 +107,61 @@ export function randomAmat(rand: Rand) {
   const rows = levels.map(({ hitTime, missRate }, i) =>
     `| Nivå ${i + 1} | ${hitTime} | ${formatDecimal(100 * (rate === 'Bomrate' ? missRate : 1 - missRate))} % |`)
   const text = [
+    'Ratene er lokale. Raten for nivå 2 gjelder aksessene som når nivå 2. Latensen for hver enhet som sjekkes, kommer i tillegg til latensen på tidligere nivåer.',
+    '',
     `| Enhet | Latens (klokkesykler) | ${rate} |`,
     '| --- | --- | --- |',
     ...rows,
     `| Hovedminne | ${memory} | – |`,
   ].join('\n')
   return { levels, memory, text, ...amat(levels, memory) }
+}
+
+const hexAddress = (address: number) => '0x' + address.toString(16).toUpperCase()
+
+export function traceCache(addresses: number[], { block, sets, ways }: { block: number; sets: number; ways: number }) {
+  // Each set lists tags from least to most recently used.
+  const tags = Array.from({ length: sets }, (): number[] => [])
+  return addresses.map(address => {
+    const blockNumber = Math.floor(address / block)
+    const index = blockNumber % sets
+    const tag = Math.floor(blockNumber / sets)
+    const set = tags[index]
+    const position = set.indexOf(tag)
+    const hit = position !== -1
+    let evicted: number | undefined
+    if (hit) set.splice(position, 1)
+    else if (set.length === ways) evicted = set.shift()
+    set.push(tag)
+    return { address, index, tag, hit, evicted, tags: [...set] }
+  })
+}
+
+export function randomCacheTrace(rand: Rand) {
+  const block = 2 ** int(rand, 2, 4)
+  const sets = 2 ** int(rand, 1, 3)
+  const ways = pick(rand, [1, 2])
+  const index = int(rand, 0, sets - 1)
+  const tag = int(rand, 0, 6)
+  const a = tag * sets + index
+  const b = a + sets
+  const c = b + sets
+  const other = tag * sets + (index + 1) % sets
+  const blocks = [a, b, other, a, c, pick(rand, [a, b, c]), b, other]
+  const addresses = blocks.map(number => number * block + int(rand, 0, block - 1))
+  const text = `Et ${cacheKind(ways)} hurtigbuffer starter tomt. Det har ${sets} sett, blokker på ${block} byte og byteadresser. Ved lesebom legges blokken inn.`
+    + (ways === 2 ? ' Ved fullt sett kastes blokka som er minst nylig brukt ut (LRU).' : '')
+  const trace = traceCache(addresses, { block, sets, ways })
+  return {
+    text,
+    trace: trace.map(row => ({ ...row, hex: hexAddress(row.address) })),
+    steps: [
+      'Del adressen på blokkstørrelsen og rund ned for å få blokknummeret. Resten ved divisjon av blokknummeret på antall sett gir indeksen. Heltallskvotienten gir tag.',
+      ...trace.map(({ address, index, tag, hit, evicted, tags }) => {
+        const replacement = evicted === undefined ? '' : ` Tag ${evicted} kastes ut.`
+        const order = ` Tag i settet etterpå, fra minst til mest nylig brukt: ${tags.join(', ')}.`
+        return `\`${hexAddress(address)}\` går til sett ${index} med tag ${tag}. ${hit ? 'Treff.' : 'Bom.'}${replacement}${order}`
+      }),
+    ],
+  }
 }

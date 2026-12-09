@@ -135,6 +135,9 @@ function Layout() {
                   <FeedbackButton from="TDT4160" />
                 </li>
                 <li>
+                  <Link to="/tdt4160/changelog">Changelog</Link>
+                </li>
+                <li>
                   <a href="/llms.txt">llms.txt</a>
                 </li>
               </ul>

@@ -66,7 +66,7 @@ const row = (v: string): McControl => {
   return { PCWrite, IorD, MemRead, MemWrite, IRWrite, MemToReg, RegWrite, ALUSrcA, ALUSrcB, ALUOp }
 }
 
-/** Kontrollordet i hvert steg, med X der verdien ikke betyr noe. Hent til Skriv tilbake for R-type er fasiten i kont 2026 4.1. */
+/** Kontrollord per steg for tidsplanen med PC + 4 i hentesykelen. Kont 2026 godtok også sykel 2 eller 4 for R-type. */
 export const controlTable: Record<Step, McControl> = {
   //                 PCW IorD MR MW IRW MtR RW SrcA SrcB ALUOp
   hent: /*      */ row('1 0 1 0 1 X 0 0 01 00'),
@@ -219,6 +219,7 @@ export function mcSimulate(i: McInstr, s: McState, c: McPartial, step?: Step): M
   if (regWrite && regWrite !== 'ukjent' && regWrite.rd !== 0) regs[regWrite.rd] = regWrite.value
   const memWrite = c.MemWrite === '0' ? null : c.MemWrite === '1' ? { addr: memAddr, value: s.b } : 'ukjent'
 
+  // Som i P&H §4.5 oppdateres MDR, A, B og ALUOut hver sykel. PC og IR har skrivesignal.
   const after: McState = {
     pc: keep(c.PCWrite, s.pc, alu),
     ir: keep(c.IRWrite, s.ir, memData),
@@ -318,7 +319,7 @@ export function stepText(step: Step, i: McInstr, sim: McSim): string {
 
 export type McMark = 'riktig' | 'feil' | 'tom' | 'burde-vaert-x'
 
-/** Rett ett signal. Som sensor godtar vi X for et 2-bits signal der fasiten er XX. */
+/** Rett ett signal mot tidsplanen i controlTable. X godtas for et 2-bits signal med fasit XX. */
 export function gradeSignal(step: Step, s: McSignal, answer: string | undefined): McMark {
   const right = controlTable[step][s]
   if (answer === undefined) return 'tom'

@@ -20,7 +20,7 @@ test('D25 1.1–1.3: feltverdier og rekkefølge', () => {
     'opcode 0010011', 'rs1 00100', 'rd 00101', 'imm 011111111011', 'funct3 111',
   ])
   expect(fieldValues('sw x30, -16(x14)')).toEqual([
-    'opcode 0100011', 'rs1 01110', 'rs2 11110', 'imm 111111110000', 'funct3 010',
+    'immHi 1111111', 'rs2 11110', 'rs1 01110', 'funct3 010', 'immLo 10000', 'opcode 0100011',
   ])
   expect(encode('sw x30, -16(x14)').hex).toBe('0xFFE72823')
 })
@@ -48,7 +48,7 @@ test('K25 1.1–1.3: xor, lw og begge delene av store-immediate', () => {
   ])
   const store = encode('sw x15, 32(x11)')
   expect(fieldValues(store.asm)).toEqual([
-    'opcode 0100011', 'rs1 01011', 'rs2 01111', 'imm 000000100000', 'funct3 010',
+    'immHi 0000001', 'rs2 01111', 'rs1 01011', 'funct3 010', 'immLo 00000', 'opcode 0100011',
   ])
   expect((store.word >>> 7) & 31).toBe(0b00000)
   expect(store.word >>> 25).toBe(0b0000001)
@@ -78,7 +78,23 @@ test('Fortegn, forskjøvede immediate-felt og grenser', () => {
   }
   expect(encode('srai x1, x2, 31').word >>> 25).toBe(0b0100000)
   expect(fieldValues('srai x1, x2, 31')).toContain('imm 010000011111')
-  expect(fieldValues('beq x1, x2, -16')).toContain('imm 1111111110000')
+})
+
+test('S, SB og UJ viser immediate-bitene slik de ligger i instruksjonsordet', () => {
+  const store = encode('sw x30, -16(x14)')
+  const branch = encode('beq x1, x2, 2754')
+  const jump = encode('jal x3, -284286')
+  const immediates = (word: typeof store) => word.fields
+    .filter(field => field.name.startsWith('imm'))
+    .map(({ label, bits }) => [label, bits])
+  expect(immediates(store)).toEqual([['imm[11:5]', '1111111'], ['imm[4:0]', '10000']])
+  expect(immediates(branch)).toEqual([['imm[12|10:5]', '0010110'], ['imm[4:1|11]', '00011']])
+  expect(immediates(jump)).toEqual([['imm[20|10:1|11|19:12]', '10011000001110111010']])
+  expect(fieldValues('beq x1, x2, -16')).toContain('immLo 10001')
+  for (const entry of [store, branch, jump]) {
+    expect(entry.fields.map(field => field.bits).join('')).toBe(entry.word.toString(2).padStart(32, '0'))
+    expect(disassemble(entry.word)?.fields).toEqual(entry.fields)
+  }
 })
 
 test('ABI-navn, mellomrom, store bokstaver og ugyldige operander', () => {

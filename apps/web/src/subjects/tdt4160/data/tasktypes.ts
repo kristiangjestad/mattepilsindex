@@ -86,15 +86,15 @@ export const taskTypes: TaskType[] = [
     tags: ['6–11 p', 'regning', 'adressebit'],
     why: String.raw`4 av 4 sett med dagens pensum. d24 ga 6 p, k25 11 p inkludert tagkapasitet, d25 9 p og k26 6 p for å gå fra adresseformat til kapasitet.`,
     method: [
-      String.raw`**Regn i adresserbare enheter.** For byteadressering og blokkstørrelse $B$ byte er offsetbredden $b=\log_2 B$. Gjør først om blokkstørrelse fra bit til byte ved behov.`,
+      String.raw`**Regn i adresserbare enheter.** For byteadressering og blokkstørrelse $B$ byte er offsetbredden $b=\log_2 B$. Oppgis blokken i ord, bruk 4 B per 32-bits ord. Oppgis den i bit, del på 8.`,
       String.raw`**Finn antall sett.** For $C$ byte datakapasitet og $W$ veier har du $C/B$ linjer og $S=C/(BW)$ sett. Indeksbredden er $i=\log_2 S$. Direktetilordnet betyr $W=1$ og fullt assosiativt betyr $S=1$.`,
       String.raw`**Nummerer bit fra 0 til høyre.** Offset ligger i [b−1:0], indeks i [b+i−1:b] og resten er tag. D25: 256 KiB, 2 veier og 128 B per blokk gir $2^{10}$ sett. For 32 bit adresser blir det offset [6:0], indeks [16:7] og tag [31:17].`,
-      String.raw`**Gå baklengs ved behov.** Les bredder ved å trekke fra bitgrensene og legge til 1. K26 har $b=5$, $i=9$, $W=2$ og derfor $2^5\cdot2^9\cdot2=32768$ byte = 32 KiB. Ved spørsmål om taglager ganger du tagbredden med antall linjer, også når flere linjer deler indeks.`,
+      String.raw`**Gå baklengs ved behov.** Les bredder ved å trekke fra bitgrensene og legge til 1. K26 har $b=5$, $i=9$, $W=2$ og derfor $2^5\cdot2^9\cdot2=32768$ byte = 32 KiB. Ved spørsmål om taglager ganger du tagbredden med antall linjer, også når flere linjer deler indeks. Ved spørsmål om totalt antall bit tar du også med data og ett gyldighetsbit (valid) per linje, samt eventuell annen oppgitt status.`,
     ],
     traps: [
       'Sensor i d25 så ombyttet MSB og LSB. Sett tag lengst til venstre og offset lengst til høyre.',
       'Indeksen velger et sett. I en toveis hurtigbuffer deler to linjer den samme indeksen.',
-      'Oppgitt datakapasitet brukes til data. Legg til tag, valid og dirty bare når oppgaven ber om slik overhead.',
+      'Skill mellom datakapasitet, taglager og samlet lagring. Tell bare feltene oppgaven ber om.',
     ],
     occ: ['k26:6.3', 'k26:6.4', 'd25:7.1', 'd25:7.2', 'k25:4.2', 'k25:4.3', 'k25:4.4', 'd24:5.2', 'd22:8.1'],
     drill: 'cache',
@@ -218,7 +218,7 @@ export const taskTypes: TaskType[] = [
     method: [
       String.raw`**Les varianten i figuren.** Sett bitbredder og startverdier. I d25 sin multiplikator er Product 8 bit og starter på 0. Test bit 0 av Multiplier. Hvis den er 1, legg Multiplicand til Product. Skift Multiplicand én bit til venstre og Multiplier én bit til høyre for neste iterasjon.`,
       String.raw`**Før tabell etter hver iterasjon.** For $1010_2\times1001_2$ gir de fire testbitene 1, 0, 0, 1. Product blir 00001010, 00001010, 00001010, 01011010. Sluttverdien er 90, som stemmer med $10\cdot9$.`,
-      String.raw`**Ved divisjon uten fortegn.** Prøv å trekke fra den innrettede divisoren. Er resten ikke-negativ, behold den og sett neste kvotientbit til 1. Ellers gjenopprett resten og sett biten til 0. Fortsett med neste bit etter skiftene i figuren. Sjekk til slutt dividend = divisor × kvotient + rest og $0\le\text{rest}<\text{divisor}$.`,
+      String.raw`**Ved divisjon uten fortegn.** Prøv å trekke fra den innrettede divisoren. Er resten ikke-negativ, behold den og sett neste kvotientbit til 1. Ellers gjenopprett resten og sett biten til 0. Fortsett med neste bit etter skiftene i figuren. Den første algoritmen i P&H §3.4 bruker $n+1$ runder for $n$ bit, altså 33 ved 32 bit. Sjekk til slutt dividend = divisor × kvotient + rest og $0\le\text{rest}<\text{divisor}$.`,
       String.raw`**Ved utvidelse av datastien.** Forklar operandene, hvor resultatet går, og hvordan kontrollen velger enheten. Et fullt 32 × 32-bit produkt kan bli 64 bit. I RV32M gir mul lav halvdel og mulh/mulhu/mulhsu høy halvdel for ulike fortegnsvalg. En iterativ enhet krever kontroll som lar instruksjonen vente til resultatet er klart.`,
     ],
     traps: [
@@ -237,7 +237,7 @@ export const taskTypes: TaskType[] = [
     why: String.raw`2 av 4 sett med dagens pensum. k25 ga 5 p for Flynn og GPU og 5 p for en flerkjerneutfordring. d25 ga 6 p for å sammenligne SISD og SIMD.`,
     method: [
       String.raw`**Tell strømmer.** Kryss én/flere instruksjonsstrømmer med én/flere datastrømmer. SISD er én av hver, SIMD bruker samme instruksjon på flere dataelementer, MISD flere instruksjonsstrømmer på én datastrøm, og MIMD flere av begge.`,
-      String.raw`**Klassifiser med en begrunnelse.** I en GPU-gruppe kan mange baner utføre samme instruksjon på ulike verdier. Det gir høy gjennomstrømning ved likt arbeid, men divergerende grener kan gjøre noen baner inaktive. En maskin med uavhengige kjerner kan ha flere instruksjonsstrømmer.`,
+      String.raw`**Klassifiser nivået du beskriver.** P&H §6.6 beskriver hele GPU-en som MIMD av SIMD-prosessorer: uavhengige prosessorer kan følge ulike instruksjonsstrømmer, mens banene i en SIMD-gruppe utfører samme instruksjon på ulike data. K25-fasiten brukte SIMD og ga også uttelling for andre faglig begrunnede klassifiseringer.`,
       String.raw`**Gi problem og mekanisme.** Flere kopier av en blokk kan bli uenige etter skriving. En koherensprotokoll kan gi skriveren enerett og ugyldiggjøre andre kopier. Hvis du velger synkronisering, forklar eksempelvis hvordan en atomisk operasjon brukes i en lås. Ved minnekonsistens forklarer du i hvilken rekkefølge aksesser kan observeres på tvers av kjerner.`,
     ],
     traps: [
@@ -312,15 +312,16 @@ export const taskTypes: TaskType[] = [
     tags: ['4–6 p', 'regning', 'Iron Law'],
     why: String.raw`2 av 4 sett med dagens pensum. d24 ga 4 p for effekten av L2 på total kjøretid, og k26 ga 6 p for en konkret optimalisering og estimert ytelsesforbedring.`,
     method: [
-      String.raw`**Skriv den gamle og nye kjøretiden.** Bruk $T=\text{instruksjoner}\cdot\text{CPI}\cdot\text{klokkeperiode}=\text{sykler}/f$. Hvis flere forhold endrer seg, regn ut virkningen av hvert av dem før du sammenligner.`,
-      String.raw`**Bruk andelen av gammel kjøretid.** Hvis andelen $p$ får forbedringsfaktor $s$, blir $T_\text{ny}/T_\text{gammel}=(1-p)+p/s$. I d24 ble minnetiden skalert med $11/21$ og resten var uendret. Det gir ytelsesfaktor $1/(0{,}70+0{,}30\cdot11/21)\approx1{,}17$.`,
+      String.raw`**Skriv den gamle og nye kjøretiden.** Bruk $T=\text{instruksjoner}\cdot\text{CPI}\cdot\text{klokkeperiode}=\text{sykler}/f_{\mathrm{klokke}}$. Hvis flere forhold endrer seg, regn ut virkningen av hvert av dem før du sammenligner.`,
+      String.raw`**Ta med minnestopp.** Bruk $T=(N\cdot\mathrm{CPI}_{\text{grunn}}+S)\cdot t_{\text{klokke}}$, der $S$ er ekstra stoppsykler. Med én felles bomrate og bomstraff blir $S=\text{aksesser}\cdot\text{bomrate}\cdot\text{bomstraff i sykler}$. Effektiv CPI er $\mathrm{CPI}_{\text{grunn}}+S/N$.`,
+      String.raw`**Bruk andelen av gammel kjøretid.** Hvis andelen $f$ får forbedringsfaktor $s$, blir $T_\text{ny}/T_\text{gammel}=(1-f)+f/s$. Ved ideell parallellisering på $n$ kjerner er $f$ den parallelle andelen av tiden på én kjerne og $s=n$. I d24 ble minnetiden skalert med $11/21$ og resten var uendret. Det gir ytelsesfaktor $1/(0{,}70+0{,}30\cdot11/21)\approx1{,}17$.`,
       String.raw`**Knytt endringen til syklene.** K26: bytt rekkefølgen på de to add-instruksjonene slik at en uavhengig instruksjon ligger mellom last og bruk. Kontroller at begge add fortsatt får riktige operander. Fire sparte stans gir 31 mot 35 sykler, altså $100(35/31-1)\approx12{,}9$ prosent høyere ytelse ved samme klokkeperiode.`,
     ],
     traps: [
       'I k26 ble prosentvis redusert kjøretid og prosentvis økt ytelse skilt. Førstnevnte deler spart tid på gammel tid, sistnevnte bruker gammel tid delt på ny tid minus 1.',
       'D24 skalerte bare tiden programmet ventet på minnet. En forbedringsfaktor for én del kan ikke brukes på hele kjøretiden.',
     ],
-    occ: ['k26:5.5', 'd24:5.4'],
+    occ: ['k26:5.5', 'd24:5.4', 'k22:9.1'],
   },
   {
     id: 'virtuelt-minne',
@@ -362,6 +363,44 @@ export const taskTypes: TaskType[] = [
     occ: ['d25:3.1', 'd25:3.2', 'd22:6.1', 'd22:7.1'],
   },
   {
+    id: 'skrive-assembly',
+    tier: 4,
+    title: 'RISC-V: fra høynivåkode til assembly',
+    topic: '2',
+    task: String.raw`Oversett en løkke eller et tabelloppslag til RV32I-assembly.`,
+    tags: ['assembly', 'reference card'],
+    why: String.raw`P&H §2.3 og §2.7 trener tabelladresser og kontrollflyt. K26 5.1–5.2 leser en ferdig løkke.`,
+    method: [
+      String.raw`**Fordel registrene.** Noter grunnadresse, indeks, grense og eventuelle akkumulatorer. Initialiser løkkens variabler før første test.`,
+      String.raw`**Regn i byte.** For a[i] med 32-bits ord gir slli med skiftmengde 2 avviket $4i$. Legg det til grunnadressen med add. Bruk lw eller sw på adressen.`,
+      String.raw`**Sett etiketter og grener.** Test stoppvilkåret, utfør kroppen, oppdater indeksen og hopp tilbake til testen. Prøvekjør med null og én iterasjon for å sjekke at grensen virker.`,
+    ],
+    traps: [
+      'Sjekk registerrekkefølgen i grenen og om sammenligningen er med eller uten fortegn.',
+      'Gang med elementstørrelsen én gang. En peker som allerede er oppgitt i byte, trenger bare riktig byteavvik.',
+    ],
+    occ: [],
+  },
+  {
+    id: 'samleband-klokke',
+    tier: 4,
+    title: 'Klokkeperiode og kjøretid med samlebånd',
+    topic: '5',
+    task: String.raw`Sammenlign klokkeperiode og kjøretid for enkeltsykel og samlebånd. Regn ut ytelsesfaktoren (speedup).`,
+    tags: ['regning', 'klokkeperiode'],
+    why: String.raw`K22 1.5 spurte etter klokkeperioden i samlebåndet. P&H §4.6 sammenligner også tiden med enkeltsykel.`,
+    method: [
+      String.raw`**Finn klokkeperiodene.** I enkeltsykel bestemmer den lengste instruksjonsstien perioden. Summer forsinkelsene langs stien. I samlebåndet bestemmer tregeste steg perioden, med eventuell oppgitt forsinkelse fra samlebåndsregistrene i tillegg.`,
+      String.raw`**Tell til siste instruksjon er ferdig.** Enkeltsykel bruker $n$ sykler. Et $k$-stegs samlebånd uten stans bruker $n+k-1$ sykler for $n\ge1$ instruksjoner.`,
+      String.raw`**Sammenlign tidene.** Gang syklene med hver sin klokkeperiode. Del enkeltsykeltiden på samlebåndstiden for å finne ytelsesfaktoren.`,
+    ],
+    traps: [
+      'Skill mellom gjennomstrømning i fullt samlebånd og tiden fra første henting til siste tilbakeskriving.',
+      'Den enkelte instruksjonen må fortsatt gjennom alle stegene i samlebåndet.',
+    ],
+    occ: ['k22:1.5'],
+  },
+  {
     id: 'hoy-ytelse-prosessor',
     tier: 4,
     title: 'Registeromdøping, prediksjon og avbrudd',
@@ -371,9 +410,9 @@ export const taskTypes: TaskType[] = [
     why: String.raw`1 av 4 sett med dagens pensum hadde et eget kort teorispørsmål om registeromdøping. d25 ga 4 p. d23 spurte om en 2-bits prediktor og d22 om retur etter avbrudd.`,
     method: [
       String.raw`**Vis registeromdøping med et navn som gjenbrukes.** Tildel en ny fysisk plass for hver ny destinasjon. Bind kildene for hver instruksjon til den fysiske plassen som gjaldt da instruksjonen ble omdøpt. Da kan eldre lesere beholde gammel verdi mens en yngre instruksjon produserer ny verdi.`,
-      String.raw`**Knytt teknikken til ytelse.** Omdøping fjerner navnekonflikter som WAR og WAW, mens en ekte produsent–forbruker-avhengighet (RAW) fortsatt må respekteres. En superskalar kjerne kan starte flere uavhengige instruksjoner per sykel hvis utføringsenheter og operander er ledige.`,
+      String.raw`**Knytt teknikken til ytelse.** Omdøping fjerner navnekonflikter som WAR og WAW, mens en ekte produsent–forbruker-avhengighet (RAW) fortsatt må respekteres. Ved dynamisk flerutstedelse velger en superskalar kjerne hvilke instruksjoner som kan starte sammen. Ved statisk flerutstedelse pakker kompilatoren operasjoner på forhånd, som i VLIW (very long instruction word).`,
       String.raw`**Ved grenprediksjon, hold orden på tilstanden.** Les starttilstanden og prediksjonen fra figuren, og oppdater først etter faktisk utfall. En vanlig 2-bits metningsteller går ett trinn mot tatt eller ikke tatt, med stopp i endene. En feilprediksjon krever at arbeid på feil sti forkastes.`,
-      String.raw`**Ved avbrudd eller unntak.** Oppgi årsaken og hvordan retur-PC bevares. D22 spurte om registeret som holder returadressen. For presise unntak skal eldre instruksjoner kunne fullføres og yngre instruksjoner forkastes før de endrer synlig tilstand.`,
+      String.raw`**Ved avbrudd eller unntak.** I RISC-V lagrer SEPC adressen knyttet til unntaket eller avbruddet, mens SCAUSE oppgir årsaken. D22 spurte om registeret som bevarer returadressen. For presise unntak skal eldre instruksjoner kunne fullføres og yngre instruksjoner forkastes før de endrer synlig tilstand.`,
     ],
     traps: [
       'D25 ga 2 p for hvordan omdøping virker og 2 p for hvorfor den brukes. Ta med koblingen fra færre navnekonflikter til mer parallell utføring.',
@@ -440,6 +479,7 @@ export const taskTypes: TaskType[] = [
       'LRU betyr minst nylig brukt. Et treff endrer hvilken linje som er eldst i bruk, selv om innholdet kan være det samme.',
     ],
     occ: ['k24:4.3', 'd22:8.2'],
+    drill: 'cache',
   },
   {
     id: 'tallrepresentasjon',

@@ -5,12 +5,12 @@ const topic: Topic = {
   title: 'Flersykelprosessor',
   short: 'Du følger instruksjoner gjennom flere klokkesykler og forklarer hvordan klokke, registre og tilstandsmaskiner styrer utføringen.',
   goals: [
-    { id: 'T4.1', title: 'Flersykelprosessor', items: ['Skissere P&H-datastien og følge verdiene mellom instruksjonens steg.', 'Forklare hvorfor kontrollenheten trenger en tilstandsmaskin og utlede kontrollordet per sykel.', 'Sammenligne ressursbruk, klokkeperiode og CPI med en enkeltsykelprosessor.'] },
+    { id: 'T4.1', title: 'Flersykelprosessor', items: ['Skissere datastien i P&H figur e4.5.4 og følge verdiene mellom instruksjonens steg.', 'Forklare hvorfor kontrollenheten trenger en tilstandsmaskin og utlede kontrollordet per sykel.', 'Sammenligne ressursbruk, klokkeperiode og CPI med en enkeltsykelprosessor.'] },
     { id: 'T4.2', title: 'Sekvensiell logikk', items: ['Forklare SR-lås, D-lås og D-vippe og bygge registre og registerfiler med dem.', 'Forklare hvordan tilstandsregister og kombinatorisk logikk realiserer en tilstandsmaskin.', 'Forklare hva klokka gjør og finne den kritiske stien.'] },
   ],
   notes: String.raw`## Datasti og steg
 
-En flersykelprosessor deler én instruksjon i flere steg. Samme ALU kan øke PC, beregne adresser og regne på operander i forskjellige sykler. Ett felles minne kan betjene både instruksjoner og data. Mellomresultater lagres i interne registre. Instruksjonsregisteret IR holder instruksjonsordet, MDR (Memory Data Register) tar imot minnedata, A og B holder registeroperandene, og ALUOut holder et ALU-resultat for en senere sykel. Et register som skrives på en flanke, leverer sin nye verdi i neste sykel.
+En flersykelprosessor deler én instruksjon i flere steg. Samme ALU kan øke PC, beregne adresser og regne på operander i forskjellige sykler. Ett felles minne kan betjene både instruksjoner og data. Hvert steg rommer høyst én minneaksess, én registerfilaksess og én ALU-operasjon (§4.5). De kan skje parallelt. Når en verdi først kan brukes i neste steg, trengs et register mellom enhetene. Instruksjonsregisteret IR holder instruksjonsordet, MDR (Memory Data Register) tar imot minnedata, A og B holder registeroperandene, og ALUOut holder et ALU-resultat for en senere sykel. A, B, MDR og ALUOut oppdateres hver sykel. IRWrite styrer skriving til IR. I den komplette datastien (fig. e4.5.4) skrives PC når PCWrite er 1 eller når både PCWriteCond og Zero er 1. En verdi som lagres på en flanke, blir tilgjengelig i neste sykel.
 
 | Steg | Hva skjer | Typisk oppdatering ved slutten |
 |---|---|---|
@@ -26,6 +26,8 @@ Instruksjonene overlapper ikke i denne modellen. En **beq** er ferdig etter tre 
 
 Kontrollenheten kan representeres som en tilstandsmaskin. En instruksjon har samme opcode i IR gjennom flere sykler, men trenger forskjellige signaler i eksempelvis utføring og tilbakeskriving. En tilstand angir hvilke kontrollsignaler som gjelder nå. Piler viser neste tilstand, som blant annet kan velges fra opcode. Etter dekoding går R-type til utføring, mens last og lagre går til adresseberegning. Etter adresseberegning går load til minnelesing og senere tilbakeskriving, og store går til minneskriving. Etter siste steg går maskinen tilbake til henting.
 
+I bokas fig. e4.5.12 er 0 henting og 1 dekoding. Last og lagre går via adresseberegning i 2. Last fortsetter med minnelesing i 3 og tilbakeskriving i 4, mens lagre går til minneskriving i 5. R-type bruker 6 til utføring og 7 til tilbakeskriving. Grenen avgjøres i 8.
+
 I datastien fra kont 2026 er **IorD** (også kalt IoD) 0 for PC og 1 for ALUOut. ALUSrcA velger PC ved 0 og A ved 1. ALUSrcB velger B ved 00, konstanten 4 ved 01 og den genererte immediate-verdien ved 10. Denne figuren viser R-type uten en egen grensti. MemToReg velger ALUOut ved 0 og MDR ved 1.
 
 | R-type i kont 2026-modellen | PCWrite | IorD | MemRead | MemWrite | IRWrite | MemToReg | RegWrite | ALUSrcA | ALUSrcB |
@@ -37,7 +39,9 @@ I datastien fra kont 2026 er **IorD** (også kalt IoD) 0 for PC og 1 for ALUOut.
 
 ALUOp må velge addisjon når PC økes, og R-type-dekoding når selve operasjonen utføres. Under en minnelesing etter adresseberegning velger IorD = 1 ALUOut, MemRead = 1 leser dataene og IRWrite = 0 lar instruksjonen bli stående. Ved minneskriving brukes samme adressevalg med MemWrite = 1 og MemRead = 0. Ved tilbakeskriving for load gjelder MemToReg = 1 og RegWrite = 1.
 
-Gå sykel for sykel. Velg alle veier som skal brukes, slå av andre lesinger og skrivinger og begrunn deretter X-ene. Mux-valget til et inaktivt minne kan være X. I en variant uten skrivesignal på MDR kan registeret ta inn udefinert minneutgang i en sykel der minnet er inaktivt. Hvis oppgaven ber om verdien da, oppgi hvilken antakelse du gjør. En ny verdi i ALUOut kan tilsvarende være irrelevant etter at forrige verdi er brukt.
+På kont 2026 oppgave 4 godtok sensor også å oppdatere PC for R-type i sykel 2 eller 4, der ALU-en er ledig. I sykelen du velger for PC + 4, setter du PCWrite = 1, ALUSrcA = 0 og ALUSrcB = 01 og velger addisjon. Hold PCWrite på 0 i de andre syklene. Forklar hvordan tidsplanen virker i oppgave 4.2.
+
+Gå sykel for sykel. Velg alle veier som skal brukes, slå av andre lesinger og skrivinger og begrunn deretter X-ene. Mux-valget til et inaktivt minne kan være X. I bokas datasti mangler MDR skrivesignal og kan ta inn en udefinert verdi når minnet er inaktivt. Hvis oppgaven ber om verdien da, oppgi hvilken antakelse du gjør. En ny verdi i ALUOut kan tilsvarende være irrelevant etter at forrige verdi er brukt.
 
 ## Ytelse
 
@@ -45,17 +49,21 @@ Gjenbruk kan spare areal, men prosessoren trenger mellomregistre og en mer samme
 
 ## Sekvensiell logikk og klokke
 
-Sekvensiell logikk har lagret tilstand. En aktiv-høy **SR-lås** kan bygges av to krysskoblede NOR-porter. Tilbakekoblingen bevarer Q når både S og R er 0. S = 1 og R = 0 setter Q, og S = 0 og R = 1 nullstiller Q. S = R = 1 er forbudt i denne kretsen. En **D-lås** fører D gjennom til Q så lenge aktiveringen er høy, og holder siste verdi når den går lav. Du kan bygge den ved å la $S=C\cdot D$ og $R=C\cdot\bar D$ styre SR-låsen. Da kan S og R aldri være 1 samtidig. En **D-vippe** tar en prøve av D på en klokkeflanke, for eksempel stigende flanke, og holder verdien mellom flankene. To D-låser som styres av hver sin klokkefase kan sammen lage en D-vippe.
+Sekvensiell logikk har lagret tilstand. En aktiv-høy **SR-lås** kan bygges av to krysskoblede NOR-porter. Tilbakekoblingen bevarer Q når både S og R er 0. S = 1 og R = 0 setter Q, og S = 0 og R = 1 nullstiller Q. Ved S = R = 1 blir begge NOR-utgangene 0, så Q og $\bar Q$ slutter å være komplementære. Slippes begge inngangene samtidig, er sluttilstanden ukjent. Låsen kan svinge eller bli metastabil (metastability).
 
-Et n-bits register har n vipper med felles klokke. Et skrivesignal kan styre en mux foran hver vippe. Ved skriving velges ny verdi. Ellers mates den gamle Q tilbake. I en registerfil dekoder en dekoder skriveadressen til ett skrivesignal per register, kombinert med RegWrite. Én multiplekser per leseport velger verdien på den adressen porten ber om. Et tilstandsregister i en tilstandsmaskin lagrer gjeldende tilstand. Kombinatorisk logikk beregner neste tilstand fra gjeldende tilstand og innganger. Egen utgangslogikk danner kontrollordet. I en Moore-maskin avhenger utgangene bare av gjeldende tilstand.
+En **D-lås** fører D gjennom til Q så lenge aktiveringen er høy, og holder siste verdi når den går lav. Du kan bygge den ved å la $S=C\cdot D$ og $R=C\cdot\bar D$ styre SR-låsen. Da kan S og R aldri være 1 samtidig. En **D-vippe** tar en prøve av D på en klokkeflanke, for eksempel stigende flanke, og holder verdien mellom flankene. I fig. A.8.4 styres første lås (master) av C og andre lås (slave) av $\bar C$. Når C faller, lukker masteren og slaven overtar verdien. Vippen trigges dermed på synkende flanke.
 
-Mellom to aktive flanker må signalet rekke fra kilderegister via kombinatorisk logikk til mottakerregisteret. Ta med kildens klokke-til-Q-tid og mottakerens oppsettid. Ved parallelle veier må du vente på den seneste inngangen som trengs. **Holdtid** stiller et eget krav til hvor lenge inngangen til mottakerregisteret må være stabil etter flanken. En lengre periode løser ikke i seg selv et holdbrudd.
+Et n-bits register har n vipper med felles klokke. I registerfila aktiverer skriveadressen én dekoderutgang, som kombineres med Write i en AND-port. I bokas fig. A.8.9 går AND-utgangen til klokkeinngangen C på det valgte registeret. I løsningen fra E2 styrer skrivesignalet en mux foran hver vippe, som velger ny verdi ved skriving og ellers mater Q tilbake. Hver leseport har en mux som velger registeret porten adresserer.
+
+Et tilstandsregister med n bit kan kode opptil $2^n$ tilstander. Kombinatorisk logikk velger neste tilstand ut fra tilstanden nå og inngangene. I bokas flersykelkontroll, en Moore-maskin (Moore machine), avhenger kontrollordet bare av gjeldende tilstand. I en Mealy-maskin (Mealy machine) avhenger utgangene av både tilstand og innganger.
+
+Mellom to aktive flanker må signalet rekke fra kilderegister via kombinatorisk logikk til mottakerregisteret. Ta med kildens klokke-til-Q-tid og mottakerens oppsettid. Ved parallelle veier må du vente på den seneste inngangen som trengs. **Klokkeskevhet** (clock skew) er forskjellen i når samme klokkeflanke når to registre. Legg største mulige skjevhet $t_{\mathrm{skew}}$ til periodekravet (fig. A.11.2). **Holdtid** angir hvor lenge inngangen til mottakerregisteret må være stabil etter flanken. Kommer mottakerens flanke senere enn kildens, kan nye data komme for tidlig og bryte holdkravet. En lengre periode løser ikke i seg selv et holdbrudd.
 
 Tren flersykelkontroll med kont 2026 oppgave 4 og ordinær 2024 oppgave 3. Øv på sekvensiell logikk med ordinær 2023 oppgave 2, ordinær 2022 oppgave 2–3 og kont 2022 oppgave 2.`,
   formulas: [
     { name: 'Gjennomsnittlig CPI', tex: String.raw`\mathrm{CPI}=\sum_i p_i c_i` },
     { name: 'Gjennomsnittlig tid per instruksjon', tex: String.raw`t_{\mathrm{instr}}=\mathrm{CPI}\cdot T_{\mathrm{clk}}` },
-    { name: 'Minimumsperiode uten klokkeskevhet', tex: String.raw`T_{\mathrm{clk}}\ge t_{\mathrm{clk}\to Q}+t_{\mathrm{logikk,max}}+t_{\mathrm{setup}},\qquad f_{\max}=\frac{1}{T_{\mathrm{clk,min}}}` },
+    { name: 'Minimumsperiode med klokkeskevhet', tex: String.raw`T_{\mathrm{clk}}\ge t_{\mathrm{clk}\to Q}+t_{\mathrm{logikk,max}}+t_{\mathrm{setup}}+t_{\mathrm{skew}},\qquad f_{\max}=\frac{1}{T_{\mathrm{clk,min}}}` },
   ],
   pitfalls: [
     'Oppgi signaler for riktig sykel. En R-type beregner i tredje sykel og skriver til registerfila i fjerde.',

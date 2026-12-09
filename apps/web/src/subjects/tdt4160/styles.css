@@ -1558,3 +1558,20 @@ td.dp-v { display: table-cell; }
 .pl-timeline .pl-cell-hold { color: var(--ink); background: color-mix(in srgb, var(--usikker) 25%, var(--paper)); }
 .pl-timeline .pl-cell-flush { color: var(--nei); background: color-mix(in srgb, var(--nei) 12%, var(--paper)); }
 .pl-timeline .pl-cell-bubble, .pl-timeline .pl-bubble-label { color: var(--muted); font-weight: 400; }
+
+/* ── Changelog ─────────────────────────────────────────── */
+.changelog { gap: 24px; }
+.changelog-release {
+  display: grid; gap: 12px; width: 100%; max-width: 48rem; min-width: 0; overflow-wrap: anywhere;
+}
+.changelog-release + .changelog-release { padding-top: 24px; border-top: 1px dashed var(--pencil-soft); }
+.changelog-release time, .changelog-source { font-size: 0.8125rem; }
+.changelog-release h2 { margin: 2px 0 6px; color: var(--strong); font: 400 clamp(1.75rem, 4vw, 2.25rem)/1.1 var(--display); }
+.changelog-summary, .changelog-changes { list-style: none; padding: 0; }
+.changelog-summary { margin-top: 10px; }
+.changelog-area h3 { font-size: 1rem; }
+.changelog-changes > li { padding-top: 10px; }
+.changelog-changes > li + li { margin-top: 10px; border-top: 1px solid var(--line); }
+.changelog-changes h4 { margin-bottom: 2px; color: var(--strong); font-size: 0.9375rem; }
+.changelog .tag { margin-inline-end: 4px; color: var(--ink); background: var(--mark); }
+.changelog-source { margin-top: 3px; }

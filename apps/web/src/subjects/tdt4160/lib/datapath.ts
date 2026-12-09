@@ -1,6 +1,7 @@
-// Enkeltsykelprosessoren i P&H figur 4.21 som modell: instruksjonene den kan (add, sub, and, or, lw, sw, beq),
-// maskinkoden, kontrollordet og en simulering av én klokkesykel. Simuleringen tar et kontrollord der hvert signal
-// kan være 0, 1, X eller ikke satt, og regner ut verdien på hver ledning med tre-verdi-logikk (null = ukjent).
+// Enkeltsykelprosessoren med add, sub, and, or, lw, sw og beq. Modellen viser grenens «Shift left 1» som en egen
+// blokk, slik eldre eksamensfigurer gjør. I P&H figur 4.21 (2. utgave) ligger skiftet i ImmGen.
+// Simuleringen tar et kontrollord med 0, 1, X eller usatte signaler og regner ut verdien på hver ledning
+// med tre-verdi-logikk (null = ukjent).
 // Slik kan diagrammet (components/Datapath.tsx) vise hva et kontrollord faktisk gjør, også når det er feil.
 import { int, pick, type Rand } from './drill/rand'
 
@@ -140,7 +141,7 @@ export type Sim = {
   pc4: number
   rd1: number
   rd2: number
-  /** Det ImmGen gir ut (for beq: forskyvningen delt på 2, før «shift left 1»). Null for R-type, som ikke har immediate. */
+  /** Modellens ImmGen-utgang før den separate skiftblokken. For beq er forskyvningen her i halvord. */
   imm: V
   aluB: V
   fn: AluFn | null
@@ -163,6 +164,7 @@ const known = (b: Bit | undefined): b is 0 | 1 => b === 0 || b === 1
 const mux = (sel: Bit | undefined, a: V, b: V): V => (sel === 0 ? a : sel === 1 ? b : a !== null && a === b ? a : null)
 const toI32 = (n: number) => n | 0
 
+/** R-type har ingen immediate. For beq skalerer den separate skiftblokken verdien tilbake til byte. */
 export function immOf(i: Instr): V {
   const k = klassOf(i.op)
   if (k === 'R') return null
@@ -198,6 +200,7 @@ export function simulate(i: Instr, c: PartialControl): Sim {
   const alu = fn && aluB !== null ? apply(fn, rd1, aluB) : null
   const zero = alu === null ? null : alu === 0 ? 1 : 0
   const pc4 = i.pc + 4
+  // For beq regner den separate skiftblokken om fra halvord til byte før målberegningen.
   const target = imm === null ? null : i.pc + imm * 2
   const memData = c.MemRead === 1 ? (alu === null ? null : i.memWord) : c.MemRead === 0 ? null : null
   const wb = mux(c.MemtoReg, alu, memData)
@@ -328,7 +331,7 @@ export function stageText(st: Stage, i: Instr, s: Sim): string {
           ? `Opcode ${bitsOf(s.word, 6, 0)} betyr lw. Registerfila leser basisadressen x${i.rs1} = ${s.rd1}, og ImmGen gir forskyvningen ${s.imm}.`
           : k === 'sw'
             ? `Opcode ${bitsOf(s.word, 6, 0)} betyr sw. Registerfila leser x${i.rs1} = ${s.rd1} (adressen) og x${i.rs2} = ${s.rd2} (verdien som skal lagres). ImmGen gir ${s.imm}.`
-            : `Opcode ${bitsOf(s.word, 6, 0)} betyr beq. Registerfila leser x${i.rs1} = ${s.rd1} og x${i.rs2} = ${s.rd2}. ImmGen gir ${s.imm}, som blir ${i.imm} etter skift.`
+            : `Opcode ${bitsOf(s.word, 6, 0)} betyr beq. Registerfila leser x${i.rs1} = ${s.rd1} og x${i.rs2} = ${s.rd2}. I denne modellen gir ImmGen ${s.imm} halvord, og skiftblokken gir ${i.imm} byte. I P&H figur 4.21 (2. utgave) gir ImmGen byteforskyvningen direkte.`
     case 'EX':
       return k === 'beq'
         ? `ALU-en regner ${s.rd1} − ${s.rd2} = ${s.alu}, så Zero = ${s.zero}. Den egne adderen regner hoppmålet ${i.pc} + ${i.imm} = ${s.target}.`

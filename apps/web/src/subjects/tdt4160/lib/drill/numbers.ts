@@ -90,5 +90,46 @@ function complementTask(rand: Rand) {
 }
 
 export function randomNumberTask(rand: Rand): { prompt: string; answer: string; check(input: string): boolean; steps: string[] } {
-  return rand() < 0.5 ? unsignedTask(rand) : complementTask(rand)
+  const variant = rand()
+  if (variant < 0.3) return unsignedTask(rand)
+  if (variant < 0.6) return complementTask(rand)
+  if (variant < 0.8) return signExtensionTask(rand)
+  return overflowTask(rand)
+}
+
+function signExtensionTask(rand: Rand) {
+  const width = pick(rand, [4, 8, 12, 16])
+  const target = pick(rand, [16, 32].filter(size => size > width))
+  const value = int(rand, 0, 2 ** width - 1)
+  const bits = value.toString(2).padStart(width, '0')
+  const answer = bits.padStart(target, bits[0])
+  return {
+    prompt: `Fortegnsutvid toerkomplementtallet \`${bits}\` fra ${width} til ${target} bit. Oppgi hele bitmønsteret.`,
+    answer,
+    check: (input: string) => read(input, 2, target) === Number.parseInt(answer, 2),
+    steps: [
+      `Fortegnsbitet er ${bits[0]}. Kopier det ${target - width} ganger foran de opprinnelige bitene.`,
+      `Det gir \`${answer}\` med samme desimalverdi som før.`,
+    ],
+  }
+}
+
+function overflowTask(rand: Rand) {
+  const width = pick(rand, [4, 8, 12])
+  const limit = 2 ** (width - 1)
+  const left = int(rand, -limit, limit - 1)
+  const right = int(rand, -limit, limit - 1)
+  const sum = left + right
+  const overflow = sum < -limit || sum >= limit
+  const word = (value: number) => ((value + 2 * limit) % (2 * limit)).toString(2).padStart(width, '0')
+  const answer = overflow ? 'ja' : 'nei'
+  return {
+    prompt: `Adder \`${word(left)}\` og \`${word(right)}\` med ${width} bit i toerkomplement. Oppstår det overflyt (overflow) i den fortegnede summen? Svar ja eller nei.`,
+    answer,
+    check: (input: string) => input.trim().toLowerCase() === answer,
+    steps: [
+      `Operandene er ${left} og ${right}. Den matematiske summen er ${sum}, og de ${width} laveste bitene er \`${word(sum)}\`.`,
+      `Med ${width} bit kan du representere ${-limit} til ${limit - 1}. Summen er ${overflow ? 'utenfor' : 'innenfor'} intervallet.`,
+    ],
+  }
 }
