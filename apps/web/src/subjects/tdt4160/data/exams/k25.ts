@@ -378,6 +378,7 @@ Sensorveiledningen oppgir SIZE aksesser til a[i] per ytre iterasjon. I den viste
         },
         {
           id: '4.4',
+          follows: '4.2',
           points: 2,
           topic: '6',
           kind: 'forklar',
