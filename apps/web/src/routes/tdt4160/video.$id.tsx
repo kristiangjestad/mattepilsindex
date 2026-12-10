@@ -7,6 +7,7 @@ import { useHydrated } from '#/shared/state/store'
 import { useMarkOpened } from '#/shared/video/opened'
 import { Comments } from '#/shared/video/Comments'
 import { playbackSample, playbackTime, remoteEmbed } from '#/shared/video/panopto'
+import { SkipSilence } from '#/shared/video/SkipSilence'
 import { SpeedControl } from '#/shared/video/SpeedControl'
 import { useVideoWatch } from '#/shared/video/useVideoWatch'
 import { canAutoMark } from '#/shared/video/watch'
@@ -52,7 +53,7 @@ function LecturePage({ l }: { l: Lecture }) {
   const auto = seen && row?.seenBy === 'auto'
   const pct = coverage(row?.watch)
 
-  const { record, reset } = useVideoWatch(store, key)
+  const { record, reset, skipped } = useVideoWatch(store, key)
   useMarkOpened(store, key)
   // Hvor opptaket skal starte. `n` gjør at samme tidspunkt kan startes flere ganger. Et tidspunkt gjelder bare opptaket
   // det ble valgt i, og et bytte av opptak laster ikke spilleren to ganger.
@@ -144,6 +145,7 @@ function LecturePage({ l }: { l: Lecture }) {
           Åpne i Panopto ↗
         </a>
         <SpeedControl store={store} frame={frame} embedId={EMBED_ID} className="watch-text" />
+        <SkipSilence store={store} frame={frame} embedId={EMBED_ID} src={`/tdt4160/stillhet/${video.panopto}.json`} onSkip={skipped} className="watch-text" />
         {hydrated && <span className="watch-text">{watchText(seen, pct, canAutoMark(row))}</span>}
       </div>
       <p className="muted" style={{ fontSize: '0.8125rem', margin: 0 }}>

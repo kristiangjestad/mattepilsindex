@@ -45,6 +45,9 @@ function command(target: Window | null | undefined, embedId: string, msg: string
 /** setPlaybackRate i Embed API. */
 export const setSpeed = (target: Window | null | undefined, embedId: string, speed: number) => command(target, embedId, 'iframeSpeed', speed)
 
+/** seekTo i Embed API (sekunder). */
+export const seekTo = (target: Window | null | undefined, embedId: string, time: number) => command(target, embedId, 'iframeSeek', time)
+
 export function playbackTime(event: PlayerEvent, source: Window | null, embedId: string): number | undefined {
   const time = playerState(event, source, embedId)?.currentTime
   if (typeof time === 'number' && Number.isFinite(time) && time >= 0) return time

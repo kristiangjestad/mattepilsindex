@@ -3,6 +3,7 @@ import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useHydrated } from '#/shared/state/store'
 import { playbackSample, playbackTime, remoteEmbed } from '#/shared/video/panopto'
+import { SkipSilence } from '#/shared/video/SkipSilence'
 import { SpeedControl } from '#/shared/video/SpeedControl'
 import { useVideoWatch } from '#/shared/video/useVideoWatch'
 import { CinemaPlayer } from '#/subjects/ttt4265/components/CinemaPlayer'
@@ -44,7 +45,7 @@ function VideoPage({ video }: { video: Video }) {
   const hydrated = useHydrated()
   const row = store.useRow<VideoState>('videos', video.id)
   const seen = row?.seen ?? false
-  const { record, reset } = useVideoWatch(store, video.id, {
+  const { record, reset, skipped } = useVideoWatch(store, video.id, {
     onStarted: () => trackVideoStarted(video.id),
     onAutoSeen: (watch) => trackVideoSeen(video.id, 'auto', 'video', watch),
   })
@@ -99,7 +100,14 @@ function VideoPage({ video }: { video: Video }) {
 
       {video.panopto ? (
         <div ref={player}>
-          <CinemaPlayer tools={<SpeedControl store={store} frame={frame} embedId={EMBED_ID} className="small" />}>
+          <CinemaPlayer
+            tools={
+              <>
+                <SkipSilence store={store} frame={frame} embedId={EMBED_ID} src={`/ttt4265/stillhet/${video.panopto}.json`} onSkip={skipped} className="small" />
+                <SpeedControl store={store} frame={frame} embedId={EMBED_ID} className="small" />
+              </>
+            }
+          >
             {host && (
               <iframe
                 ref={frame}

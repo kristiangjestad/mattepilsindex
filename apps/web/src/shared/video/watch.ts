@@ -50,6 +50,17 @@ export class VideoWatch {
     }
   }
 
+  /** Stillhet som ble hoppet over mens videoen spilte, teller som sett. */
+  skipped(from: number, to: number) {
+    this.previous = undefined
+    if (!this.duration || to <= from) return
+    const first = Math.max(0, Math.floor(from / this.duration * BINS))
+    const last = Math.min(BINS - 1, Math.ceil(to / this.duration * BINS) - 1)
+    for (let i = first; i <= last; i++) {
+      if (!this.bins.has(i)) { this.bins.add(i); this.dirty = true }
+    }
+  }
+
   snapshot(): WatchProgress { return { version: 1, duration: this.duration, bins: [...this.bins].sort((a, b) => a - b) } }
   complete() { return this.bins.size >= BINS * 0.8 && watchConfidence(this.snapshot()) >= 0.95 }
 }

@@ -70,3 +70,10 @@ test('manuelle valg, også gamle avkrysninger, overstyres aldri', () => {
     expect(canAutoMark({ seen, seenBy: 'manual' })).toBe(false)
   }
 })
+
+test('stillhet som hoppes over, teller som sett', () => {
+  const watch = new VideoWatch()
+  watch.record({ time: 0, duration: 100, speed: 1, paused: false, finished: false }, 0)
+  watch.skipped(10, 20)
+  expect(watch.snapshot().bins.length).toBe(20)
+})

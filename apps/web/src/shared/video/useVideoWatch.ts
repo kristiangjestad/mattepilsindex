@@ -57,5 +57,6 @@ export function useVideoWatch(store: Store, id: string, events: WatchEvents = {}
     if (performance.now() - lastSave.current >= 10_000 || (!row?.seen && canAutoMark(row) && watch.complete())) flush()
   }, [store, id, flush])
   const reset = useCallback(() => tracker.current?.reset(), [])
-  return { record, reset }
+  const skipped = useCallback((from: number, to: number) => tracker.current?.skipped(from, to), [])
+  return { record, reset, skipped }
 }

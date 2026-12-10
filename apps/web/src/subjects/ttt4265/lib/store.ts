@@ -12,6 +12,7 @@
 //  events/<id>            hendelseslogg  (store.log): 'attempt' og 'question'
 //  chat-id                string         tilfeldig id til live chat; navnet regnes ut fra den (src/chat)
 //  ui:*                   visningsvalg og utkast, synkes ikke (ui:chat: åpen eller minimert, ui:chat-sett: siste leste melding)
+//  ui:hopp-stillhet       boolean        hopp over stillhet i opptakene (src/shared/video/SkipSilence.tsx)
 //  ui:video-fart          number         farten på videospilleren, 0,25–5 (src/shared/video/SpeedControl.tsx)
 //  sync:*                 online lagring sin egen tilstand, synkes ikke
 import type { SeenState } from '#/shared/video/watch'
