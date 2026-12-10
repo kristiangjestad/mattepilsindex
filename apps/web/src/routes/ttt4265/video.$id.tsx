@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useHydrated } from '#/shared/state/store'
 import { playbackSample, playbackTime, remoteEmbed } from '#/shared/video/panopto'
 import { SkipSilence } from '#/shared/video/SkipSilence'
-import { SpeedControl } from '#/shared/video/SpeedControl'
 import { useVideoWatch } from '#/shared/video/useVideoWatch'
 import { CinemaPlayer } from '#/subjects/ttt4265/components/CinemaPlayer'
 import { Comments } from '#/subjects/ttt4265/components/Comments'
@@ -100,14 +99,7 @@ function VideoPage({ video }: { video: Video }) {
 
       {video.panopto ? (
         <div ref={player}>
-          <CinemaPlayer
-            tools={
-              <>
-                <SkipSilence store={store} frame={frame} embedId={EMBED_ID} src={`/ttt4265/stillhet/${video.panopto}.json`} onSkip={skipped} className="small" />
-                <SpeedControl store={store} frame={frame} embedId={EMBED_ID} className="small" />
-              </>
-            }
-          >
+          <CinemaPlayer tools={<SkipSilence store={store} frame={frame} embedId={EMBED_ID} src={`/ttt4265/stillhet/${video.panopto}.json`} onSkip={skipped} className="small" />}>
             {host && (
               <iframe
                 ref={frame}

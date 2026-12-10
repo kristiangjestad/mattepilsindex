@@ -8,7 +8,6 @@ import { useMarkOpened } from '#/shared/video/opened'
 import { Comments } from '#/shared/video/Comments'
 import { playbackSample, playbackTime, remoteEmbed } from '#/shared/video/panopto'
 import { SkipSilence } from '#/shared/video/SkipSilence'
-import { SpeedControl } from '#/shared/video/SpeedControl'
 import { useVideoWatch } from '#/shared/video/useVideoWatch'
 import { canAutoMark } from '#/shared/video/watch'
 import { ResizablePlayer } from '#/subjects/tdt4160/components/ResizablePlayer'
@@ -144,7 +143,6 @@ function LecturePage({ l }: { l: Lecture }) {
         <a href={panoptoViewer(video.panopto)} target="_blank" rel="noreferrer" className="btn btn-sm">
           Åpne i Panopto ↗
         </a>
-        <SpeedControl store={store} frame={frame} embedId={EMBED_ID} className="watch-text" />
         <SkipSilence store={store} frame={frame} embedId={EMBED_ID} src={`/tdt4160/stillhet/${video.panopto}.json`} onSkip={skipped} className="watch-text" />
         {hydrated && <span className="watch-text">{watchText(seen, pct, canAutoMark(row))}</span>}
       </div>

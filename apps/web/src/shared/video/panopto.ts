@@ -30,20 +30,9 @@ function playerState(event: PlayerEvent, source: Window | null, embedId: string)
   if (message?.msg === 'iframeState' && message.data && typeof message.data === 'object') return message.data as Record<string, unknown>
 }
 
-/** Farten spilleren selv sier den har. Første tilstand fra en ny iframe betyr også at den tar imot kommandoer. */
-export function playerSpeed(event: PlayerEvent, source: Window | null, embedId: string): number | undefined {
-  const speed = playerState(event, source, embedId)?.speed
-  if (typeof speed === 'number' && Number.isFinite(speed) && speed > 0) return speed
-}
-
-export const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5]
-
 function command(target: Window | null | undefined, embedId: string, msg: string, data: unknown) {
   target?.postMessage(JSON.stringify({ msg, source: 'PanoptoEmbed', id: embedId, data }), PANOPTO_ORIGIN)
 }
-
-/** setPlaybackRate i Embed API. */
-export const setSpeed = (target: Window | null | undefined, embedId: string, speed: number) => command(target, embedId, 'iframeSpeed', speed)
 
 /** seekTo i Embed API (sekunder). */
 export const seekTo = (target: Window | null | undefined, embedId: string, time: number) => command(target, embedId, 'iframeSeek', time)
