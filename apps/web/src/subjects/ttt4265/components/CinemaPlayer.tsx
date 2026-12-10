@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon } from './Icon'
 
 /** Spilleren vokser i sideflyten. Samme iframe blir stående under overgangen. */
-export function CinemaPlayer({ children }: { children: ReactNode }) {
+export function CinemaPlayer({ children, tools }: { children: ReactNode; tools?: ReactNode }) {
   const [cinema, setCinema] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
 
@@ -22,6 +22,7 @@ export function CinemaPlayer({ children }: { children: ReactNode }) {
     <div className={`cinema-stage${cinema ? ' is-cinema' : ''}`}>
       <div className="player">{children}</div>
       <div className="cinema-toolbar">
+        {tools}
         <button ref={toggle} type="button" className="btn btn-sm" aria-pressed={cinema} onClick={() => setCinema(!cinema)}>
           <Icon name={cinema ? 'shrink' : 'expand'} />
           {cinema ? 'Liten visning' : 'Kinomodus'}

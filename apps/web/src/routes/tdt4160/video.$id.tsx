@@ -7,6 +7,7 @@ import { useHydrated } from '#/shared/state/store'
 import { useMarkOpened } from '#/shared/video/opened'
 import { Comments } from '#/shared/video/Comments'
 import { playbackSample, playbackTime, remoteEmbed } from '#/shared/video/panopto'
+import { SpeedControl } from '#/shared/video/SpeedControl'
 import { useVideoWatch } from '#/shared/video/useVideoWatch'
 import { canAutoMark } from '#/shared/video/watch'
 import { ResizablePlayer } from '#/subjects/tdt4160/components/ResizablePlayer'
@@ -142,6 +143,7 @@ function LecturePage({ l }: { l: Lecture }) {
         <a href={panoptoViewer(video.panopto)} target="_blank" rel="noreferrer" className="btn btn-sm">
           Åpne i Panopto ↗
         </a>
+        <SpeedControl store={store} frame={frame} embedId={EMBED_ID} className="watch-text" />
         {hydrated && <span className="watch-text">{watchText(seen, pct, canAutoMark(row))}</span>}
       </div>
       <p className="muted" style={{ fontSize: '0.8125rem', margin: 0 }}>

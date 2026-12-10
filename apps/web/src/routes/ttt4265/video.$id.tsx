@@ -3,6 +3,7 @@ import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useHydrated } from '#/shared/state/store'
 import { playbackSample, playbackTime, remoteEmbed } from '#/shared/video/panopto'
+import { SpeedControl } from '#/shared/video/SpeedControl'
 import { useVideoWatch } from '#/shared/video/useVideoWatch'
 import { CinemaPlayer } from '#/subjects/ttt4265/components/CinemaPlayer'
 import { Comments } from '#/subjects/ttt4265/components/Comments'
@@ -98,7 +99,7 @@ function VideoPage({ video }: { video: Video }) {
 
       {video.panopto ? (
         <div ref={player}>
-          <CinemaPlayer>
+          <CinemaPlayer tools={<SpeedControl store={store} frame={frame} embedId={EMBED_ID} className="small" />}>
             {host && (
               <iframe
                 ref={frame}

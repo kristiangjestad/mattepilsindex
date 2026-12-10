@@ -29,6 +29,7 @@
 //  ui:kalk                 boolean        kalkulatoren nede til høyre er åpen (components/Calculator.tsx)
 //  ui:kalk-historikk       { expr, value, base? }[]   de siste 20 utregningene i kalkulatoren
 //  ui:ki                   'claude' | 'chatgpt' | 'kopier'   valget for «Spør KI»-knappen ved oppgavene (components/AskAI.tsx)
+//  ui:video-fart          number         farten på videospilleren, 0,25–5 (src/shared/video/SpeedControl.tsx)
 //  ui:video-bredde         number         bredden på videospilleren i piksler, 0 er normal (components/ResizablePlayer.tsx)
 //  ui:motivasjon-vist   number         da popupen etter tre feil på rad sist ble vist (components/Motivation.tsx, maks én gang i timen)
 //  ui:datasti             'utforsk' | 'kontroll' | 'baklengs'   modusen i datastien på T3 (components/Datapath.tsx)

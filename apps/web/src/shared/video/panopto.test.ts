@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { PANOPTO_ORIGIN, playbackTime as time, playbackSample as sampleOf, remoteEmbed } from './panopto'
+import { PANOPTO_ORIGIN, SPEEDS, playbackTime as time, playbackSample as sampleOf, playerSpeed, remoteEmbed, setSpeed } from './panopto'
 
 const EMBED_ID = 'test-player'
 const playbackTime = (e: Parameters<typeof time>[0], f: Window | null) => time(e, f, EMBED_ID)
@@ -39,4 +39,17 @@ test('tracking krever gyldig lengde, hastighet og avspillingstilstand', () => {
   for (const invalid of [{ duration: 0 }, { currentTime: 150 }, { speed: 0 }, { isPaused: undefined }, { isFinished: 'false' }]) {
     expect(playbackSample(event({ ...data, ...invalid }), frame)).toBeUndefined()
   }
+})
+
+test('fart: leser farten fra spilleren og sender iframeSpeed til Panopto', () => {
+  const frame = {} as Window
+  const event = (data: object) => ({ origin: PANOPTO_ORIGIN, source: frame, data: { source: 'PanoptoEmbed', id: EMBED_ID, msg: 'iframeState', data } })
+  expect(playerSpeed(event({ speed: 2 }), frame, EMBED_ID)).toBe(2)
+  expect(playerSpeed(event({ speed: 0 }), frame, EMBED_ID)).toBeUndefined()
+  expect(playerSpeed(event({ speed: 2 }), {} as Window, EMBED_ID)).toBeUndefined()
+  const sent: [string, string][] = []
+  setSpeed({ postMessage: (m: string, o: string) => sent.push([m, o]) } as unknown as Window, EMBED_ID, 0.25)
+  expect(sent).toEqual([[JSON.stringify({ msg: 'iframeSpeed', source: 'PanoptoEmbed', id: EMBED_ID, data: 0.25 }), PANOPTO_ORIGIN]])
+  expect(SPEEDS[0]).toBe(0.25)
+  expect(SPEEDS.at(-1)).toBe(5)
 })
