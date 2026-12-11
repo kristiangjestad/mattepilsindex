@@ -13,7 +13,7 @@ import { getTopic, topics } from './data/topics'
 import { fieldGrid, tierInfo, type AnswerField, type Exam, type ExamId, type Figure, type Problem, type Tier, type Topic } from './data/types'
 import { drills } from './lib/drill'
 import { placeFigures } from './lib/figures'
-import { occurrences, problemsOfTopic, relevanceInfo } from './lib/exams'
+import { occurrences, problemsOfTopic, relevanceInfo, scopeOf } from './lib/exams'
 import { allSteps, controlTable, mcSignals, stepName } from './lib/multicycle'
 import { assembly, branchLabel, pipelineExamples, pipelineRules } from './lib/pipeline'
 
@@ -173,7 +173,13 @@ export const context = defineContext({
               relevanceInfo[r].name,
               join(
                 relevanceInfo[r].blurb,
-                bullets(exams.filter((e) => e.relevance === r).map((e) => `${examLink(e, link)}: ${e.about}`)),
+                bullets(
+                  exams.filter((e) => e.relevance === r).map((e) => {
+                    const sc = scopeOf(e)
+                    const scope = sc.out ? ` ${sc.inScope} av ${sc.total} oppgaver er pensum. Resten bygger på ${sc.material.join(', ')}.` : ''
+                    return `${examLink(e, link)}: ${e.about}${scope}`
+                  }),
+                ),
               ),
             ),
           ),

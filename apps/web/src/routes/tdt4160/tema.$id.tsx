@@ -15,7 +15,7 @@ import { lectureOf } from '#/subjects/tdt4160/data/lectures'
 import { getTopic, topics } from '#/subjects/tdt4160/data/topics'
 import { taskTypes } from '#/subjects/tdt4160/data/tasktypes'
 import type { Topic } from '#/subjects/tdt4160/data/types'
-import { problemsOfTopic, relevanceInfo } from '#/subjects/tdt4160/lib/exams'
+import { problemsOfTopic, relevanceInfo, useOnlyScope } from '#/subjects/tdt4160/lib/exams'
 import { questionKey, useLevels } from '#/subjects/tdt4160/lib/store'
 
 /** Det interaktive diagrammet til temaet. Det står under teorien i full bredde, med en lenke fra notatene. */
@@ -45,7 +45,8 @@ function TopicPage({ topic }: { topic: Topic }) {
   const qLevels = useLevels('questions')
   const pLevels = useLevels('problems')
   const known = hydrated ? topic.questions.filter((q) => qLevels[questionKey(topic.id, q.id)] === 2).length : 0
-  const refs = problemsOfTopic(topic.id)
+  const [onlyScope] = useOnlyScope()
+  const refs = problemsOfTopic(topic.id).filter((p) => !onlyScope || !p.problem.outOfScope)
   const types = taskTypes.filter((t) => t.topic === topic.id)
   const i = topics.indexOf(topic)
   const prev = topics[i - 1]

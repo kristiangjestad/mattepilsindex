@@ -60,6 +60,13 @@
 @keyframes exam-clock-blink { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 35%, transparent); } }
 @media (max-width: 43.99rem) { .exam-clock { margin-left: 0; width: 100%; } .exam-clock-bar { flex: 1; } }
 
+/* Oppgaver utenfor pensum på eksamenslista og eksamenssidene (lib/exams.ts: useOnlyScope, scopeOf). */
+.exam-scope-toggle { gap: 8px; font-size: 0.875rem; align-items: baseline; }
+.exam-scope-note { margin: 2px 0 0; font-size: 0.8125rem; }
+.exam-scope { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: 2px; color: var(--ink); }
+.dot.dot-oos { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.exam-scope-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-size: 0.875rem; }
+
 /* Figurene fra eksamenssettet (components/Figures.tsx). Hvit bakgrunn som i PDF-en, også i mørk modus. */
 .exam-figs { display: flex; flex-direction: column; gap: 12px; margin-bottom: 4px; }
 .exam-fig { margin: 0; width: calc(var(--fig-scale, 1) * 100%); max-width: 100%; }

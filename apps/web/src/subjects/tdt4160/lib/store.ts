@@ -19,6 +19,7 @@
 //  ui:*                    visningsvalg, synkes ikke (ui:chat: åpen eller minimert, ui:chat-sett: siste leste melding)
 //  sync:*                 online lagring sin egen tilstand, synkes ikke
 //  ui:eksamen-filter       'alle' | 'nei' | 'usikker' | 'ny' for eksamenssiden
+//  ui:bare-pensum          boolean        skjul eksamensoppgaver utenfor pensum (lib/exams.ts), standard på
 //  ui:notat-utkast        Draft          sidenotatet som skrives, med sitatet (src/shared/sidenotes)
 //  ui:notater-visning     'her' | 'alle' hvilke sidenotater panelet viser
 //  ui:samling             'alle' | 'side' | 'video'  hva samlingen på notatsidene viser (components/NotesRail.tsx)
