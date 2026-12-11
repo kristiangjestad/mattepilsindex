@@ -1,8 +1,15 @@
-import type { Exam } from '../types'
+import type { Exam, Figure } from '../types'
 
-const combinationalCircuit = String.raw`A og B går inn i en NAND-port med utgang N. A og N går inn i en annen NAND-port, og B og N går inn i en tredje. Utgangene fra de to siste går inn i en fjerde NAND-port som gir C. N går også gjennom en inverter som gir D.`
+const krets: Figure = {
+  src: '4-krets.webp',
+  alt: 'Kombinatorisk krets med fire NAND-porter og en inverter, innganger A og B og utganger C og D',
+  w: 515,
+  h: 226,
+  scale: 0.68,
+  text: String.raw`A og B går inn i en NAND-port med utgang N. A og N går inn i en annen NAND-port, og B og N går inn i en tredje. Utgangene fra de to siste går inn i en fjerde NAND-port som gir C. N går også gjennom en inverter som gir D.`,
+}
 
-const alu = String.raw`Figuren viser en ALU for 2-bits ord, med bit 1 som mest signifikante bit. Begge bittrinn har samme oppbygning.
+const aluText = String.raw`Figuren viser en ALU for 2-bits ord, med bit 1 som mest signifikante bit. Begge bittrinn har samme oppbygning.
 
 - For hvert bittrinn i går Ai og ENAi gjennom en AND-port, og resultatet går gjennom en XOR-port med INVAi. Kall resultatet a. Bi og ENBi går gjennom en AND-port og gir b.
 - Fire AND-porter, med de nødvendige inverterne på inngangene, dekoder F1 og F0 til de fire valgsignalene under. Bare ett valgsignal er 1 om gangen.
@@ -16,21 +23,58 @@ const alu = String.raw`Figuren viser en ALU for 2-bits ord, med bit 1 som mest s
 | 0 | 1 | NOT b |
 | 1 | 1 | Addisjon |`
 
+const alu = (scale: number, extra = ''): Figure => ({
+  src: '6-alu.webp',
+  alt: '2-bits ALU med inngangene INVA, A, ENA, B og ENB per bit, F0 og F1, mente inn W og utgangene R0, R1 og M',
+  w: 1800,
+  h: 2864,
+  scale,
+  text: aluText + extra,
+})
+
 const exam: Exam = {
   id: 'd22',
   title: 'Ordinær eksamen 2022',
   date: '2022-12-07',
   relevance: 3,
-  about: 'Fritekst og tabeller. Uff3-datasti og ARM.',
+  about: 'Fritekst og tabeller, 97 p: digitallogikk, 2-bits ALU, cache, buss, Uff3-datasti og ARM. Vedlegg: utdrag fra Uff3-instruksjonssettet (står under oppgave 10) og ARM-referansekortet.',
+  cover: String.raw`Institutt for datateknologi og informatikk
+
+**Eksamensoppgave i TDT4160 – Datamaskiner og digitalteknikk**
+
+**Eksamensdato:** 7. desember 2022
+
+**Eksamenstid (fra-til):** 09.00-13.00
+
+**Hjelpemiddelkode/Tillatte hjelpemidler:** D
+
+**Faglig kontakt møter i eksamenslokalet:** Ja. Runde starter 10:30.
+
+**ANNEN INFORMASJON:**
+
+Skaff deg overblikk over oppgavesettet før du begynner på besvarelsen din.
+
+Les oppgavene nøye, gjør dine egne antagelser og presiser i besvarelsen hvilke forutsetninger du har lagt til grunn i tolkning/avgrensing av oppgaven. Faglig kontaktperson skal kun kontaktes dersom det er direkte feil eller mangler i oppgavesettet. Henvend deg til en eksamensvakt hvis du ønsker å kontakte faglærer. Noter gjerne spørsmålet ditt på forhånd.
+
+**Vekting av oppgavene:** Som gitt av oppgavetekst.
+
+**Varslinger:** Hvis det oppstår behov for å gi beskjeder til kandidatene underveis i eksamen (f.eks. ved feil i oppgavesettet), vil dette bli gjort via varslinger i Inspera. Et varsel vil dukke opp som en dialogboks på skjermen. Du kan finne igjen varselet ved å klikke på bjella øverst til høyre.
+
+**Trekk fra/avbrutt eksamen:** Blir du syk under eksamen, eller av andre grunner ønsker å levere blankt/avbryte eksamen, gå til «hamburgermenyen» i øvre høyre hjørne og velg «Lever blankt». Dette kan ikke angres selv om prøven fremdeles er åpen.
+
+**Tilgang til besvarelse:** Etter eksamen finner du besvarelsen din i arkivet i Inspera. Merk at det kan ta én virkedag før eventuelle håndtegninger vil være tilgjengelige i arkivet.
+
+**Vedlegg:** Utdrag fra instruksjonssettet til UFF 3 (til oppgave 10) og ARM and Thumb-2 Instruction Set Quick Reference Card (til oppgave 11).`,
   links: {
     questions: 'https://ntnu.instructure.com/courses/24542/files/1098889',
     solution: 'https://ntnu.instructure.com/courses/24542/files/1098890',
+    attachment: 'https://ntnu.instructure.com/courses/24542/files/1098893',
   },
   sections: [
     {
       num: '1',
       title: 'Ymse oppvarming',
-      context: String.raw`Seksjonen gir 12 poeng totalt.`,
+      points: 12,
       problems: [
         {
           id: '1.1',
@@ -77,15 +121,22 @@ Hvilke antagelser om minnehierarkiet kan du ha gjort som har ført til problemer
     {
       num: '2',
       title: 'Digitallogikk',
-      context: String.raw`Seksjonen gir 8 poeng totalt.
+      points: 8,
+      figures: [
+        {
+          src: '2-vipper.webp',
+          alt: 'To D-flip-flopper med AND-, inverter- og OR-port, og tidsdiagram for input og clk med intervallene A–H under out',
+          w: 1101,
+          h: 872,
+          text: String.raw`To D-flip-flopper har felles klokke og reagerer på stigende flanke. Kall utgangene deres Q1 og Q2 fra venstre mot høyre. Første D-inngang får input AND out. Q1 går gjennom en inverter til andre D-inngang. out er OR av invertert Q1 og Q2. Q-strek-utgangene er ikke koblet til noe.
 
-To D-vipper har felles klokke og reagerer på stigende flanke. Kall utgangene deres Q1 og Q2 fra venstre mot høyre. Første D-inngang får input AND out. Q1 går gjennom en inverter til andre D-inngang. out er OR av invertert Q1 og Q2.
-
-A–H markerer intervallene rett etter de åtte første stigende flankene. input er først 0, går til 1 mens klokka er høy i B, faller til 0 mens klokka er høy i D og går til 1 igjen mens klokka er høy i F.
+Under kretsen er et tidsdiagram for input og clk, og raden out har bokstavene A–H. A–H markerer intervallene rett etter de åtte første stigende flankene. input er først 0, går til 1 mens klokka er høy i B, faller til 0 mens klokka er høy i D og går til 1 igjen mens klokka er høy i F.
 
 | Intervall etter flanken | A | B | C | D | E | F | G | H |
 |---|---|---|---|---|---|---|---|---|
 | input ved flanken | 0 | 0 | 1 | 1 | 0 | 0 | 1 | 1 |`,
+        },
+      ],
       problems: [
         {
           id: '2.1',
@@ -122,9 +173,18 @@ Starttilstanden til de positivt flankestyrte flip-flop-ene er 0.`,
     {
       num: '3',
       title: 'Digitallogikk 2',
-      context: String.raw`Seksjonen gir 5 poeng totalt.
-
-I figuren ser du en SR-lås med S-inngangen lik 0, R-inngangen lik 0, «not Q» lik 1 (symbolet Q med strek) og Q lik 0. To krysskoblete NOR-porter danner låsen. Den øvre tar S og Q og gir «not Q». Den nedre tar R og «not Q» og gir Q.`,
+      context: String.raw`I figuren ser du en SR-lås med S-inngangen lik 0, R-inngangen lik 0, «not Q» lik 1 (symbolet Q med strek) og Q lik 0.`,
+      points: 5,
+      figures: [
+        {
+          src: '3-sr-las.webp',
+          alt: 'SR-lås av to krysskoblete NOR-porter med S = 0, R = 0, Q-strek = 1 og Q = 0',
+          w: 840,
+          h: 730,
+          scale: 0.56,
+          text: String.raw`To krysskoblete NOR-porter danner låsen. Den øvre tar S (0) og Q (0) og gir «not Q» (1). Den nedre tar R (0) og «not Q» (1) og gir Q (0).`,
+        },
+      ],
       problems: [
         {
           id: '3.1',
@@ -151,7 +211,7 @@ b) Begge utgangene tvinges til 0. Dette er den forbudte inngangskombinasjonen, o
     {
       num: '4',
       title: 'Kombinatorisk krets',
-      context: combinationalCircuit,
+      figures: [krets],
       problems: [
         {
           id: '4.1',
@@ -176,7 +236,7 @@ b) Begge utgangene tvinges til 0. Dette er den forbudte inngangskombinasjonen, o
     {
       num: '5',
       title: 'Kombinatorisk krets',
-      context: combinationalCircuit,
+      figures: [krets],
       problems: [
         {
           id: '5.1',
@@ -194,11 +254,14 @@ Hvilken funksjon har kretsen? Her er vi ikke ute etter en forklaring på de indi
     {
       num: '6',
       title: '2-bit ALU 1',
-      context: alu + String.raw`
+      figures: [alu(0.44)],
+      context: String.raw`Figuren over viser en ALU som jobber på 2 bits ord. Inngangene og utgangene har 0 og 1 lagt på for å indikere bit 0 og bit 1 i disse ordene. «Most significant bit» skal være bit 1.
 
-W-inngangen er 0. Operand A består av A1 og A0 (A1 er MSB). Operand B består av B1 og B0 (B1 er MSB).
+W-inngangen er 0.
 
-INVA1 er forhåndsutfylt med 1 for instruksjon 2.`,
+Operand A består av bits A1, A0 (A1 er MSB)
+
+Operand B består av bits B1, B0 (B1 er MSB)`,
       problems: [
         {
           id: '6.1',
@@ -209,11 +272,11 @@ INVA1 er forhåndsutfylt med 1 for instruksjon 2.`,
 
 Dersom en celle allerede er fylt ut, må du tilpasse resten av inngangene for at resultatet skal bli riktig.
 
-${'```'}
 1: A+B: A = 2, B = 3
+
 2: (NOT A) OR B: A = 0, B = 1
-3: A + (NOT B): A = 3, B = 0
-${'```'}`,
+
+3: A + (NOT B): A = 3, B = 0`,
           fields: [
             { row: '1', label: 'A1', answer: '1' },
             { row: '1', label: 'A0', answer: '0' },
@@ -234,6 +297,7 @@ ${'```'}`,
             { row: '2', label: 'A0', answer: '0' },
             { row: '2', label: 'B1', answer: '0' },
             { row: '2', label: 'B0', answer: '1' },
+            { row: '2', label: 'INVA1', answer: '1', given: true },
             { row: '2', label: 'INVA0', answer: '1' },
             { row: '2', label: 'ENA1', answer: '1' },
             { row: '2', label: 'ENA0', answer: '1' },
@@ -269,12 +333,13 @@ I rad 3 kan operandene bytte plass på inngangene, slik at inverteringen av den 
     {
       num: '7',
       title: '2 bit ALU 2',
-      context: alu + String.raw`
+      figures: [alu(0.4, String.raw`
 
-Figuren er den samme som i oppgave 6. Seksjonen gir 3 poeng totalt.`,
+Figuren er den samme som i oppgave 6, men vist mye mindre i eksamen. Klikk på den for full størrelse.`)],
       problems: [
         {
           id: '7.1',
+          points: 3,
           topic: '3',
           kind: 'svar',
           q: String.raw`Anta at det tar 0 sekunder å propagere koblinger, og 1 ns å propagere en logisk port i denne figuren. Hva er den verst tenkelige kritiske stien i figuren?`,
@@ -292,9 +357,8 @@ Figuren er den samme som i oppgave 6. Seksjonen gir 3 poeng totalt.`,
 - Lageret er byteadresserbart.
 - Minneadressene er 16 bits.
 - Cachen har 8 rader (cachelinjer).
-- Hver rad, eller cachelinje, har plass til 16 byte med data («blokker»).
-
-Seksjonen gir 10 poeng totalt.`,
+- Hver rad, eller cachelinje, har plass til 16 byte med data («blokker»).`,
+      points: 10,
       problems: [
         {
           id: '8.1',
@@ -347,9 +411,17 @@ Fyll inn svaret på følgende måte: For hver adresse, skriv tag, index, block o
     {
       num: '9',
       title: 'Buss',
-      context: String.raw`En boks merket Arbiter er koblet til fem I/O-enheter, nummerert 1 til 5. En felles Bus request-linje kobler alle fem enhetene til Arbiter, med pil inn mot Arbiter. Bus grant går fra Arbiter inn til enhet 1, fra enhet 1 til enhet 2 og videre på samme måte til enhet 5.
-
-Seksjonsoverskriften oppgir 9 poeng, mens Inspera-feltet «Maks poeng» oppgir 6.`,
+      points: 6,
+      figures: [
+        {
+          src: '9-buss.webp',
+          alt: 'Arbiter med Bus request-linje fra fem I/O-enheter og Bus grant som går gjennom enhet 1 til 5 i kjede',
+          w: 942,
+          h: 266,
+          scale: 0.94,
+          text: String.raw`En boks merket Arbiter er koblet til fem I/O-enheter (I/O devices), nummerert 1 til 5. En felles Bus request-linje kobler alle fem enhetene til Arbiter, med pil inn mot Arbiter. Bus grant går fra Arbiter inn til enhet 1, fra enhet 1 til enhet 2 og videre på samme måte til enhet 5. Inne i enhet 1–4 er en stiplet bue fra Bus grant inn til Bus grant ut.`,
+        },
+      ],
       problems: [
         {
           id: '9.1',
@@ -367,7 +439,9 @@ Seksjonsoverskriften oppgir 9 poeng, mens Inspera-feltet «Maks poeng» oppgir 6
           topic: '3',
           kind: 'forklar',
           q: String.raw`Hvordan spør I/O-enhetene («I/O devices») om tilgang til bussen?
+
 Er det mulig for bussarbitreringsmekanismen å vite hvor mange som spør om bussen?
+
 Hvordan blir I/O-enhetene prioritert i denne mekanismen?`,
           answer: String.raw`Enheten aktiverer den felles Bus request-linjen. Linjen forteller at minst én enhet spør om tilgang. Enheten nærmest arbitratoren i kjeden har høyest prioritet.`,
           explain: String.raw`Forespørslene kombineres på en felles linje (wired OR). Bus grant sendes gjennom enhetene i rekkefølge. Den første enheten i kjeden som har bedt om bussen, tar tilgangen.`,
@@ -389,51 +463,84 @@ Hvordan blir I/O-enhetene prioritert i denne mekanismen?`,
     {
       num: '10',
       title: 'Uff3 mikroarkitektur',
-      context: String.raw`Du er innleid konsulent, og skal hjelpe til med ferdigstillingen av Uff3 – en 2-stegs samlebåndsarkitektur (pipeline). Dokumentasjonen av arkitekturen er noe mangelfull, og det er noen løse tråder her og der. Gjør de antagelsene du må for at oppgavene skal kunne løses.
+      points: 25,
+      figures: [
+        {
+          src: '10-uff3.webp',
+          alt: 'Uff3: totrinns samlebånd med PC, instruksjonsminne, IR og PC_pl, registerbank, ALU, dataminne og kontrollsignaler i rødt',
+          w: 1800,
+          h: 1032,
+          scale: 0.97,
+          text: String.raw`Kontrollsignalene er tegnet i rødt: pc_sel, wr_addr_sel, reg_wr_enable, rb_sel, a_sel, b_sel, alu_func, mem_wr_enable og wr_reg_sel, og flagget Z ut fra OR-porten.
 
-Kontrollenheten er ikke synlig. De røde linjene i figuren går til eller fra denne enheten. De fleste oppgavene kan løses uavhengig av hverandre. Seksjonsoverskriften oppgir 27 poeng, mens Inspera og sensorveiledningen oppgir 25.
-
-**Datasti**
-
-- PC adresserer instruksjonsminnet. Instruksjonsordet lagres i IR, og PC + 4 lagres i PC_pl i samme samlebåndsskille.
-- En adder får PC_pl og feltet IR[m:n]. Den tegnede signallinjen går fra adderen via boksen X til PC-multiplekserens inngang 1. Rekkefølgen rundt X i figuren og sensorveiledningen spriker.
-- Registerbankens utgang Ra_data går også til en OR-port som reduserer alle 32 bit til signalet Z. Med porten tegnet slik er Z = 1 når Ra_data er ulik null.
-- ALU-resultatet adresserer dataminnet. Rb_data går til minneporten for skrivedata. mem_wr_enable styrer skriving til dataminnet, og reg_wr_enable styrer skriving til registerbanken. alu_func velger ALU-operasjon.
+- PC adresserer instruksjonsminnet. Instruksjonsordet lagres i IR, og PC + 4 (fra «+4»-boksen) lagres i PC_pl i samme samlebåndsskille (det høye blå registeret).
+- En adder får PC_pl og feltet IR[m:n]. Adderens utgang går til boksen X, og utgangen fra X går rundt til PC-multiplekserens inngang 1.
+- Registerbankens utgang Ra_data går også til en OR-port merket [31:0] som reduserer alle 32 bit til signalet Z. Med porten tegnet slik er Z = 1 når Ra_data er ulik null.
+- ALU-resultatet adresserer dataminnet. Rb_data går til dataminnets Wr_data. mem_wr_enable styrer skriving til dataminnet (WE), og reg_wr_enable styrer skriving til registerbanken (WE). alu_func velger ALU-operasjon.
+- Ra_addr er koblet direkte til IR[20:16].
 
 | Signal | Inngang 0 | Inngang 1 | Inngang 2 | Multiplekserens utgang |
 |---|---|---|---|---|
-| pc_sel | PC + 4 | Hoppsti gjennom X | Ikke tilkoblet | Neste PC |
+| pc_sel | PC + 4 | Fra X | Ikke tilkoblet | Neste PC |
 | rb_sel | IR[15:11] | IR[25:21] | | Rb_addr |
 | wr_addr_sel | IR[25:21] | 0xF | | wr_addr |
 | a_sel | Ra_data | Ikke tilkoblet | | ALU-inngang A |
 | b_sel | Rb_data | IR[15:0] | | ALU-inngang B |
-| wr_reg_sel | PC_pl | Rd_data fra dataminnet | ALU-resultat | wr_data |
+| wr_reg_sel | PC_pl | Rd_data fra dataminnet | ALU-resultat | wr_data |`,
+        },
+      ],
+      context: String.raw`Du er innleid konsulent, og skal hjelpe til med ferdigstillingen av Uff3 – en 2-stegs samlebåndsarkitektur (pipeline). Dokumentasjonen av arkitekturen er noe mangelfull, og det er noen løse tråder her og der. Gjør de antagelsene du må for at oppgavene skal kunne løses.
 
-Ra_addr er koblet direkte til IR[20:16].
+Kontrollenheten er ikke synlig – de røde linjene kan du anta går til denne, og i noen av oppgavene under er det du som «spiller rollen» til denne enheten.
 
-**Utdrag av ISA-en fra det innebygde Uff3-vedlegget**
+Merk at de fleste oppgavene kan løses uavhengig av hverandre.
 
-| Instruksjon | [31:26] | [25:21] | [20:16] | [15:0] | Beskrivelse |
-|---|---|---|---|---|---|
-| ADD Ra, konstant, Rc | 100110 | Rc | Ra | Rb i [15:11] | Registerverdiene Ra og Rb adderes, og 32-bits summen skrives til Rc. Navnet viser til en konstant, men layouten og beskrivelsen bruker Rb. |
-| CMPEQ Ra, konstant, Rc | 100110 | Rc | Ra | Konstant | Skriv 0 til Rc ved likhet. Andre verdier tolkes som ulikhet. |
-| BF Ra, konstant, Rc | 011100 | Rc | Ra | Konstant | Dersom Ra er ulik 0, sett PC til PC + 4 + fortegnsutvidet konstant. PC skrives til Rc. |
+## Vedlegg: Utdrag fra instruksjonssettet til UFF 3
 
-| alu_func | Resultat |
-|---|---|
-| 0x0 | 0 |
-| 0x1 | A + B |
-| 0x2 | A − B |
-| 0x3 | A AND B |
-| 0x4 | A OR B |
-| 0x5 | A XOR B |
-| 0x6 | 0 når A = B, ellers 1 |`,
+**ADD Ra, konstant, Rc**
+
+${'```'}
+31    26 25   21 20   16 15   12 11          0
+| 100110 |  Rc  |  Ra  |  Rb  |             |
+${'```'}
+
+Beskrivelse: Innholdet i register Ra er lagt til register Rb, og en 32 bits sum av operandene blir skrevet til Rc.
+
+**CMPEQ Ra, konstant, Rc**
+
+${'```'}
+31    26 25   21 20   16 15                 0
+| 100110 |  Rc  |  Ra  |      konstant      |
+${'```'}
+
+Beskrivelse: Dersom innholdet i Ra er lik **konstant** så skrives 0 til registeret Rc. Alle andre verdier skrevet til Rc tolkes som ikke lik.
+
+**BF Ra, konstant, Rc**
+
+${'```'}
+31    26 25   21 20   16 15                 0
+| 011100 |  Rc  |  Ra  |      konstant      |
+${'```'}
+
+Beskrivelse: Dersom Ra ikke inneholder verdien 0, så settes PC til PC + 4 + sign-extended **konstant** (branch taken). PC skrives til Rc.
+
+**ALU-tabell**
+
+| alu_func | Operasjon | Beskrivelse |
+|---|---|---|
+| 0x0 | 0 | Verdien 0 ut av alu. |
+| 0x1 | A + B | Addisjon |
+| 0x2 | A - B | Subtraksjon |
+| 0x3 | A and B | Logisk AND |
+| 0x4 | A or B | Logisk OR |
+| 0x5 | A xor B | Logisk XOR |
+| 0x6 | 0 if A == B else 1 | Spesialoperasjon for likhetssjekking |`,
       problems: [
         {
           id: '10.1',
           topic: '5',
           kind: 'svar',
-          q: String.raw`Fortell hvordan kontrollsignalene må settes opp for å utføre instruksjonen CMPEQ, spesifisert i vedlegget.`,
+          q: String.raw`Fortell hvordan kontrollsignalene må settes opp for å utføre instruksjonen **CMPEQ**, spesifisert i vedlegget.`,
           fields: [
             { label: 'pc_sel', answer: '0' },
             { label: 'a_sel', answer: '0' },
@@ -462,8 +569,10 @@ rb_sel påvirker ikke utfallet. Sensor godtar også alu_func = 0x2.`,
           kind: 'forklar',
           q: String.raw`Et naturlig neste steg etter en sammenligning er å utføre et hopp basert på sammenligningen.
 
-Forklar hvordan kontrollsignalene må settes opp for å utføre instruksjonen BF.
+Forklar hvordan kontrollsignalene må settes opp for å utføre instruksjonen **BF.**
+
 Anta at forrige instruksjon var mellom 2 ulike tall.
+
 Anta at kontrollenheten (ikke vist) vil sjekke flagget Z for å sette opp kontrollsignalene riktig.`,
           answer: String.raw`${'```'}
 pc_sel: 1
@@ -515,9 +624,7 @@ Finnes det noen arkitekturmessige problemer som hindrer oss i å utføre denne s
 
 Instruksjonen ser slik ut:
 
-${'```'}
-BFREG Ra, Rb, Rc
-${'```'}
+**BFREG Ra, Rb, Rc**
 
 Beskrivelse: Dersom Ra inneholder 0, sett PC til verdien lagret i Rb. Lagre (gammel) PC + 4 i Rc.`,
           answer: String.raw`Koble Rb_data til den ledige inngang 2 på PC-multiplekseren. Kontrollen velger den ved oppfylt hoppvilkår. PC_pl kan allerede skrives til Rc gjennom inngang 0 på wr_reg_sel.`,
@@ -536,13 +643,14 @@ Beskrivelse: Dersom Ra inneholder 0, sett PC til verdien lagret i Rb. Lagre (gam
     {
       num: '11',
       title: 'ARM assembly',
-      context: String.raw`Figuren over viser minnekartet for et byteadressert datamaskinsystem. I tillegg vises verdiene til de 2 korresponderende sensorene. Hver sensor har altså 8 verdier lagret, som kan leses ut med det riktige offsettet.
-
-Displayet kan programmeres ved å skrive individuelle byte til det minnemappede byteadresserte grafikkminnet, som vist i minnekartet. Hver byte skrevet dukker opp som det tilsvarende heksadesimale symbolet i displayet som har plass til 32 symboler.
-
-Programmet er skrevet i ARM-assembleren brukt i øvingene, og mot tilsvarende arkitektur. Seksjonen gir 10 poeng totalt.
-
-| Startadresse | Sluttadresse | Område |
+      figures: [
+        {
+          src: '11-minnekart.webp',
+          alt: 'Minnekart med adresseområdene og tabeller med verdiene i Sensor Array 1 og 2',
+          w: 707,
+          h: 390,
+          scale: 0.98,
+          text: String.raw`| Address start | Address end | Description |
 |---|---|---|
 | 0x0001_0000 | 0x0003_FFFF | RAM |
 | 0x1004_0000 | 0x1004_0FFF | ROM |
@@ -551,18 +659,24 @@ Programmet er skrevet i ARM-assembleren brukt i øvingene, og mot tilsvarende ar
 | 0x2000_5000 | 0x2000_5010 | GPIO |
 | 0x3000_0000 | 0x3000_0100 | Display |
 
-| Forskyvning | Sensor Array 1 | Sensor Array 2 |
+| Offset | Sensor Array 1 | Sensor Array 2 |
 |---|---|---|
-| 0x00 | 0x21 | 0xAD |
-| 0x04 | 0x52 | 0xDE |
-| 0x08 | 0x0F | 0xBE |
-| 0x0C | 0xF2 | 0xAD |
+| 0x0 | 0x21 | 0xAD |
+| 0x4 | 0x52 | 0xDE |
+| 0x8 | 0x0F | 0xBE |
+| 0xC | 0xF2 | 0xAD |
 | 0x10 | 0x23 | 0x00 |
 | 0x14 | 0x44 | 0xF0 |
 | 0x18 | 0xA4 | 0xAF |
-| 0x1C | 0xF0 | 0x0D |
-
-${'```'}
+| 0x1C | 0xF0 | 0x0D |`,
+        },
+        {
+          src: '11-kode.webp',
+          alt: 'ARM-assemblykoden med løkka foo og den evige løkka bar',
+          w: 511,
+          h: 415,
+          scale: 0.8,
+          text: String.raw`${'```'}
     ldr r0, =0x20002000
     ldr r2, =0x30000000
     mov r1, #0x0
@@ -581,6 +695,16 @@ bar
 ${'```'}
 
 ARM-notasjon: LDR med =konstant laster konstanten, LDR med klammer leser et ord fra den angitte adressen, og STR lagrer et ord. STRB er bytevarianten av STR. LSL er logisk venstreskift og MVN er bitvis NOT. CMP setter flagg for BNE, som hopper ved ulikhet. B hopper alltid.`,
+        },
+      ],
+      context: String.raw`Figuren over viser minnekartet for et byteadressert datamaskinsystem. I tillegg vises verdiene til de 2 korresponderende sensorene. Hver sensor har altså 8 verdier lagret, som kan leses ut med det riktige offsettet.
+
+Displayet kan programmeres ved å skrive individuelle byte til det minnemappede byteadresserte grafikkminnet, som vist i minnekartet. Hver byte skrevet dukker opp som det tilsvarende heksadesimale symbolet i displayet som har plass til 32 symboler.
+
+Programmet er skrevet i ARM-assembleren brukt i øvingene, og mot tilsvarende arkitektur.
+
+{{figur:11-kode.webp}}`,
+      points: 10,
       problems: [
         {
           id: '11.1',

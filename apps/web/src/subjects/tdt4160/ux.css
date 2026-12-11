@@ -59,3 +59,31 @@
 }
 @keyframes exam-clock-blink { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 35%, transparent); } }
 @media (max-width: 43.99rem) { .exam-clock { margin-left: 0; width: 100%; } .exam-clock-bar { flex: 1; } }
+
+/* Figurene fra eksamenssettet (components/Figures.tsx). Hvit bakgrunn som i PDF-en, også i mørk modus. */
+.exam-figs { display: flex; flex-direction: column; gap: 12px; margin-bottom: 4px; }
+.exam-fig { margin: 0; width: calc(var(--fig-scale, 1) * 100%); max-width: 100%; }
+.exam-fig-btn {
+  display: block; width: 100%; padding: 6px; border: 1px solid var(--dash); border-radius: var(--r-sm, 4px);
+  background: #fff; cursor: zoom-in;
+}
+.exam-fig-btn img { display: block; width: 100%; height: auto; }
+.exam-fig-text { margin-top: 6px; font-size: 0.875rem; }
+.exam-fig-text > summary { cursor: pointer; color: var(--muted); }
+.exam-fig-dialog {
+  max-width: 96vw; max-height: 96vh; padding: 12px; border: 1px solid var(--dk); border-radius: var(--r-sm, 4px);
+  background: #fff; overflow: auto;
+}
+.exam-fig-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+.exam-fig-dialog img { display: block; max-width: min(1400px, calc(96vw - 26px)); height: auto; }
+.exam-fig-close { position: sticky; top: 0; float: right; margin-bottom: 8px; }
+@media (max-width: 43.99rem) { .exam-fig { width: 100%; } }
+.exam-fig-dialog img + img { margin-top: 16px; }
+.prob-title { margin-left: 0.25em; font: 600 0.9375rem var(--font); }
+.exam-max { margin: 0; text-align: right; font-size: 0.875rem; color: var(--muted); }
+.exam-cover { margin: 16px var(--gut) 0; padding-top: 12px; }
+.exam-cover > summary { cursor: pointer; font-weight: 600; }
+.exam-cover[open] > summary { margin-bottom: 8px; }
+.ux-exam[data-timed] .ux-anchor > .win-title .title {
+  color: var(--ink); font: 600 1.25rem var(--font);
+}

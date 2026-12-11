@@ -6,6 +6,32 @@ const exam: Exam = {
   date: '2025-08-06',
   relevance: 1,
   about: '100 p: maskinkode, tallsvar og forklaring.',
+  refcard: true,
+  cover: String.raw`**Eksamensoppgave i TDT4160 Datamaskiner**
+
+**Dato: 6. august 2025**
+
+**Tid: 09:00-13:00**
+
+**Møter i eksamenslokalet: Nei**
+
+**Hjelpemiddelkode/Tillatte hjelpemidler:** D: Ingen trykte eller håndskrevne hjelpemidler tillatt. Bestemt, enkel kalkulator tillatt.
+
+**ANNEN INFORMASJON:**
+
+**Les oppgavene nøye og gjør dine egne antagelser.** Presiser i besvarelsen hvilke forutsetninger du har lagt til grunn i tolkning/avgrensing av oppgaven.
+
+Dersom det er direkte feil eller mangler i oppgavesettet og du ikke kan gjøre dine egne antagelser, vises det til informasjon om klage på formelle feil på NTNU sin nettside om «Begrunnelse og klage»
+
+**FAGSPESIFIKK INFORMASJON**
+
+**Ingen papirhåndtegninger:** Denne eksamenen tillater ikke bruk av håndtegninger. Har du likevel fått utdelt skanne-ark, er dette en feil. **Arkene vil ikke bli akseptert for innlevering, og de vil derfor heller ikke sendes til sensur.**
+
+**Vekting av oppgavene:** Det gis inntil 100 poeng på denne eksamenen, og det er oppgitt hvor mange poeng som kan oppnås på hver deloppgave. Poengsummen til en deloppgave gir en indikasjon på forventet tidsbruk på deloppgaven.
+
+**Trekk fra/avbrutt eksamen:** Dersom du ønsker å levere blankt/avbryte eksamen, gå til “hamburgermenyen” i øvre høyre hjørne og velg «Lever blankt». Dette kan ikke angres selv om prøven fremdeles er åpen.
+
+**Tilgang til besvarelse:** Etter eksamen finner du besvarelsen din under tidligere prøver i Inspera. Merk at det kan ta én virkedag før eventuelle håndtegninger vil være tilgjengelige under «tidligere prøver».`,
   links: {
     questions: 'https://ntnu.instructure.com/courses/24542/files/1098876',
     solution: 'https://ntnu.instructure.com/courses/24542/files/1098877',
@@ -16,6 +42,8 @@ const exam: Exam = {
       num: '1',
       title: 'Instruksjonssett',
       context: String.raw`I denne oppgaven må feltene vi spør om kodes i binær med rett antall bit for å få uttelling. Vi gir 1 poeng for hver riktig verdi og 0 poeng hvis verdien er feil eller spørsmålet er ubesvart.
+
+Instruksjonsformatene i RISC-V er gitt i vedlegget «RISC-V Reference Card». Annen nyttig informasjon er gitt i tabellen under:
 
 | Instruksjon | Opcode | Funct3 | Funct7 |
 |---|---|---|---|
@@ -28,20 +56,11 @@ const exam: Exam = {
 | slt | 0110011 | 010 | 0000000 |
 | sra | 0110011 | 101 | 0100000 |
 | sub | 0110011 | 000 | 0110000 |
-| addi | 0010011 | 000 | — |
-
-Tabellen oppgir funct7 = 0110000 for sub. Standard RISC-V (Reference Card) bruker 0100000. Bruk tabellen i oppgaven. Her er de relevante instruksjonsformatene fra kortet.
-
-| Format | [31:25] | [24:20] | [19:15] | [14:12] | [11:7] | [6:0] |
-|---|---|---|---|---|---|---|
-| R | funct7 | rs2 | rs1 | funct3 | rd | opcode |
-| I | imm[11:5] | imm[4:0] | rs1 | funct3 | rd | opcode |
-| S | imm[11:5] | rs2 | rs1 | funct3 | imm[4:0] | opcode |
-
-Registerfeltene er 5 bit. Immediate-feltene i I- og S-format er 12 bit i toerkomplement.`,
+| addi | 0010011 | 000 | — |`,
       problems: [
         {
           id: '1.1',
+          title: 'Maskinkode 1',
           points: 6,
           topic: '2',
           kind: 'svar',
@@ -56,14 +75,19 @@ Registerfeltene er 5 bit. Immediate-feltene i I- og S-format er 12 bit i toerkom
           ],
           explain: String.raw`Bruk R-formatet. Første operand x7 er rd, og x3 og x2 er rs1 og rs2. Kod registernumrene med fem bit og hent resten fra xor-raden i tabellen.
 
-I oppgave 1 trekker sensor ikke poeng for ombyttet rs1 og rs2. Riktig tallverdi med én bit for mye eller for lite gir 0,5 poeng per register- eller immediate-felt.`,
+I oppgave 1 trekker sensor ikke poeng for ombyttet rs1 og rs2. Riktig tallverdi med én bit for mye eller for lite gir 0,5 poeng per register- eller immediate-felt.
+
+Formatene står i vedlegget (RISC-V Reference Card): R er funct7 [31:25], rs2 [24:20], rs1 [19:15], funct3 [14:12], rd [11:7], opcode [6:0]. I har imm[11:0] i [31:20], og S deler immediate i imm[11:5] [31:25] og imm[4:0] [11:7]. Registerfeltene er 5 bit, og immediate er 12 bit i toerkomplement.
+
+Tabellen i oppgaven oppgir funct7 = 0110000 for sub, mens standard RISC-V (Reference Card) bruker 0100000. Står det en tabell i oppgaven, bruk den.`,
         },
         {
           id: '1.2',
+          title: 'Maskinkode 2',
           points: 5,
           topic: '2',
           kind: 'svar',
-          q: String.raw`Angi maskinkode for lw x8, 12(x10).`,
+          q: String.raw`Angi maskinkode for lw x8, 12(x10)`,
           fields: [
             { label: 'Opcode', answer: '0000011' },
             { label: 'Rs1', answer: '01010' },
@@ -75,6 +99,7 @@ I oppgave 1 trekker sensor ikke poeng for ombyttet rs1 og rs2. Riktig tallverdi 
         },
         {
           id: '1.3',
+          title: 'Maskinkode 3',
           points: 6,
           topic: '2',
           kind: 'svar',
@@ -97,11 +122,17 @@ I oppgave 1 trekker sensor ikke poeng for ombyttet rs1 og rs2. Riktig tallverdi 
     {
       num: '2',
       title: 'Enkeltsykelprosessor',
-      context: String.raw`PC adresserer instruksjonsminnet og går til to addere. Den ene beregner PC + 4, den andre PC + avviket fra ImmGen. PCSrc-multiplekserens utgang går tilbake til PC.
+      figures: [
+        {
+          src: '2-datasti.webp',
+          alt: 'Enkeltsykelprosessoren med kontrollsignalene PCSrc, RegWrite, ALUSrc, MemWrite, MemRead, MemtoReg og ALUOp i blått',
+          w: 1800,
+          h: 1125,
+          text: String.raw`PC adresserer instruksjonsminnet og går til to addere. Den ene beregner PC + 4, den andre PC + avviket fra ImmGen (ingen skift er tegnet). PCSrc-multiplekseren har PC + 4 på inngang 0 (øverst) og summen fra hoppadderen på inngang 1. Utgangen går tilbake til PC.
 
 Instruksjonsminnet leverer 32 bit. Instruksjonens [19:15] velger rs1, [24:20] velger rs2 og [11:7] velger rd i registerfila. Hele instruksjonen [31:0] går til ImmGen. ImmGen fortegnsutvider I-formatets immediate fra [31:20]. For B-format bruker den instruksjonsbitene 31, 7, [30:25] og [11:8] til henholdsvis imm[12], imm[11], imm[10:5] og imm[4:1], med imm[0] = 0. Bit 30 og [14:12] går sammen med ALUOp til ALU control.
 
-Første leseutgang fra registerfila går direkte til ALU-en. Andre leseutgang går til ALUSrc-multiplekseren og dataminnets skriveinngang. ALU-resultatet går både til dataminnets adresseinngang og MemtoReg-multiplekseren. ALU-en gir Zero (1 bit) når resultatet er 0. Dataminnets leseutgang går også til MemtoReg-multiplekseren, som fører valgt verdi tilbake til registerfila.
+Første leseutgang fra registerfila går direkte til ALU-en. Andre leseutgang går til ALUSrc-multiplekserens inngang 0 og dataminnets skriveinngang. ImmGen går til inngang 1. ALU-resultatet går både til dataminnets adresseinngang og MemtoReg-multiplekseren. ALU-en gir Zero (1 bit) når resultatet er 0. Zero-pila ender uten mottaker i figuren. Dataminnets leseutgang går også til MemtoReg-multiplekseren, som fører valgt verdi tilbake til registerfilas skriveinngang. Merk at MemtoReg-multiplekseren er tegnet med 1 øverst (data lest fra minnet) og 0 nederst (ALU-resultatet).
 
 | Kontrollsignal | Bredde | Virkning |
 |---|---|---|
@@ -113,12 +144,14 @@ Første leseutgang fra registerfila går direkte til ALU-en. Andre leseutgang g�
 | MemtoReg | 1 bit | 0 velger ALU-resultatet, 1 velger data lest fra minnet |
 | ALUOp | 2 bit | Til ALU control, som velger operasjon med et 4-bits kontrollord i standardmodellen |
 
-For betinget hopp kan man anta en AND-port som danner PCSrc fra Zero og det ettbits kontrollsignalet Branch. Verken Branch eller porten er tegnet i figuren.
-
-Du må bruke «don’t care» (X) når du kan. Gjør alle nødvendige antagelser. I oppgavene som er automatisk rettet gir vi 0,5 poeng for riktige svar og -0,25 poeng for feil svar. Ubesvarte oppgaver gir 0 poeng.`,
+Verken kontrollenheten, signalet Branch eller en AND-port er tegnet i figuren. For betinget hopp kan man anta en AND-port som danner PCSrc fra Zero og det ettbits kontrollsignalet Branch.`,
+        },
+      ],
+      context: String.raw`Denne seksjonen omhandler prosessoren vist over. Du må bruke «don’t care» (X) når du kan. Gjør alle nødvendige antagelser. I oppgavene som er automatisk rettet gir vi 0.5 poeng for riktige svar og -0.25 poeng for feil svar. Ubesvarte oppgaver gir 0 poeng.`,
       problems: [
         {
           id: '2.1',
+          title: 'Kontrollsignaler 1',
           points: 3,
           topic: '3',
           kind: 'svar',
@@ -135,6 +168,7 @@ Du må bruke «don’t care» (X) når du kan. Gjør alle nødvendige antagelser
         },
         {
           id: '2.2',
+          title: 'Forklare kontrollsignaler 1',
           follows: '2.1',
           points: 5,
           topic: '3',
@@ -148,6 +182,7 @@ Du må bruke «don’t care» (X) når du kan. Gjør alle nødvendige antagelser
         },
         {
           id: '2.3',
+          title: 'Kontrollsignaler 2',
           points: 3,
           topic: '3',
           kind: 'svar',
@@ -164,6 +199,7 @@ Du må bruke «don’t care» (X) når du kan. Gjør alle nødvendige antagelser
         },
         {
           id: '2.4',
+          title: 'Forklare kontrollsignaler 2',
           follows: '2.3',
           points: 5,
           topic: '3',
@@ -176,6 +212,7 @@ Du må bruke «don’t care» (X) når du kan. Gjør alle nødvendige antagelser
         },
         {
           id: '2.5',
+          title: 'Kontrollsignaler 3',
           points: 2.5,
           topic: '3',
           kind: 'svar',
@@ -191,6 +228,7 @@ Du må bruke «don’t care» (X) når du kan. Gjør alle nødvendige antagelser
         },
         {
           id: '2.6',
+          title: 'Forklare kontrollsignaler 3',
           follows: '2.5',
           points: 5.5,
           topic: '3',
@@ -207,15 +245,19 @@ Du må bruke «don’t care» (X) når du kan. Gjør alle nødvendige antagelser
     {
       num: '3',
       title: 'Samlebåndsprosessor',
-      context: String.raw`### Prosessor og program i 3.1–3.3
+      figures: [
+        {
+          src: '3-samleband.webp',
+          alt: 'Samlebåndsprosessor med fem steg uten videresending og stans, med kontrollsignalene i blått',
+          w: 1800,
+          h: 997,
+          text: String.raw`Prosessoren har fem steg (IF, ID, EX, MEM, WB) og fire samlebåndsregistre (IF/ID, ID/EX, EX/MEM, MEM/WB). Figuren viser en datasti uten stans eller videresending. Kontrollenheten er ikke tegnet; kontrollsignalene (blå) står ved enhetene de styrer.
 
-Prosessoren har fem steg (IF, ID, EX, MEM, WB) og fire samlebåndsregistre (IF/ID, ID/EX, EX/MEM, MEM/WB). Figuren viser en datasti uten stans eller videresending. Anta at WB skriver registerfila i første halvdel av klokkesykelen, og at ID leser den i andre halvdel.
-
-1. **IF:** PC adresserer instruksjonsminnet og går til PC + 4-adderen. PC og instruksjonen går til IF/ID.
-2. **ID:** Instruksjonens [19:15] og [24:20] velger rs1 og rs2 i registerfila. Hele instruksjonen [31:0] går til ImmGen, som blant annet fortegnsutvider immediate fra [31:20] for addi. Opcode [6:0] brukes til hovedkontroll. PC, de to registerverdiene, immediate, bit 30 og [14:12] til ALU control, samt [11:7] som rd, går til ID/EX.
+1. **IF:** PC adresserer instruksjonsminnet og går til PC + 4-adderen. PC-multiplekseren til venstre har PC + 4 på inngang 0 og hoppmålet fra EX/MEM på inngang 1, styrt av PCSrc. PC og instruksjonen går til IF/ID.
+2. **ID:** Instruksjonens [19:15] og [24:20] velger rs1 og rs2 i registerfila. Hele instruksjonen [31:0] går til ImmGen, som blant annet fortegnsutvider immediate fra [31:20] for addi. PC, de to registerverdiene, immediate, bit 30 og [14:12] til ALU control, samt [11:7] som rd, går til ID/EX.
 3. **EX:** ALU-en får første registerverdi direkte og den andre operanden via ALUSrc-multiplekseren. ALU control bruker ALUOp og instruksjonsbitene. En egen adder beregner PC + avvik fra ImmGen. Hoppmålet, Zero, ALU-resultatet, andre registerverdi og rd går til EX/MEM.
 4. **MEM:** ALU-resultatet adresserer dataminnet, og andre registerverdi er skrivedata. En AND-port kombinerer Branch og Zero til PCSrc. Minnets leseverdi, ALU-resultatet og rd går til MEM/WB.
-5. **WB:** MemtoReg-multiplekseren velger tilbakeskrivingsverdien til registerfila. MEM/WB leverer rd og RegWrite.
+5. **WB:** MemtoReg-multiplekseren (1 øverst: data lest fra minnet, 0 nederst: ALU-resultatet) velger tilbakeskrivingsverdien til registerfilas skriveinngang. rd går fra MEM/WB tilbake til skriveregister-inngangen.
 
 | Kontrollsignal | Bredde | Bruk |
 |---|---|---|
@@ -226,27 +268,69 @@ Prosessoren har fem steg (IF, ID, EX, MEM, WB) og fire samlebåndsregistre (IF/I
 | MemRead (M) | 1 bit | 1 leser fra dataminnet |
 | PCSrc (fra MEM) | 1 bit | 0 velger PC + 4, 1 velger hoppmålet fra EX/MEM |
 | RegWrite (WB) | 1 bit | 1 skriver til rd |
-| MemtoReg (WB) | 1 bit | 0 velger ALU-resultatet, 1 velger data lest fra minnet |
+| MemtoReg (WB) | 1 bit | 0 velger ALU-resultatet, 1 velger data lest fra minnet |`,
+        },
+      ],
+      context: String.raw`Følgende program kjører på samlebåndsprosessoren over:
 
 ${'```'}
 addi x1, x0, 10
 addi x2, x0, 11
 addi x3, x0, 12
-add  x3, x1, x1
-add  x5, x2, x3
-${'```'}
+add x3, x1, x1
+add x5, x2, x3
+${'```'}`,
+      problems: [
+        {
+          id: '3.1',
+          title: 'Kjøretidsberegning',
+          points: 2,
+          topic: '5',
+          kind: 'forklar',
+          q: String.raw`Hvor mange klokkesykler tar det å kjøre programmet? Begrunn svaret.`,
+          answer: String.raw`9 klokkesykler. Første instruksjon er ferdig i sykel 5 etter IF, ID, EX, MEM og WB. Da blir én av de fire gjenværende instruksjonene ferdig per påfølgende sykel. Totalt $5 + 4 = 9$.`,
+        },
+        {
+          id: '3.2',
+          title: 'Registerverdier',
+          points: 4,
+          topic: '5',
+          kind: 'svar',
+          q: String.raw`Alle registre er satt til 0 når programmet starter. Hva er verdiene i x3 og x5 når programmet har kjørt? Oppgi svaret i titallsystemet. Vi gir 2 poeng for riktige svar og 0 poeng for feil svar.`,
+          fields: [
+            { label: 'x3', answer: '20' },
+            { label: 'x5', answer: '11' },
+          ],
+          explain: String.raw`Anta at WB skriver registerfila i første halvdel av klokkesykelen, og at ID leser den i andre halvdel. Finn hva som er skrevet til registerfila på syklene der instruksjon 4 og 5 er i ID. Instruksjon 4 leser x1 = 10 to ganger. Instruksjon 5 leser x2 = 11 og den gamle x3-verdien 0.
 
-Startverdier i oppgave 3.2–3.3:
+Sensor retter 3.2 og 3.3 i sammenheng og gir uttelling for faglig godt begrunnede løsninger.`,
+        },
+        {
+          id: '3.3',
+          title: 'Forklare registerverdier',
+          follows: '3.2',
+          points: 4,
+          topic: '5',
+          kind: 'forklar',
+          q: String.raw`Forklar hvorfor x3 og x5 får disse verdiene.`,
+          answer: String.raw`1. I sykel 5 skriver instruksjon 1 verdien 10 til x1 i WB før instruksjon 4 leser i ID. Instruksjon 4 leser derfor 10 som begge operander og skriver 20 til x3 i sykel 8, etter at instruksjon 3 skrev 12 i sykel 7.
+2. I sykel 6 skriver instruksjon 2 verdien 11 til x2 før instruksjon 5 leser i ID. Instruksjon 3 er i MEM, og instruksjon 4 er i EX, så begge skriv til x3 ligger frem i tid. Instruksjon 5 leser x3 = 0 og x2 = 11 og skriver 11 til x5 i sykel 9.`,
+        },
+        {
+          id: '3.4',
+          title: 'Videresending',
+          points: 5,
+          topic: '5',
+          kind: 'forklar',
+          figures: [
+            {
+              src: '3.4-videresending.webp',
+              alt: 'Forenklet samlebåndsprosessor med faredeteksjonsenhet (Hazard detection unit), videresendingsenhet (Forwarding unit) og kontrollmultiplekser',
+              w: 1800,
+              h: 1107,
+              text: String.raw`Figuren (til 3.4 og 3.5) er forenklet og viser PC, instruksjonsminne, registerfil, Control, ALU, dataminne og de samme fire samlebåndsregistrene. Den viser farekontroll og videresendingsbaner. PC + 4, hoppbanen, immediate-banen og den separate ALU-kontrollen er utelatt.
 
-${'```'}
-x0–x31 = 0
-${'```'}
-
-### Prosessor i 3.4–3.5
-
-Den forenklede figuren viser PC, instruksjonsminne, registerfil, Control, ALU, dataminne og de samme fire samlebåndsregistrene. Den viser farekontroll og videresendingsbaner. PC + 4, hoppbanen, immediate-banen og den separate ALU-kontrollen er utelatt.
-
-IF/ID gir rs1 [19:15] og rs2 [24:20] til registerfil, faredeteksjonsenhet og ID/EX, opcode [6:0] til Control, og rd [11:7] til ID/EX. De to leste registerverdiene går til ID/EX. rd føres videre gjennom EX/MEM og MEM/WB til skriveporten. EX/MEM fører ALU-resultatet til dataminnets adresseinngang og til videresendingsmultiplekserne. MEM/WB fører ALU-resultatet og leste minnedata til tilbakeskrivingsmultiplekseren med samme MemtoReg-valg som over (0 for ALU, 1 for minne). Den valgte verdien går til registerfila og tilbake til EX som en mulig operand. Den nederste videresendingsmultiplekserens utgang går både til ALU-en og videre til dataminnets skriveinngang.
+IF/ID gir rs1 [19:15] og rs2 [24:20] til registerfil, faredeteksjonsenhet og ID/EX (merket IF/ID.RegisterRs1 og IF/ID.RegisterRs2), opcode [6:0] til Control, og rd [11:7] til ID/EX (IF/ID.RegisterRd). ID/EX.rd går også tilbake til faredeteksjonsenheten. Signalet til IF/ID er merket «IF/DWrite» i figuren. De to leste registerverdiene går til ID/EX. rd føres videre gjennom EX/MEM og MEM/WB til skriveporten. EX/MEM fører ALU-resultatet til dataminnets adresseinngang og til videresendingsmultiplekserne. MEM/WB fører ALU-resultatet og leste minnedata til tilbakeskrivingsmultiplekseren med samme MemtoReg-valg som over (0 for ALU, 1 for minne). Den valgte verdien går til registerfila og tilbake til EX som en mulig operand. Den nederste videresendingsmultiplekserens utgang går både til ALU-en og videre til dataminnets skriveinngang.
 
 | Kontrollsignal | Bredde | Bruk |
 |---|---|---|
@@ -258,46 +342,12 @@ IF/ID gir rs1 [19:15] og rs2 [24:20] til registerfil, faredeteksjonsenhet og ID/
 | Valg for kontrollmultiplekser (uten navn i figuren) | 1 bit | Velger utgangen fra Control eller et kontrollord med bare nuller. Anta 0 for Control og 1 for nuller |
 | ForwardA og ForwardB | 2 bit hver | Velger kilde til hver sin ALU-operand |
 
-Videresendingsenheten får også ID/EX.rs1, ID/EX.rs2 og både rd og RegWrite fra EX/MEM og MEM/WB. Figuren nummererer ikke inngangene på de to 3-til-1-multiplekserne. Med standardkodingen betyr 00 (0) registerverdien fra ID/EX, 01 (1) tilbakeskrivingsverdien fra MEM/WB og 10 (2) ALU-resultatet fra EX/MEM.`,
-      problems: [
-        {
-          id: '3.1',
-          points: 2,
-          topic: '5',
-          kind: 'forklar',
-          q: String.raw`Hvor mange klokkesykler tar det å kjøre programmet? Begrunn svaret.`,
-          answer: String.raw`9 klokkesykler. Første instruksjon er ferdig i sykel 5 etter IF, ID, EX, MEM og WB. Da blir én av de fire gjenværende instruksjonene ferdig per påfølgende sykel. Totalt $5 + 4 = 9$.`,
-        },
-        {
-          id: '3.2',
-          points: 4,
-          topic: '5',
-          kind: 'svar',
-          q: String.raw`Alle registre er satt til 0 når programmet starter. Hva er verdiene i x3 og x5 når programmet har kjørt? Oppgi svaret i titallsystemet. Vi gir 2 poeng for riktige svar og 0 poeng for feil svar.`,
-          fields: [
-            { label: 'x3', answer: '20' },
-            { label: 'x5', answer: '11' },
+Videresendingsenheten får også ID/EX.rs1, ID/EX.rs2 og både rd og RegWrite fra EX/MEM og MEM/WB. Figuren nummererer ikke inngangene på de to 3-til-1-multiplekserne.`,
+            },
           ],
-          explain: String.raw`Finn hva som er skrevet til registerfila på syklene der instruksjon 4 og 5 er i ID. Instruksjon 4 leser x1 = 10 to ganger. Instruksjon 5 leser x2 = 11 og den gamle x3-verdien 0.
-
-Sensor retter 3.2 og 3.3 i sammenheng og gir uttelling for faglig godt begrunnede løsninger.`,
-        },
-        {
-          id: '3.3',
-          follows: '3.2',
-          points: 4,
-          topic: '5',
-          kind: 'forklar',
-          q: String.raw`Forklar hvorfor x3 og x5 får disse verdiene.`,
-          answer: String.raw`1. I sykel 5 skriver instruksjon 1 verdien 10 til x1 i WB før instruksjon 4 leser i ID. Instruksjon 4 leser derfor 10 som begge operander og skriver 20 til x3 i sykel 8, etter at instruksjon 3 skrev 12 i sykel 7.
-2. I sykel 6 skriver instruksjon 2 verdien 11 til x2 før instruksjon 5 leser i ID. Instruksjon 3 er i MEM, og instruksjon 4 er i EX, så begge skriv til x3 ligger frem i tid. Instruksjon 5 leser x3 = 0 og x2 = 11 og skriver 11 til x5 i sykel 9.`,
-        },
-        {
-          id: '3.4',
-          points: 5,
-          topic: '5',
-          kind: 'forklar',
           q: String.raw`Vi bytter nå til følgende arkitektur:
+
+{{figur}}
 
 Forklar hvordan videresendingsenheten («Forwarding unit») virker.`,
           answer: String.raw`1. Enheten sammenligner kildeadressene til instruksjonen i EX med destinasjonsadressene i EX/MEM og MEM/WB. En kandidat må ha RegWrite = 1 og skrive et annet register enn x0.
@@ -307,6 +357,7 @@ Forklar hvordan videresendingsenheten («Forwarding unit») virker.`,
         },
         {
           id: '3.5',
+          title: 'Faredeteksjon',
           points: 5,
           topic: '5',
           kind: 'forklar',
@@ -321,25 +372,25 @@ Forklar hvordan videresendingsenheten («Forwarding unit») virker.`,
     {
       num: '4',
       title: 'Minnesystemet',
-      context: String.raw`Kodesnutten i 4.1:
-
-${'```'}
+      problems: [
+        {
+          id: '4.1',
+          title: 'Lokalitet',
+          points: 8,
+          topic: '6',
+          kind: 'forklar',
+          q: String.raw`${'```'}
 int acc = 0;
-for (int i = 0; i < SIZE; i++) {
-    for (int j = 0; j < SIZE; j++) {
-        if (j % 2 == 0) {
+for(int i=0;i<SIZE;i++){
+    for(int j=0;j<SIZE;j++){
+        if(j % 2 == 0){
             acc += a[i] + b[j];
         }
     }
 }
-${'```'}`,
-      problems: [
-        {
-          id: '4.1',
-          points: 8,
-          topic: '6',
-          kind: 'forklar',
-          q: String.raw`Hvilke former for lokalitet oppstår når tabellene a og b aksesseres i kodesnutten over?`,
+${'```'}
+
+Hvilke former for lokalitet oppstår når tabellene a og b aksesseres i kodesnutten over?`,
           answer: String.raw`- **a, lokalitet i tid:** Med i fast leses a[i] for hver partallsverdi av j i den indre løkka. Den samme adressen brukes igjen etter kort tid.
 - **a, lokalitet i rom:** Når i øker med én, aksesseres a[i + 1], som ofte ligger i samme hurtigbufferblokk.
 - **b, lokalitet i tid:** Hver ytre iterasjon går gjennom de samme elementene b[0], b[2], b[4] og så videre. Dette kan gi gjenbruk i hurtigbufferet hvis blokkene får plass og ikke fortrenges før neste gjennomløp.
@@ -350,22 +401,24 @@ Sensorveiledningen oppgir SIZE aksesser til a[i] per ytre iterasjon. I den viste
         },
         {
           id: '4.2',
+          title: 'Hurtigbuffer: Adressering',
           points: 3,
           topic: '6',
           kind: 'svar',
-          q: String.raw`Anta et direktetilordnet 256 KiB hurtigbuffer med 64 byte blokker, 32 bit minneadresser, og at minnet er byte-adresserbart. Hvilke bit i adressen brukes til offset, indeks, og tag? Indeksen til den minst signifikante biten er 0. Vi gir 0,5 poeng for rett svar og 0 poeng for feil svar/ubesvart.`,
+          q: String.raw`Anta et direktetilordnet 256 KiB hurtigbuffer med 64 byte blokker, 32 bit minneadresser, og at minnet er byte-adresserbart. Hvilke bit i adressen brukes til offset, indeks, og tag? Indeksen til det minst signifikante bitet er 0. Vi gir 0.5 poeng for rett svar og 0 poeng for feil svar/ubesvart.`,
           fields: [
-            { row: 'Offset', label: 'Minst signifikante bit', answer: '0' },
-            { row: 'Offset', label: 'Mest signifikante bit', answer: '5' },
-            { row: 'Indeks', label: 'Minst signifikante bit', answer: '6' },
-            { row: 'Indeks', label: 'Mest signifikante bit', answer: '17' },
-            { row: 'Tag', label: 'Minst signifikante bit', answer: '18' },
-            { row: 'Tag', label: 'Mest signifikante bit', answer: '31' },
+            { row: 'Offset', label: 'Minst signifikante adressebit', answer: '0' },
+            { row: 'Offset', label: 'Mest signifikante adressebit', answer: '5' },
+            { row: 'Indeks', label: 'Minst signifikante adressebit', answer: '6' },
+            { row: 'Indeks', label: 'Mest signifikante adressebit', answer: '17' },
+            { row: 'Tag', label: 'Minst signifikante adressebit', answer: '18' },
+            { row: 'Tag', label: 'Mest signifikante adressebit', answer: '31' },
           ],
           explain: String.raw`Forskyvningen i 64-byteblokker tar 6 bit. 4096 direkte tilordnede blokker tar 12 indeksbit. De resterende 14 bitene er tag.`,
         },
         {
           id: '4.3',
+          title: 'Hurtigbuffer: Forklaring',
           follows: '4.2',
           points: 6,
           topic: '6',
@@ -378,6 +431,7 @@ Sensorveiledningen oppgir SIZE aksesser til a[i] per ytre iterasjon. I den viste
         },
         {
           id: '4.4',
+          title: 'Lagring av tags',
           follows: '4.2',
           points: 2,
           topic: '6',
@@ -394,6 +448,7 @@ Sensorveiledningen oppgir SIZE aksesser til a[i] per ytre iterasjon. I den viste
       problems: [
         {
           id: '5.1',
+          title: 'Flynns taksonomi',
           points: 5,
           topic: '7',
           kind: 'forklar',
@@ -410,6 +465,7 @@ En grafikkprosessor klassifiseres ofte som SIMD fordi én instruksjonsstrøm utf
         },
         {
           id: '5.2',
+          title: 'Flerkjerneprosessorer',
           points: 5,
           topic: '7',
           kind: 'forklar',
@@ -423,6 +479,7 @@ En grafikkprosessor klassifiseres ofte som SIMD fordi én instruksjonsstrøm utf
         },
         {
           id: '5.3',
+          title: 'Heterogene datamaskiner',
           points: 5,
           topic: '7',
           kind: 'forklar',
@@ -432,10 +489,11 @@ En grafikkprosessor klassifiseres ofte som SIMD fordi én instruksjonsstrøm utf
         },
         {
           id: '5.4',
+          title: 'Domene-spesifikke akseleratorer',
           points: 5,
           topic: '7',
           kind: 'forklar',
-          q: String.raw`Forklar to strategier som brukes til å oppnå høy effektivitet i domenespesifikke akseleratorer (DSA-er).`,
+          q: String.raw`Forklar to strategier som brukes til å oppnå høy effektivitet i Domene-Spesifikke Akseleratorer (DSAer).`,
           answer: String.raw`Forklar to strategier. Sensorveiledningen gir disse eksemplene:
 
 - Tilpass minnesystemet til datatilgangen i domenet, for eksempel med lokale buffere som gjenbruker data og sparer eksterne minneaksesser.

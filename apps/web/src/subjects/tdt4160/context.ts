@@ -2,7 +2,7 @@
 // src/routes/tdt4160/, med samme sti. Se src/shared/context/context.ts og AGENTS.md.
 import { defineContext, type ContextTools } from '#/shared/context/context'
 import { releases } from './data/changelog'
-import { examPoints, exams, getExam } from './data/exams'
+import { examPoints, exams, getExam, sectionPoints } from './data/exams'
 import { deckCount, decks } from './data/flashcards'
 import { riscvExample } from './data/riscv-example'
 import { refcardMarkdown } from './data/refcard'
@@ -10,8 +10,9 @@ import { sheet } from './data/sheet'
 import { taskTypes } from './data/tasktypes'
 import { fmtDate, getLecture, groupOf, lectureKinds, lectures, panoptoViewer, partName, topicsOfLecture, type Lecture } from './data/lectures'
 import { getTopic, topics } from './data/topics'
-import { fieldGrid, tierInfo, type AnswerField, type Exam, type Problem, type Tier, type Topic } from './data/types'
+import { fieldGrid, tierInfo, type AnswerField, type Exam, type ExamId, type Figure, type Problem, type Tier, type Topic } from './data/types'
 import { drills } from './lib/drill'
+import { placeFigures } from './lib/figures'
 import { occurrences, problemsOfTopic, relevanceInfo } from './lib/exams'
 import { allSteps, controlTable, mcSignals, stepName } from './lib/multicycle'
 import { assembly, branchLabel, pipelineExamples, pipelineRules } from './lib/pipeline'
@@ -50,11 +51,20 @@ function fieldsTable(fields: AnswerField[]) {
   return [`| | ${cols.join(' | ')} |`, `|---|${cols.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r} | ${cols.map((c) => cell(r, c)?.answer ?? '').join(' | ')} |`)].join('\n')
 }
 
-function problemMd(p: Problem) {
+/** Figurene fra PDF-en: alt-teksten, adressen til bildet og beskrivelsen i tekst. */
+const figureMd = (exam: ExamId, f: Figure) => join(`*Figur: ${f.alt}* (bilde: /tdt4160/eksamen/${exam}/${f.src})`, f.text ?? '')
+
+/** Teksten med figurene der `{{figur}}` står, som på siden. */
+function withFigures(exam: ExamId, text: string | undefined, figures?: Figure[]) {
+  const { top, parts } = placeFigures(text, figures)
+  return join(...top.map((f) => figureMd(exam, f)), ...parts.map((p) => (p.kind === 'md' ? p.text : figureMd(exam, p.f))))
+}
+
+function problemMd(p: Problem, exam: ExamId) {
   return join(
-    `### Oppgave ${p.id}${p.points != null ? ` (${p.points} p)` : ''}`,
+    `### Oppgave ${p.id}${p.title ? ` ${p.title}` : ''}${p.points != null ? ` (${p.points} p)` : ''}`,
     p.outOfScope ? `*Utenfor dagens pensum: ${p.outOfScope}*` : '',
-    p.q,
+    withFigures(exam, p.q, p.figures),
     p.choices ? p.choices.map((c, i) => `${String.fromCharCode(97 + i)}) ${c.text}`).join('\n') : '',
     p.fields ? `**Svarfelt:** ${fieldsTable(p.fields) ? 'tabellen under, ett felt per celle' : p.fields.map((f) => f.label).join(', ')}` : '',
     join('**Fasit:**', p.fields ? (fieldsTable(p.fields) ?? bullets(p.fields.map((f) => `${f.label} = ${f.answer}`))) : '', p.answer ?? ''),
@@ -66,7 +76,8 @@ function examMd(e: Exam) {
   return join(
     `${relevanceInfo[e.relevance].name}. ${e.about}${examPoints(e) ? ` Totalt ${examPoints(e)} poeng.` : ''}`,
     `PDF-ene ligger i Canvas (krever innlogging): [oppgaver](${e.links.questions}), [sensorveiledning](${e.links.solution})${e.links.attachment ? `, [vedlegg](${e.links.attachment})` : ''}.`,
-    ...e.sections.map((s) => join(`## Oppgave ${s.num}: ${s.title}`, s.context ?? '', ...s.problems.map(problemMd), s.assumptions ? `### ${s.assumptions.id}: felt for antagelser (0 p)\n\n${s.assumptions.q} Frivillig, ingen fasit.` : '')),
+    e.cover ? `## Forside\n\n${e.cover}` : '',
+    ...e.sections.map((s) => join(`## Oppgave ${s.num}: ${s.title}${sectionPoints(s) ? ` (maks ${sectionPoints(s)} p)` : ''}`, withFigures(e.id, s.context, s.figures), ...s.problems.map((p) => problemMd(p, e.id)), s.assumptions ? `### ${s.assumptions.id}: felt for antagelser (0 p)\n\n${s.assumptions.q} Frivillig, ingen fasit.` : '')),
   )
 }
 

@@ -2,6 +2,7 @@
 // selv om fanen lukkes. Mens klokka går er fasitene låst. Planen fordeler tiden etter poengene i oppgavesettet.
 import { useEffect, useState } from 'react'
 import { useHydrated } from '#/shared/state/store'
+import { sectionPoints } from '#/subjects/tdt4160/data/exams'
 import type { Exam } from '#/subjects/tdt4160/data/types'
 import { store } from '#/subjects/tdt4160/lib/store'
 
@@ -33,7 +34,7 @@ export function duration(seconds: number) {
 
 /** Seksjonen man bør jobbe med nå hvis tiden fordeles etter poeng, og når den bør være ferdig. */
 function plan(exam: Exam, used: number) {
-  const pts = exam.sections.map((s) => s.problems.reduce((n, p) => n + (p.points ?? 0), 0))
+  const pts = exam.sections.map(sectionPoints)
   const total = pts.reduce((a, b) => a + b, 0)
   if (!total) return null
   let acc = 0

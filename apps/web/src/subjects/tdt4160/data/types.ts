@@ -69,9 +69,40 @@ export type Exam = {
   relevance: Relevance
   /** Kort om formen: hjemmeeksamen, flervalg, ISA (ARM/RISC-V), vedlegg. Én eller to setninger. */
   about: string
+  /**
+   * Md. Forsiden i oppgavesettet, ordrett: tid, hjelpemidler, «Annen informasjon» og fagspesifikk informasjon. Uten
+   * navn og telefonnummer til faglærer. Vises øverst på eksamenssiden, åpen når eksamen på tid pågår.
+   */
+  cover?: string
+  /** Vedlegget i `links.attachment` er et RISC-V Reference Card. */
+  refcard?: boolean
   /** Lenker til PDF-ene i Canvas (krever innlogging). */
   links: { questions: string; solution: string; attachment?: string }
   sections: Section[]
+}
+
+/**
+ * En figur fra eksamenssettet, slik den står i PDF-en. Filen ligger i public/tdt4160/eksamen/<eksamen>/, utklippet fra
+ * PDF-en (det innebygde bildet der det finnes). Figuren vises over teksten i seksjonen eller oppgaven, som i Inspera.
+ */
+export type Figure = {
+  /** Filnavnet i public/tdt4160/eksamen/<eksamen>/, f.eks. '2-datasti.webp'. */
+  src: string
+  /** Kort alt-tekst, f.eks. 'Enkelsykelprosessoren med kontrollsignalene i blått'. */
+  alt: string
+  /** Bildets størrelse i piksler, så siden ikke hopper når det lastes. */
+  w: number
+  h: number
+  /**
+   * Bredden i PDF-en som andel av tekstbredden (0–1), så figuren får omtrent samme størrelse som på eksamen. Utelatt:
+   * hele bredden.
+   */
+  scale?: number
+  /**
+   * Md. Figuren beskrevet i tekst: komponenter, signaler, muxer og hvilken inngang som er 0/1, verdier i figuren. Vises
+   * lukket under bildet og er med i LLM-konteksten, så oppgaven kan løses uten bildet.
+   */
+  text?: string
 }
 
 export type Section = {
@@ -84,6 +115,16 @@ export type Section = {
    * uten PDF-en.
    */
   context?: string
+  /**
+   * Figurene i introduksjonen til seksjonen, i rekkefølgen de står i PDF-en. De vises over `context`, eller der
+   * `context` har en linje med bare `{{figur}}` (neste figur) eller `{{figur:<src>}}` (den figuren).
+   */
+  figures?: Figure[]
+  /**
+   * Maks poeng for seksjonen, når PDF-en bare oppgir poeng for hele seksjonen («Maks poeng: 10») og ikke for hver
+   * deloppgave. Uten dette er det summen av deloppgavene.
+   */
+  points?: number
   problems: Problem[]
   /**
    * Feltet «Oppgi eventuelle antagelser her» (0 p) som Inspera har etter noen seksjoner. Det er ingen oppgave: ingen
@@ -109,6 +150,8 @@ export type AnswerField = {
   label: string
   /** Fasiten for feltet, kort og ordrett slik den skal skrives inn: '0110011', 'X', '9,5', '0x40D00000'. */
   answer: string
+  /** Cellen har allerede denne verdien i oppgavesettet. */
+  given?: true
   /**
    * Raden, når eksamen har feltene i en tabell (f.eks. 'Sykel 1' eller 'Offset'). `label` er da kolonnen. Har alle
    * feltene i oppgaven `row`, vises de som en tabell.
@@ -163,6 +206,10 @@ export type Problem = {
   kind: ProblemKind
   /** Md. Oppgaveteksten, ordrett der det går. Det som gjelder flere deloppgaver, står i `Section.context`. */
   q: string
+  /** Tittelen i Inspera, f.eks. 'Kontrollsignaler 1' eller 'Aksesstid'. Vises etter nummeret. */
+  title?: string
+  /** Figurer som hører til akkurat denne oppgaven i PDF-en. Vises over `q`, eller der `q` har `{{figur}}` (se Section). */
+  figures?: Figure[]
   /** Flervalg: alle alternativene, med riktig(e) merket. */
   choices?: { text: string; correct: boolean }[]
   /**

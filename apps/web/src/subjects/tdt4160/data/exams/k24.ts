@@ -5,7 +5,28 @@ const exam: Exam = {
   title: 'Kontinuasjonseksamen 2024',
   date: '2024-08-07',
   relevance: 2,
-  about: '100 p: RISC-V, digitalteknikk, samlebånd, cache og akseleratorer.',
+  about: '100 p: RISC-V, digitalteknikk, samlebånd, cache og akseleratorer. Uten vedlegg.',
+  cover: String.raw`**Eksamensdato:** 7. august 2024
+
+**Eksamenstid (fra-til):** 09:00-13:00 (4 timer)
+
+**Hjelpemiddelkode/Tillatte hjelpemidler:** D: Ingen trykte eller håndskrevne hjelpemidler tillatt. Bestemt, enkel kalkulator tillatt.
+
+**ANNEN INFORMASJON:**
+
+Skaff deg overblikk over oppgavesettet før du begynner på besvarelsen din.
+
+Les oppgavene nøye, gjør dine egne antagelser og presiser i besvarelsen hvilke forutsetninger du har lagt til grunn i tolkning/avgrensing av oppgaven. Faglig kontaktperson kontaktes kun dersom det er direkte feil eller mangler i oppgavesettet. Henvend deg til en eksamensvakt hvis du mistenker feil og mangler. Noter spørsmålet ditt på forhånd.
+
+**Ingen håndtegninger:** Denne eksamenen tillater ikke bruk av håndtegninger. Har du likevel fått utdelt skanne-ark, er dette en feil. Arkene vil ikke bli akseptert for innlevering, og de vil derfor heller ikke sendes til sensur.
+
+**Vekting av oppgavene:** Du kan få maksimalt 100 poeng. Det er oppgitt hvor mange poeng du kan oppnå på hver oppgave, og poengsummen er en indikasjon på hvor mye tid vi forventer at du skal bruke på hver enkelt oppgave.
+
+**Varslinger:** Hvis det oppstår behov for å gi beskjeder til kandidatene underveis i eksamen (f.eks. ved feil i oppgavesettet), vil dette bli gjort via varslinger i Inspera. Et varsel vil dukke opp som en dialogboks på skjermen. Du kan finne igjen varselet ved å klikke på bjella øverst til høyre.
+
+**Trekk fra/avbrutt eksamen:** Blir du syk under eksamen, eller av andre grunner ønsker å levere blankt/avbryte eksamen, gå til “hamburgermenyen” i øvre høyre hjørne og velg «Lever blankt». Dette kan ikke angres selv om prøven fremdeles er åpen.
+
+**Tilgang til besvarelse:** Etter eksamen finner du besvarelsen din i arkivet i Inspera. Merk at det kan ta én virkedag før eventuelle håndtegninger vil være tilgjengelige i arkivet.`,
   links: {
     questions: 'https://ntnu.instructure.com/courses/24542/files/1098881',
     solution: 'https://ntnu.instructure.com/courses/24542/files/1098882',
@@ -14,11 +35,6 @@ const exam: Exam = {
     {
       num: '1',
       title: 'RISC-V instruksjoner',
-      context: String.raw`Startverdi i oppgave 1.2.
-
-${'```'}
-t4 = 0x10000000
-${'```'}`,
       problems: [
         {
           id: '1.1',
@@ -56,38 +72,50 @@ Det ble ikke delt ut en instruksjonssettspesifikasjon. I praksis ga faglærer fu
     {
       num: '2',
       title: 'Digitalteknikk',
-      context: String.raw`Systemet består av en CPU, to uavhengige minneenheter (SRAM 1 og SRAM 2) og en LED. CPUen har et 8-bits register Adresse og et 2-bits register Les. Bit 0 er minst signifikant i begge registrene.
+      figures: [
+        {
+          src: '2-system.webp',
+          alt: 'CPU med registrene Les og Adresse koblet til SRAM 1, SRAM 2 og en LED via en AND-port og en inverter',
+          w: 1800,
+          h: 1255,
+          text: String.raw`CPUen har et 2-bits register Les (bit 0 og 1) og et 8-bits register Adresse (bit 0 = LSB, bit 7 = MSB).
 
-- Adresse[3:0] går til de fire adresseinngangene på SRAM 1. Les[0] styrer Enable på SRAM 1.
-- Adresse[7:4] går til de fire adresseinngangene på SRAM 2. Les[1] styrer Enable på SRAM 2.
-- Hvert minne svarer når dets Enable (1 bit) er logisk høy. Figuren lar implementasjonen av databussen være åpen.
-- Adresse[7] og Adresse[3] går også til en AND-port med 1-bits utgang. Utgangen går gjennom en inverter til LEDens 1-bits styreinngang. LEDen lyser ved logisk høy inngang.
+- Adresse[3:0] går til de fire adresseinngangene på SRAM 1. Les[0] går til Enable på SRAM 1.
+- Adresse[7:4] går til de fire adresseinngangene på SRAM 2. Les[1] går til Enable på SRAM 2.
+- Adresse[7] og Adresse[3] går også til en AND-port. Utgangen går gjennom en inverter til LEDen.
+- Figuren viser ingen databuss mellom minnene og CPUen.`,
+        },
+      ],
+      context: String.raw`Figuren over viser et system med en CPU, to uavhengige minneenheter (SRAM 1 og SRAM 2), og en LED. CPUen har to registre, «Adresse» og «Les», der «Adresse» angir adresser i minnene og «Les» definerer hvorvidt minneenhetene skal svare eller ikke. Minneenhetene svarer når «Enable» er logisk høy (‘1’).
 
-| Adresse | Verdi i SRAM 1 | Verdi i SRAM 2 |
-|---|---|---|
-| 0 | 14 | 58 |
-| 1 | 22 | 61 |
-| 2 | 43 | 68 |
-| 3 | 8 | 96 |
-| 4 | 60 | 65 |
-| 5 | 96 | 82 |
-| 6 | 64 | 12 |
-| 7 | 46 | 45 |
-| 8 | 81 | 61 |
-| 9 | 91 | 17 |
-| 10 | 71 | 52 |
-| 11 | 33 | 99 |
-| 12 | 57 | 36 |
-| 13 | 35 | 31 |
-| 14 | 68 | 13 |
-| 15 | 59 | 94 |`,
+Minnene inneholder følgende verdier:
+
+| SRAM 1: Adresse | SRAM 1: Verdi | SRAM 2: Adresse | SRAM 2: Verdi |
+|---|---|---|---|
+| 0 | 14 | 0 | 58 |
+| 1 | 22 | 1 | 61 |
+| 2 | 43 | 2 | 68 |
+| 3 | 8 | 3 | 96 |
+| 4 | 60 | 4 | 65 |
+| 5 | 96 | 5 | 82 |
+| 6 | 64 | 6 | 12 |
+| 7 | 46 | 7 | 45 |
+| 8 | 81 | 8 | 61 |
+| 9 | 91 | 9 | 17 |
+| 10 | 71 | 10 | 52 |
+| 11 | 33 | 11 | 99 |
+| 12 | 57 | 12 | 36 |
+| 13 | 35 | 13 | 31 |
+| 14 | 68 | 14 | 13 |
+| 15 | 59 | 15 | 94 |`,
       problems: [
         {
           id: '2.1',
+          title: 'Adressedekoding',
           points: 8,
           topic: '3',
           kind: 'svar',
-          q: String.raw`Fyll inn følgende tabell. Det blir gitt to poeng per riktig svar og 0 poeng for feil svar.`,
+          q: String.raw`Fyll inn følgende tabell. Det blir gitt to poeng per riktige svar og 0 poeng for feil svar.`,
           fields: [
             { row: '00110011, les 01', label: 'Verdi på databussen (desimal)', answer: '8' },
             { row: '00110011, les 10', label: 'Verdi på databussen (desimal)', answer: '96' },
@@ -103,6 +131,7 @@ Hver riktig rad gir to poeng.`,
         },
         {
           id: '2.2',
+          title: 'Databuss',
           points: 6,
           topic: '3',
           kind: 'forklar',
@@ -114,6 +143,7 @@ Hver riktig rad gir to poeng.`,
         },
         {
           id: '2.3',
+          title: 'LED',
           points: 6,
           topic: '3',
           kind: 'svar',
@@ -133,20 +163,30 @@ Hver riktig rad gir to poeng.`,
     {
       num: '3',
       title: 'Mikroarkitektur',
-      context: String.raw`Figuren viser en samlebåndsarkitektur med fem steg. Mellom stegene ligger samlebåndsregistrene IF/ID, ID/EX, EX/MEM og MEM/WB i den rekkefølgen. IF bruker PC og instruksjonshurtigbufferet, ID leser registerfila, EX bruker ALU, MEM har datahurtigbufferet og WB skriver i registerfila. Registerfila i ID og WB er én fysisk registerfil. WB skriver i første halvdel av klokkesykelen, og ID leser i andre halvdel. Figuren er en skisse uten signalnavn, multipleksere eller instruksjonsfelt.
+      figures: [
+        {
+          src: '3-samleband.webp',
+          alt: 'Skisse av et samlebånd med fem steg: PC, Instruction Cache, Registers, ALU, Data Cache og Registers, adskilt av IF/ID, ID/EX, EX/MEM og MEM/WB',
+          w: 1800,
+          h: 773,
+          text: String.raw`Fra venstre: PC, Instruction Cache (IF), samlebåndsregisteret IF/ID, Registers (ID), ID/EX, ALU (EX), EX/MEM, Data Cache (MEM), MEM/WB og Registers (WB). Registers i ID og WB er den samme fysiske registerfila. Figuren er en skisse uten ledninger, signalnavn, multipleksere eller instruksjonsfelt.`,
+        },
+      ],
+      context: String.raw`Figuren over er en skisse av en samlebåndsarkitektur med 5 steg. Arkitekturen har en fysisk registerfil (‘Registers’) som skrives i første halvdel av klokkesykelen i WB og leses i andre halvdel av klokkesykelen i ID.
 
-Anta følgende program. Registeret zero leses alltid som 0.
+Anta følgende program:
 
-${'```'}
-I1    addi t1, zero, 8
-I2    addi t2, t1, 2
-I3    addi t3, zero, 5
-I4    addi t4, t3, 5
-I5    add t5, t2, t4
-${'```'}`,
+| ID | Instruksjon |
+|---|---|
+| I1 | addi t1, zero, 8 |
+| I2 | addi t2, t1, 2 |
+| I3 | addi t3, zero,5 |
+| I4 | addi t4, t3, 5 |
+| I5 | add t5, t2, t4 |`,
       problems: [
         {
           id: '3.1',
+          title: 'Registerverdier',
           points: 5,
           topic: '5',
           kind: 'svar',
@@ -162,6 +202,7 @@ ${'```'}`,
         },
         {
           id: '3.2',
+          title: 'Avhengigheter',
           points: 5,
           topic: '5',
           kind: 'svar',
@@ -174,6 +215,7 @@ ${'```'}`,
         },
         {
           id: '3.3',
+          title: 'Korrekthet',
           points: 10,
           topic: '5',
           kind: 'forklar',
@@ -190,6 +232,7 @@ Sensor vurderer 3.3 og 3.4 samlet når kandidaten har gitt en relevant forklarin
         },
         {
           id: '3.4',
+          title: 'Bedre ytelse',
           points: 10,
           topic: '5',
           kind: 'forklar',
@@ -212,6 +255,7 @@ Videresending er teknikken sensorveiledningen sikter til. Andre faglig begrunned
       problems: [
         {
           id: '4.1',
+          title: 'Minnehierarki',
           points: 4,
           topic: '6',
           kind: 'forklar',
@@ -223,14 +267,12 @@ Det virker fordi programmer ofte har lokalitet i tid, der samme adresse brukes f
         },
         {
           id: '4.2',
+          title: 'Aksesstidsberegning',
           points: 6,
           topic: '6',
           kind: 'svar',
           q: String.raw`Anta et system med ett nivå hurtigbuffer («cache») og hovedminne. Det tar en klokkesykel å hente data i hurtigbufferet og 20 klokkesykler å hente data i minnet. Program A har 90% treffprosent i hurtigbufferet og Program B har en treffprosent på 50%. Hva blir den gjennomsnittlige minneaksesstiden for Program A og B?`,
-          fields: [
-            { label: 'Program A (klokkesykler)', answer: '3' },
-            { label: 'Program B (klokkesykler)', answer: '11' },
-          ],
+          answer: String.raw`Program A: 3 klokkesykler. Program B: 11 klokkesykler.`,
           explain: String.raw`
 1. Treff koster 1 sykel. Ved bom sjekkes hurtigbufferet først, så koster det ytterligere 20 sykler å gå til hovedminnet. Totalt koster en bom 21 sykler.
 2. Program A har 90 % treff og 10 % bom. Det gir $0{,}90 \cdot 1 + 0{,}10 \cdot 21 = 3$ sykler.
@@ -240,6 +282,7 @@ Sensor gir redusert uttelling hvis man utelater den første hurtigbufferaksessen
         },
         {
           id: '4.3',
+          title: 'Replacement policy',
           points: 5,
           topic: '6',
           kind: 'forklar',
@@ -254,25 +297,39 @@ En vanlig strategi er Least Recently Used (LRU). Den kaster ut blokka som det ha
     {
       num: '5',
       title: 'Akseleratorer',
+      figures: [
+        {
+          src: '5-akselerator.webp',
+          alt: 'CPU (2 GOps/s) med CPU-minne (256 GB, 32 GB/s) og akselerator (10 GOps/s) med akseleratorminne (40 GB, 512 GB/s), koblet med 4 GB/s',
+          w: 1800,
+          h: 1200,
+          text: String.raw`| Enhet | Beregningsytelse | Eget minne | Båndbredde til eget minne |
+|---|---|---|---|
+| CPU | 2 GOps/s | CPU-minne, 256 GB | 32 GB/s |
+| Akselerator | 10 GOps/s | Akseleratorminne, 40 GB | 512 GB/s |
+
+Alle pilene er toveis. Mellom CPUen og akseleratoren går en buss på 4 GB/s.`,
+        },
+      ],
       context: String.raw`Odd Rune har fått seg ny jobb og vil imponere sin nye arbeidsgiver. Han ser for seg å oppnå dette gjennom å akselerere bedriftens viktigste dataprogrammer, men det har gått over et halvt år siden han foreleste om akseleratorer. Han trenger derfor hjelp av deg.
 
-| Enhet | Beregningsytelse | Eget minne | Båndbredde til eget minne |
-|---|---|---|---|
-| CPU | 2 GOps/s | 256 GB | 32 GB/s |
-| Akselerator | 10 GOps/s | 40 GB | 512 GB/s |
+{{figur}}
 
-CPUen og akseleratoren har hvert sitt dedikerte, ikke-koherente minne. Bussene til hvert sitt minne er toveis, og det går en toveis buss på 4 GB/s mellom CPUen og akseleratoren. En operasjon tilsvarer en instruksjon på CPUen. Akseleratoren implementerer operasjonene med spesialisert maskinvare og har fem ganger så høy beregningsytelse.
+Figuren over viser en prosessor (CPU) og en akselerator med separat minne. Ytelsen til CPUen og akseleratoren er oppgitt i gigaoperasjoner per sekund (GOps/s). En operasjon er en instruksjon på CPUen mens akseleratoren har 5X høyere ytelse fordi den implementerer operasjonene med spesialisert maskinvare.
 
-Datasettet ligger i CPU-minnet ved oppstart. Ved bruk av akseleratoren må datasettet først overføres til akseleratorminnet. Når datasettet er på plass, kan programmet starte. Etter beregningen må resultatet overføres til CPU-minnet.
+CPUen og akseleratoren har egne dedikerte ikke-koherente minner, og systemet laster datasettet inn i CPU-minnet ved oppstart. Hvis Odd Rune ønsker å bruke akseleratoren, må han dermed først overføre datasettet til akseleratorminnet. Når datasettet er på plass i akseleratorminnet kan programmet starte, og når det er ferdig må resultatene overføres til CPU-minnet. Pilene mellom enhetene er busser og båndbredden på disse er angitt i gigabyte per sekund (GB/s).
 
-| Parameter | Program C | Program D |
+Tabellen under angir nøkkelparameterne til bedriftens viktigste programmer:
+
+|  | Program C | Program D |
 |---|---|---|
 | Datasett | 8 GB | 2 GB |
-| Operasjoner per byte | 10 Ops/B | 0,5 Ops/B |
+| Operasjoner per byte | 10 Ops/B | 0.5 Ops/B |
 | Størrelse på utdata | 1 GB | 1 GB |`,
       problems: [
         {
           id: '5.1',
+          title: 'Program C',
           points: 10,
           topic: '7',
           kind: 'forklar',
@@ -288,6 +345,7 @@ Sensor godtar andre gode faglige resonnementer med begrunnede antakelser. Amdahl
         },
         {
           id: '5.2',
+          title: 'Program D',
           points: 10,
           topic: '7',
           kind: 'forklar',

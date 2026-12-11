@@ -208,7 +208,7 @@ function Problems({ type, tema, review, oppgave }: { type?: string; tema?: Topic
             <Link to="/tdt4160/eksamen/$id" params={{ id: current.exam.id }} hash={problemAnchor(current.problem.id)} style={{ fontSize: '0.875rem' }}>
               {current.exam.id.toUpperCase()} {current.problem.id}
             </Link>
-            <SectionContext section={current.section} />
+            <SectionContext exam={current.exam.id} section={current.section} />
             {[current, ...followUps(current)].map((p, i, group) =>
               i === group.length - 1 ? <ProblemCard key={p.key} p={p} withSource onNext={next} onRated={focusNext} /> : <ProblemCard key={p.key} p={p} withSource />,
             )}

@@ -5,7 +5,32 @@ const exam: Exam = {
   title: 'Ordinær eksamen 2023',
   date: '2023-12-02',
   relevance: 3,
-  about: 'Korte svar, kretser, RISC-V og samlebånd.',
+  about: 'Korte svar, kretser, samlebånd, RISC-V-datasti og cache, med maks 10 poeng per oppgave. Oppgave 4 og 5 hadde en RISC-V-instruksjonsoversikt (Erik Engheim) som vedlegg.',
+  cover: String.raw`**Eksamensoppgave i TDT4160 – Datamaskiner og digitalteknikk**
+
+**Eksamensdato:** 2. desember 2023.
+
+**Eksamenstid (fra-til):** 09.00-13.00
+
+**Hjelpemiddelkode/Tillatte hjelpemidler: D**: Ingen trykte eller håndskrevne hjelpemidler tillatt. Bestemt, enkel kalkulator tillatt.
+
+**Faglig kontakt møter i eksamenslokalet: Ja. Ca 10.**
+
+**ANNEN INFORMASJON:**
+
+**Skaff deg overblikk over oppgavesettet** før du begynner på besvarelsen din.
+
+**Les oppgavene nøye**, gjør dine egne antagelser og presiser i besvarelsen hvilke forutsetninger du har lagt til grunn i tolkning/avgrensing av oppgaven. Faglig kontaktperson kontaktes kun dersom det er direkte feil eller mangler i oppgavesettet. Henvend deg til en eksamensvakt hvis du mistenker feil og mangler. Noter spørsmålet ditt på forhånd.
+
+**Ingen håndtegninger:** Denne eksamenen tillater ikke bruk av håndtegninger. Har du likevel fått utdelt skanne-ark, er dette en feil. **Arkene vil ikke bli akseptert for innlevering, og de vil derfor heller ikke sendes til sensur.**
+
+**Vekting av oppgavene**: Som angitt i oppgave.
+
+**Varslinger**: Hvis det oppstår behov for å gi beskjeder til kandidatene underveis i eksamen (f.eks. ved feil i oppgavesettet), vil dette bli gjort via varslinger i Inspera. Et varsel vil dukke opp som en dialogboks på skjermen. Du kan finne igjen varselet ved å klikke på bjella øverst til høyre.
+
+**Trekk fra/avbrutt eksamen:** Blir du syk under eksamen, eller av andre grunner ønsker å levere blankt/avbryte eksamen, gå til «hamburgermenyen» i øvre høyre hjørne og velg «Lever blankt». Dette kan ikke angres selv om prøven fremdeles er åpen.
+
+**Tilgang til besvarelse:** Etter eksamen finner du besvarelsen din i arkivet i Inspera. Merk at det kan ta én virkedag før eventuelle håndtegninger vil være tilgjengelige i arkivet.`,
   links: {
     questions: 'https://ntnu.instructure.com/courses/24542/files/1098884',
     solution: 'https://ntnu.instructure.com/courses/24542/files/1098885',
@@ -14,16 +39,19 @@ const exam: Exam = {
     {
       num: '1',
       title: 'Ymse',
-      context: String.raw`2 poeng per rett svar, om ikke annet er angitt. Sensorveiledningen angir 4 poeng for deloppgave i.`,
+      points: 10,
+      context: String.raw`2 poeng per rett svar, om ikke annet er angitt.`,
       problems: [
         {
           id: '1.1', points: 2, topic: '1', kind: 'forklar',
+          title: 'a)',
           q: String.raw`Det er snart jul, og tid for litt refleksjon. Se inn i krystallkulen – hva tror du trenden i CPU-design blir de neste 5 årene?`,
           answer: String.raw`Gi en faglig begrunnet prediksjon om for eksempel energiforbruk, antall kjerner eller utnyttelse av brikkeareal.`,
           explain: String.raw`Et eksempel er å begrunne flere kjerner eller spesialiserte enheter med at relevante oppgaver kan utføres parallelt innenfor et gitt effektbudsjett. Sensor gir uttelling for reelle faglige svar.`,
         },
         {
           id: '1.2', points: 2, topic: '2', kind: 'svar',
+          title: 'b)',
           q: String.raw`Konverter tallet 2329 til heksadesimal notasjon.`,
           fields: [
             { label: 'Svar', answer: '0x919' },
@@ -32,16 +60,19 @@ const exam: Exam = {
         },
         {
           id: '1.3', points: 2, topic: '6', kind: 'forklar',
+          title: 'c)',
           q: String.raw`På 80-tallet hadde mange datamaskiner 640 kB SRAM som hovedminne. Hva er grunnen til at vi per i dag ikke har datamaskiner med 32 GB SRAM hovedminne?`,
           answer: String.raw`SRAM har lavere lagringstetthet, høyere effektforbruk per bit og høyere kostnad per bit enn DRAM. Ved 32 GB blir utslaget i areal, effekt og pris stort.`,
         },
         {
           id: '1.4', points: 2, topic: '6', kind: 'forklar',
+          title: 'd)',
           q: String.raw`Hva er det dynamiske («tidsavhengige») elementet i DRAM?`,
           answer: String.raw`Kondensatoren i DRAM-cellen lagrer bitet som ladning. Ladningen lekker over tid, så innholdet må oppfriskes regelmessig.`,
         },
         {
           id: '1.5', points: 2, topic: '1', kind: 'svar',
+          title: 'e)',
           q: String.raw`En Quad-SPI-buss er en enkel synkron databuss som overfører 4 bit per klokkeflanke. En spesifikk enhet krever 2 klokkeperioder pause mellom hver 15. byte som overføres. Hva er den effektive dataraten gitt i kB/s, gitt en 1 MHz klokke?`,
           fields: [
             { label: 'Datarate (kB/s)', answer: '457,76' },
@@ -52,6 +83,7 @@ Fasiten bruker kB om 1024 byte (KiB).`,
         },
         {
           id: '1.6', points: 2, topic: '3', kind: 'svar',
+          title: 'f)',
           q: String.raw`Hvor mange ulike typer, og hvilke typer, logiske porter trenger man for å bygge en digitalelektrisk datamaskin?`,
           fields: [
             { label: 'Antall typer', answer: '1' },
@@ -61,11 +93,13 @@ Fasiten bruker kB om 1024 byte (KiB).`,
         },
         {
           id: '1.7', points: 2, topic: '7', kind: 'forklar',
+          title: 'g)',
           q: String.raw`Gi to eksempler på parallellitet i en CPU.`,
           answer: String.raw`Eksempler er instruksjonsnivåparallellitet, flere parallelle utføringsenheter i en superskalar prosessor og flere prosessorkjerner. Sensor gir ett poeng for hvert relevant eksempel.`,
         },
         {
           id: '1.8', points: 2, topic: '5', kind: 'svar',
+          title: 'h)',
           q: String.raw`En 2-bits branch-predictor gir CPU-en 2 muligheter før den bytter hva den predikerer neste gang. Oppførselen fra CPU-en som blir observert er: ikke tatt, tatt, tatt, tatt, ikke tatt (5 hopp). Hva kommer branch-prediktoren til å foreslå nå? Om den tar feil, hva foreslår den?`,
           fields: [
             { label: 'Neste prediksjon', answer: 'Tatt' },
@@ -75,12 +109,16 @@ Fasiten bruker kB om 1024 byte (KiB).`,
         },
         {
           id: '1.9', points: 4, topic: '2', kind: 'forklar',
+          title: 'i)',
           q: String.raw`I både ARM og RISC-V finnes det en «komprimert» versjon av mange instruksjoner, som kun bruker 16 av de ordinære 32 bitene. Hva er fordelen? Finnes det ulemper?`,
           answer: String.raw`Koden tar mindre plass, og brede minneoverføringer kan hente flere instruksjoner samtidig. Dekoding kan bli mer komplisert, og hopp må støtte instruksjonsadresser på tobytegrenser.`,
-          explain: String.raw`Korte instruksjoner er praktiske når for eksempel immediate-verdiene som brukes er små. Dekoderen må kunne skille instruksjonslengdene.`,
+          explain: String.raw`Korte instruksjoner er praktiske når for eksempel immediate-verdiene som brukes er små. Dekoderen må kunne skille instruksjonslengdene.
+
+Oppgavesettet sier 2 poeng per deloppgave. Sensorveiledningen angir 4 poeng for denne.`,
         },
         {
           id: '1.10', points: 2, topic: '6', kind: 'svar',
+          title: 'j)',
           q: String.raw`Om sidestørrelsen (page size) er 4096 byte i et byteadressert system med 32-bits adresserom, hvor stor er sidetabellen («page table»)?`,
           fields: [
             { label: 'Svar (oppføringer)', answer: '1 048 576' },
@@ -92,7 +130,15 @@ Fasiten bruker kB om 1024 byte (KiB).`,
     {
       num: '2',
       title: 'Krets- og digitalteknikk',
-      context: String.raw`Figuren viser to positivt flanketriggede D-vipper med felles klokke. Signalet inn går til D på den første vippen (Q0). Invertert Q0 går til D på den andre vippen (Q1). Q0 og Q1 går til hver sin inngang på en AND-port med en inversjonsboble på begge innganger. Portens utgang heter ut.
+      points: 10,
+      figures: [
+        {
+          src: '2-vipper.webp',
+          alt: 'To D-vipper med felles klokke og en AND-port med inverterte innganger, og et tidsdiagram for klokke og inn med røde testpunkter a–e',
+          w: 863,
+          h: 502,
+          scale: 0.93,
+          text: String.raw`Figuren viser to positivt flanketriggede D-vipper med felles klokke. Signalet inn går til D på den første vippen (Q0). Invertert Q0 går til D på den andre vippen (Q1). Q0 og Q1 går til hver sin inngang på en AND-port med en inversjonsboble på begge innganger. Portens utgang heter ut.
 
 Tabellen gjengir inn ved hver stigende klokkeflanke og viser hvilke testpunkter som kommer etter flanken og før neste stigende flanke. De to korte pulsene nær e kommer mellom stigende flanke 8 og 9.
 
@@ -107,9 +153,12 @@ Tabellen gjengir inn ved hver stigende klokkeflanke og viser hvilke testpunkter 
 | 7 | 0 | d |
 | 8 | 0 | e |
 | 9 | 0 | |`,
+        },
+      ],
       problems: [
         {
           id: '2.1', points: 5, topic: '4', kind: 'svar',
+          title: 'a)',
           q: String.raw`Skriv verdien på «ut» for hver røde linje («testpunkt» / sample-punkt) a, b, c, d, e.`,
           fields: [
             { label: 'a', answer: '0' },
@@ -127,7 +176,17 @@ Sensorveiledningens tabell oppgir a = 1, b = 0, c = 0, d = 0 og e = 0.`,
     {
       num: '3',
       title: 'Krets- og digitalteknikk 2',
-      context: String.raw`Kretsen har fire AND-porter øverst. Fra venstre får de inngangsparene (A1, B1), (A1, B0), (A0, B1) og (A0, B0). Kall utgangene P11, P10, P01 og P00. P10 og P01 går begge inn i en XOR med utgang C1 og en AND med utgang K. K og P11 går begge inn i en XOR med utgang C2 og en AND med utgang C3. P00 går direkte til C0.`,
+      points: 10,
+      figures: [
+        {
+          src: '3-krets.webp',
+          alt: 'Kombinatorisk krets med inngangene A0, A1, B0, B1, seks AND-porter, to XOR-porter og utgangene C3–C0',
+          w: 569,
+          h: 426,
+          scale: 0.96,
+          text: String.raw`Kretsen har fire AND-porter øverst. Fra venstre får de inngangsparene (A1, B1), (A1, B0), (A0, B1) og (A0, B0). Kall utgangene P11, P10, P01 og P00. P10 og P01 går begge inn i en XOR med utgang C1 og en AND med utgang K. K og P11 går begge inn i en XOR med utgang C2 og en AND med utgang C3. P00 går direkte til C0.`,
+        },
+      ],
       problems: [
         {
           id: '3.1', points: 5, topic: '3', kind: 'forklar',
@@ -140,6 +199,7 @@ Sensorveiledningens tabell oppgir a = 1, b = 0, c = 0, d = 0 og e = 0.`,
     {
       num: '4',
       title: 'Mikroarkitektur 1',
+      points: 10,
       context: String.raw`Betrakt følgende sekvens av instruksjoner som blir utført på et 5-stegs samlebånd (pipeline) i en RISC-V-prosessor, som vi har brukt i øvingsopplegget.
 
 ${'```'}
@@ -147,50 +207,75 @@ ${'```'}
 2: sw t0, 100(a4)
 3: lw t1, 200(a4)
 4: sub t2, t0, t1
-${'```'}
-
-Fetch (F), Decode (D), Execute (E), Memory (M), Write back (W) og Bubble (B, no-op, stall eller boble). I tabellene for b og c har hver instruksjon sin rad, og hver av klokkesyklene 1–14 sin kolonne. Skriv maks én bokstav per celle. Tomme celler er OK. Noter eventuelle antagelser. Nynorskversjonen oppga ved en feil fire steg. Sensorveiledningen bruker fem.`,
+${'```'}`,
       problems: [
         {
           id: '4.1', points: 3, topic: '5', kind: 'svar',
+          title: 'a)',
           q: String.raw`Identifiser avhengigheter i instruksjonssekvensen over. Skriv linjenummer mellom avhengighetene og hvilke register det gjelder.`,
           answer: String.raw`1 → 2 på a4, 1 → 3 på a4 og 3 → 4 på t1.`,
           explain: String.raw`Linje 1 skriver a4, som leses som baseadresse på linje 2 og 3. Linje 3 skriver t1, som leses på linje 4. Linje 2 leser t0 uten å skrive til det.`,
         },
         {
           id: '4.2', points: 6, topic: '5', kind: 'svar',
+          title: 'b)',
           q: String.raw`Anta at samlebåndet ikke benytter seg av fremoversending (forwarding) og anta videre at samlebåndet pauses for ekte dataavhengigheter via en enhet som analyserer avhengigheter («hazard detector»). Husk å ta høyde for de eventuelle avhengighetene du fant i oppgave a. Skulle du mot formodning ikke finne noen, velg minst to par av instruksjoner samt tilhørende passende avhengighetstyper og fyll inn tabellen med denne antagelsen.
 
-I tabellene under har hver av instruksjonene 1 til 4 en egen rad. Skriv inn når, altså i hvilken klokkesykel, instruksjonen befinner seg i de ulike stadiene. Bruk forbokstaven til samlebåndsstadiet (pipeline stage) for å indikere dette. F.eks. er instruksjon 1 (add) i Fetch i klokkesykel 1, så da må cellen øverst til venstre ha en «F».`,
-          answer: String.raw`| Instr. | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | F | D | E | M | W | | | | | | | | | |
-| 2 | | F | D | B | B | E | M | W | | | | | | |
-| 3 | | | F | B | B | D | E | M | W | | | | | |
-| 4 | | | | | | F | D | B | B | E | M | W | | |`,
-          explain: String.raw`Linje 2 venter i to sykler før den kan bruke a4 fra linje 1. Linje 3 holdes igjen bak linje 2. Linje 4 trenger t1 og har to ventebobler før E. Sensor kan gi omtrent halv uttelling for grunnleggende samlebåndsforståelse ved følgefeil fra a. Sensor godtar en spart boble der tidligere tilgjengelighet begrunnes med den nødvendige ekstra logikken.`,
+I tabellene under har hver av instruksjonene 1 til 4 en egen rad. Skriv inn når, altså i hvilken klokkesykel, instruksjonen befinner seg i de ulike stadiene. Bruk forbokstaven til samlebåndsstadiet (pipeline stage) for å indikere dette. F.eks. er instruksjon 1 (add) i Fetch i klokkesykel 1, så da må cellen øverst til venstre ha en «F».
+
+- **F**etch (henting)
+- **D**ecode (dekoding)
+- **E**xecute (utføring)
+- **M**emory (minnetransaksjon)
+- **W**rite back (tilbakeskriving)
+- **B**ubble (no-op, stall, boble)
+
+Pass på at du maks skriver 1 bokstav (F, D, E, M, W eller B) per celle i tabellene under. Tomme celler er OK.
+
+Fyll inn tabellen (instruksjon 1–4 som rader, klokkesykel 1–14 som kolonner):`,
+          fields: [
+            { row: '1', label: '1', answer: 'F' }, { row: '1', label: '2', answer: 'D' }, { row: '1', label: '3', answer: 'E' }, { row: '1', label: '4', answer: 'M' }, { row: '1', label: '5', answer: 'W' }, { row: '1', label: '6', answer: '–' }, { row: '1', label: '7', answer: '–' }, { row: '1', label: '8', answer: '–' }, { row: '1', label: '9', answer: '–' }, { row: '1', label: '10', answer: '–' }, { row: '1', label: '11', answer: '–' }, { row: '1', label: '12', answer: '–' }, { row: '1', label: '13', answer: '–' }, { row: '1', label: '14', answer: '–' },
+            { row: '2', label: '1', answer: '–' }, { row: '2', label: '2', answer: 'F' }, { row: '2', label: '3', answer: 'D' }, { row: '2', label: '4', answer: 'B' }, { row: '2', label: '5', answer: 'B' }, { row: '2', label: '6', answer: 'E' }, { row: '2', label: '7', answer: 'M' }, { row: '2', label: '8', answer: 'W' }, { row: '2', label: '9', answer: '–' }, { row: '2', label: '10', answer: '–' }, { row: '2', label: '11', answer: '–' }, { row: '2', label: '12', answer: '–' }, { row: '2', label: '13', answer: '–' }, { row: '2', label: '14', answer: '–' },
+            { row: '3', label: '1', answer: '–' }, { row: '3', label: '2', answer: '–' }, { row: '3', label: '3', answer: 'F' }, { row: '3', label: '4', answer: 'B' }, { row: '3', label: '5', answer: 'B' }, { row: '3', label: '6', answer: 'D' }, { row: '3', label: '7', answer: 'E' }, { row: '3', label: '8', answer: 'M' }, { row: '3', label: '9', answer: 'W' }, { row: '3', label: '10', answer: '–' }, { row: '3', label: '11', answer: '–' }, { row: '3', label: '12', answer: '–' }, { row: '3', label: '13', answer: '–' }, { row: '3', label: '14', answer: '–' },
+            { row: '4', label: '1', answer: '–' }, { row: '4', label: '2', answer: '–' }, { row: '4', label: '3', answer: '–' }, { row: '4', label: '4', answer: '–' }, { row: '4', label: '5', answer: '–' }, { row: '4', label: '6', answer: 'F' }, { row: '4', label: '7', answer: 'D' }, { row: '4', label: '8', answer: 'B' }, { row: '4', label: '9', answer: 'B' }, { row: '4', label: '10', answer: 'E' }, { row: '4', label: '11', answer: 'M' }, { row: '4', label: '12', answer: 'W' }, { row: '4', label: '13', answer: '–' }, { row: '4', label: '14', answer: '–' },
+          ],
+          explain: String.raw`Strek (–) i fasiten betyr tom celle. Linje 2 venter i to sykler før den kan bruke a4 fra linje 1. Linje 3 holdes igjen bak linje 2. Linje 4 trenger t1 og har to ventebobler før E. Sensor kan gi omtrent halv uttelling for grunnleggende samlebåndsforståelse ved følgefeil fra a. Sensor godtar en spart boble der tidligere tilgjengelighet begrunnes med den nødvendige ekstra logikken.
+
+Nynorskteksten i oppgavesettet sa ved en feil 4-stegs samlebånd. Sensorveiledningen bruker fem steg.`,
         },
         {
           id: '4.3', points: 6, topic: '5', kind: 'svar',
-          q: String.raw`Anta nå at vi utstyrer samlebåndet med fremoversending (forwarding). Anta at denne er så aggressiv som mulig og eksisterer mellom alle aktuelle stadier av samlebåndet. Gjenta øvelsen fra b), fyll inn tabellen.`,
-          answer: String.raw`| Instr. | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | F | D | E | M | W | | | | | | | | | |
-| 2 | | F | D | E | M | W | | | | | | | | |
-| 3 | | | F | D | E | M | W | | | | | | | |
-| 4 | | | | F | D | B | E | M | W | | | | | |`,
-          explain: String.raw`Fremoversending gir instruksjon 2 og 3 a4 tidsnok til E. Minnelastingen av t1 er først ferdig i slutten av sykel 6, så instruksjon 4 bruker den i E i sykel 7. Sensor ber om rom for begrunnede varianter og påpeker at fremoversending fra M til E var mindre gjennomgått enn fra W til E.`,
+          title: 'c)',
+          q: String.raw`Anta nå at vi utstyrer samlebåndet med fremoversending (forwarding). Anta at denne er så aggressiv som mulig og eksisterer mellom alle aktuelle stadier av samlebåndet. Gjenta øvelsen fra b), fyll inn tabellen (instruksjon 1–4 som rader, klokkesykel 1–14 som kolonner).`,
+          fields: [
+            { row: '1', label: '1', answer: 'F' }, { row: '1', label: '2', answer: 'D' }, { row: '1', label: '3', answer: 'E' }, { row: '1', label: '4', answer: 'M' }, { row: '1', label: '5', answer: 'W' }, { row: '1', label: '6', answer: '–' }, { row: '1', label: '7', answer: '–' }, { row: '1', label: '8', answer: '–' }, { row: '1', label: '9', answer: '–' }, { row: '1', label: '10', answer: '–' }, { row: '1', label: '11', answer: '–' }, { row: '1', label: '12', answer: '–' }, { row: '1', label: '13', answer: '–' }, { row: '1', label: '14', answer: '–' },
+            { row: '2', label: '1', answer: '–' }, { row: '2', label: '2', answer: 'F' }, { row: '2', label: '3', answer: 'D' }, { row: '2', label: '4', answer: 'E' }, { row: '2', label: '5', answer: 'M' }, { row: '2', label: '6', answer: 'W' }, { row: '2', label: '7', answer: '–' }, { row: '2', label: '8', answer: '–' }, { row: '2', label: '9', answer: '–' }, { row: '2', label: '10', answer: '–' }, { row: '2', label: '11', answer: '–' }, { row: '2', label: '12', answer: '–' }, { row: '2', label: '13', answer: '–' }, { row: '2', label: '14', answer: '–' },
+            { row: '3', label: '1', answer: '–' }, { row: '3', label: '2', answer: '–' }, { row: '3', label: '3', answer: 'F' }, { row: '3', label: '4', answer: 'D' }, { row: '3', label: '5', answer: 'E' }, { row: '3', label: '6', answer: 'M' }, { row: '3', label: '7', answer: 'W' }, { row: '3', label: '8', answer: '–' }, { row: '3', label: '9', answer: '–' }, { row: '3', label: '10', answer: '–' }, { row: '3', label: '11', answer: '–' }, { row: '3', label: '12', answer: '–' }, { row: '3', label: '13', answer: '–' }, { row: '3', label: '14', answer: '–' },
+            { row: '4', label: '1', answer: '–' }, { row: '4', label: '2', answer: '–' }, { row: '4', label: '3', answer: '–' }, { row: '4', label: '4', answer: 'F' }, { row: '4', label: '5', answer: 'D' }, { row: '4', label: '6', answer: 'B' }, { row: '4', label: '7', answer: 'E' }, { row: '4', label: '8', answer: 'M' }, { row: '4', label: '9', answer: 'W' }, { row: '4', label: '10', answer: '–' }, { row: '4', label: '11', answer: '–' }, { row: '4', label: '12', answer: '–' }, { row: '4', label: '13', answer: '–' }, { row: '4', label: '14', answer: '–' },
+          ],
+          explain: String.raw`Strek (–) i fasiten betyr tom celle. Fremoversending gir instruksjon 2 og 3 a4 tidsnok til E. Minnelastingen av t1 er først ferdig i slutten av sykel 6, så instruksjon 4 bruker den i E i sykel 7. Sensor ber om rom for begrunnede varianter og påpeker at fremoversending fra M til E var mindre gjennomgått enn fra W til E.`,
         },
       ],
+      assumptions: { id: '4.notat', q: String.raw`Her kan du skrive eventuelle antagelser til tabellene i b) og c):` },
     },
     {
       num: '5',
       title: 'Mikroarkitektur 2',
-      context: String.raw`Figuren viser en enkeltsykelimplementasjon av en RISC-V-CPU. Oppgaven sammenligner med MIC-1 fra den tidligere læreboka, der et mikroinstruksjonsregister satte kontrollsignalene. Her går instruksjonsbit 6–0 til Control, og bit 19–15, 24–20 og 11–7 går til registerfilas leseadresse 1, leseadresse 2 og skriveadresse. Instruksjon[31–0] går inn i ImmGen, som gir en 64-bits verdi. Instruksjon[30,14–12] går til ALU control sammen med ALUOp.
+      points: 10,
+      figures: [
+        {
+          src: '5-datasti.webp',
+          alt: 'Enkeltsykel-datasti for RISC-V med Control og kontrollsignalene i blått, ImmGen, Shift left 1, en egen Add-ALU for hoppmålet og tre muxer',
+          w: 620,
+          h: 510,
+          scale: 0.91,
+          text: String.raw`PC adresserer instruksjonsminnet (Read address). Instruksjonsbit 6–0 går til Control, og bit 19–15, 24–20 og 11–7 går til registerfilas Read register 1, Read register 2 og Write register. Instruksjon[31–0] går inn i ImmGen (32 bit inn), som gir en 64-bits verdi. Instruksjon[30,14–12] går til ALU control sammen med ALUOp, og ALU control velger funksjonen til ALU-en.
 
-PC adresserer instruksjonsminnet. En adder regner ut PC + 4. En egen adder summerer PC og utgangen fra «Shift left 1», som får verdien fra ImmGen. PC-muxen har PC + 4 på inngang 0 og summen fra den andre adderen på 1. En AND-port med Branch og ALU-ens Zero som innganger styrer muxen.
+En adder regner ut PC + 4. En egen adder («Add», utgang Sum) summerer PC og utgangen fra «Shift left 1», som får verdien fra ImmGen. PC-muxen har PC + 4 på inngang 0 og Sum på inngang 1. En AND-port med Branch og ALU-ens Zero som innganger styrer muxen, og muxens utgang går tilbake til PC.
 
-Read data 1 går til første ALU-inngang. Read data 2 går til dataminnets Write data og til inngang 0 på ALUSrc-muxen. Inngang 1 er ImmGen. ALU-resultatet adresserer dataminnet og går til inngang 0 på MemtoReg-muxen. Minnets leseutgang går til inngang 1. Muxen leverer registerfilas skrivedata.
+Read data 1 går til første ALU-inngang. Read data 2 går til dataminnets Write data og til inngang 0 på ALUSrc-muxen. Inngang 1 er ImmGen. ALU result går til dataminnets Address og til inngang 0 på MemtoReg-muxen (til høyre for dataminnet, tegnet med 1 øverst og 0 nederst). Read data fra minnet går til inngang 1. Muxen leverer registerfilas Write data.
+
+Kontrollsignalene fra Control (i blått):
 
 | Kontrollsignal | Bredde og kobling |
 |---|---|
@@ -198,25 +283,36 @@ Read data 1 går til første ALU-inngang. Read data 2 går til dataminnets Write
 | MemRead, MemWrite | 1 bit hver til dataminnet |
 | MemtoReg, ALUSrc | 1 bit hver til de respektive muxene |
 | RegWrite | 1 bit til registerfila |
-| ALUOp | Bitbredde ikke merket i figuren. Oppgaven bruker desimalkoder 1–4, som krever minst 3 bit med direkte binærkoding. ALU control velger funksjonen til ALU |
+| ALUOp | Tykk linje til ALU control. Bitbredden er ikke merket i figuren. Oppgaven bruker desimalkodene 1–4, som krever minst 3 bit med direkte binærkoding |`,
+        },
+      ],
+      context: String.raw`Figuren over viser en «single cycle»-implementasjon av en RISC-V CPU, ikke ulik den vi har benyttet i øvingsopplegget. Den har et par forskjeller – blant annet en dedikert ALU som brukes til noe mystisk.
 
-Anta følgende ALU-funksjoner og bruk disse til å sette ALUOp.
+Relativt til MIC-1 fra læreboka, der mikroinstruksjonene blir hentet fra et instruksjonsminne og skrives inn i «instruksjonsregisteret» som så satte kontrollsignalene, så skjer dekodingen her «implisitt» i at de ulike delene av instruksjonen blir hentet ut og brukt blant annet til å velge register – f.eks. så viser figuren at bits 19–15 blir brukt til å velge register 1.
+
+Anta at ALU har følgende funksjoner (bruk dette til å sette ALUOp).
 
 | ALUOp | Funksjon |
 |---|---|
 | 1 | Add (summer operandene) |
 | 2 | Sub (subtraher operandene) |
 | 3 | And (logisk AND mellom operandene) |
-| 4 | Or (logisk OR mellom operandene) |`,
+| 4 | Or (logisk OR mellom operandene) |
+
+Kontrollsignalene er tegnet i blått.`,
       problems: [
         {
           id: '5.1', points: 7, topic: '3', kind: 'forklar',
+          title: 'a)',
           q: String.raw`Forklar kort hva de ulike kontrollsignalene Branch, MemRead, MemtoReg, ALUOp, MemWrite, ALUSrc og RegWrite gjør, basert på signalnavnet og koblingene i datastien.`,
           answer: String.raw`Branch og Zero må begge være 1 for å velge hoppmålet som ny PC. MemRead og MemWrite styrer lesing og skriving til dataminnet. MemtoReg velger ALU-resultat (0) eller minnedata (1) for tilbakeskriving. ALUOp velger ALU-funksjon. ALUSrc velger andre registeroperand (0) eller immediate (1). RegWrite aktiverer skriving til registerfila.`,
         },
         {
           id: '5.2', points: 4, topic: '3', kind: 'svar',
-          q: String.raw`Basert på svaret ditt fra oppgaven over – hva er verdien til kontrollsignalene Branch, MemRead, MemtoReg, ALUOp, MemWrite, ALUSrc og RegWrite for instruksjonen add a0, a1, a2?`,
+          title: 'b)',
+          q: String.raw`Basert på svaret ditt fra oppgaven over – hva er verdien til kontrollsignalene Branch, MemRead, MemtoReg, ALUOp, MemWrite, ALUSrc og RegWrite for instruksjonen:
+
+**add a0, a1, a2**`,
           fields: [
             { label: 'Branch', answer: '0' },
             { label: 'MemRead', answer: '0' },
@@ -230,7 +326,10 @@ Anta følgende ALU-funksjoner og bruk disse til å sette ALUOp.
         },
         {
           id: '5.3', points: 4, topic: '3', kind: 'svar',
-          q: String.raw`Hva er verdien til kontrollsignalene Branch, MemRead, MemtoReg, ALUOp, MemWrite, ALUSrc og RegWrite for instruksjonen lw t2, 0(a4)?`,
+          title: 'c)',
+          q: String.raw`Hva er verdien til kontrollsignalene Branch, MemRead, MemtoReg, ALUOp, MemWrite, ALUSrc og RegWrite for instruksjonen:
+
+**lw t2, 0(a4)**`,
           fields: [
             { label: 'Branch', answer: '0' },
             { label: 'MemRead', answer: '1' },
@@ -244,7 +343,10 @@ Anta følgende ALU-funksjoner og bruk disse til å sette ALUOp.
         },
         {
           id: '5.4', points: 4, topic: '3', kind: 'svar',
-          q: String.raw`Anta t1 og t2 inneholder verdien 42. Anta videre at PC = 32. Hva er verdien til PC, og kontrollsignalene Branch, MemRead, MemtoReg, ALUOp, MemWrite, ALUSrc og RegWrite for instruksjonen beq t2, t1, -4?`,
+          title: 'd)',
+          q: String.raw`Anta t1 og t2 inneholder verdien 42. Anta videre at PC = 32. Hva er verdien til PC, og kontrollsignalene Branch, MemRead, MemtoReg, ALUOp, MemWrite, ALUSrc og RegWrite for instruksjonen:
+
+**beq t2, t1, -4**`,
           fields: [
             { label: 'PC', answer: '28' },
             { label: 'Branch', answer: '1' },
@@ -261,11 +363,13 @@ Sensorveiledningen oppgir MemtoReg = 0, som fungerer, og ALUSrc = 1, som ville v
         },
         {
           id: '5.5', points: 3, topic: '3', kind: 'forklar',
-          q: String.raw`Hvilke begrensninger på instruksjonssettet legger denne mikroarkitekturen med hensyn på hoppinstruksjoner (branching)? Hint: som på MIC-1 fra læreboka er statusflaggene fra ALU viktige.`,
+          title: 'e)',
+          q: String.raw`Hvilke begrensninger på instruksjonssettet legger denne mikroarkitekturen med hensyn på hoppinstruksjoner (branching)? Hint: som på MIC-1 fra læreboka så er statusflaggene fra ALU viktig.`,
           answer: String.raw`Hoppkretsen får bare Zero fra ALU. Den kan dermed avgjøre likhet med subtraksjon. Andre betingelser, for eksempel mindre enn eller lik, krever mer sammenligningslogikk eller andre flagg.`,
         },
         {
           id: '5.6', points: 3, topic: '3', kind: 'forklar',
+          title: 'f)',
           q: String.raw`Hva er funksjonen til sirkelen med «shift left 1» som går inn i «Add-ALU»? Hint: RISC-V har både 32- og 16-bits instruksjoner.`,
           answer: String.raw`Hoppavstanden er kodet i enheter på to byte. Venstreskiftet med én posisjon gjeninnsetter det implisitte laveste nullbitet og gjør avstanden om til byte før den legges til PC.`,
         },
@@ -274,9 +378,14 @@ Sensorveiledningen oppgir MemtoReg = 0, som fungerer, og ALUSrc = 1, som ville v
     {
       num: '6',
       title: 'Cache',
-      context: String.raw`Du designer en hurtigbuffer for en 8-bits maskin (8-bits adresser). En linje er 2 byte og minnet er byteadressert. Du har ekstremt lite areal tilgjengelig.
+      points: 10,
+      context: String.raw`Du designer en cache for en 8-bits maskin (8-bits adresser). En linje i cachen er 2 bytes og minnet er byte-adresserbart. Du har ekstremt lite areal tilgjengelig for cachen.
 
-Første forsøk er en fireveis settassosiativ hurtigbuffer med to sett og tilfeldig utkastelse. Et sett er gruppen av linjer som adresseres av samme indeks. Dette er en write-back-hurtigbuffer. En modifisert linje merkes som «dirty» og kopieres til underliggende hurtigbuffer når den kastes ut. Maskinen kjører bare ett program, med disse minneaksessene.
+Første forsøk er en 4-veis sett-assosiativ cache med 2 sett og velg-tilfeldig utkastelsesstrategi («random replacement policy»), dvs. at strategien involverer å velge en tilfeldig linje å kaste ut. Husk at 1 sett er 1 «rad» i cachen, i.e. settet («mengden») av alle cachelinjer i en rad som blir adressert av indexen.
+
+Dette er en write-back cache, som betyr at når en cachelinje blir modifisert, markeres linjen som «dirty» og kopieres til underliggende cacher når den blir kastet ut.
+
+Anta at maskinen kjører kun 1 program, hver instruksjon gir opphav til 1 minneaksess, gitt i tabellformat under:
 
 | Aksessnummer | Adresse |
 |---|---|
@@ -292,7 +401,7 @@ Første forsøk er en fireveis settassosiativ hurtigbuffer med to sett og tilfel
       problems: [
         {
           id: '6.1', points: 3, topic: '6', kind: 'svar',
-          q: String.raw`Hvor mange bit trenger du til tag, index og cache-linje-offset?`,
+          q: String.raw`Hvor mange bits trenger du til tag, index og cache-linje offset?`,
           fields: [
             { label: 'tag (bit)', answer: '6' },
             { label: 'index (bit)', answer: '1' },
@@ -302,7 +411,7 @@ Første forsøk er en fireveis settassosiativ hurtigbuffer med to sett og tilfel
         },
         {
           id: '6.2', points: 3, topic: '6', kind: 'svar',
-          q: String.raw`Vi kaller alle bit som ikke er data, men som likevel må lagres i cachen, for «overhead». Dette inkluderer blant annet tag, dirty bit og eventuelle bit som brukes for utkastelsesalgoritmen. Hvor mange bit brukes til «overhead»?`,
+          q: String.raw`Vi kaller alle bits som ikke er data, men som likevel må lagres i cachen, for «overhead». Dette inkluderer blant annet tag, dirty bit og eventuelle bits som brukes for utkastelsesalgoritmen. Hvor mange bits brukes til «overhead»?`,
           fields: [
             { label: 'Overhead (bit)', answer: '64' },
           ],
@@ -326,7 +435,9 @@ Første forsøk er en fireveis settassosiativ hurtigbuffer med to sett og tilfel
         },
         {
           id: '6.5', points: 3, topic: '6', kind: 'forklar',
-          q: String.raw`Studer aksessmønsteret nøye. Det er mulig å designe en cache som har færre «overhead»-bit, og samtidig oppnår 100 % treffrate i andre kjøring. Foreslå et cache-redesign som oppnår dette.`,
+          q: String.raw`Studer aksessmønsteret nøye. Det er mulig å designe en cache som har færre «overhead»-bits, og samtidig oppnår 100 % treffrate i andre kjøring.
+
+Foreslå et cache-re-design som oppnår dette.`,
           answer: String.raw`Bruk en toveis settassosiativ hurtigbuffer med fire sett og behold to byte per linje. Bruk bit 2–1 som indeks og fem bit som tag.`,
           explain: String.raw`De åtte ulike blokkene fordeler seg som to per sett: sett 0 får aksess 1 og 3, sett 1 får 2 og 6, sett 2 får 4 og 8, og sett 3 får 5 og 7. En direktemappet hurtigbuffer med åtte sett gir kollisjoner. Full assosiativitet gir flere tagbit.`,
         },

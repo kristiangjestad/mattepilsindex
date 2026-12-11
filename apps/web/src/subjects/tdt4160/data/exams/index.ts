@@ -38,7 +38,10 @@ export function followUps(p: ProblemRef): ProblemRef[] {
   return problems.filter((q) => q.exam === p.exam && q.problem.follows === p.problem.id)
 }
 
-export const examPoints = (e: Exam) => e.sections.reduce((n, s) => n + s.problems.reduce((m, p) => m + (p.points ?? 0), 0), 0)
+/** Maks poeng for en seksjon: `points` hvis PDF-en bare gir poeng for hele seksjonen, ellers summen av deloppgavene. */
+export const sectionPoints = (s: Section) => s.points ?? s.problems.reduce((m, p) => m + (p.points ?? 0), 0)
+
+export const examPoints = (e: Exam) => e.sections.reduce((n, s) => n + sectionPoints(s), 0)
 
 /** Ankeret til en oppgave på eksamenssiden. */
 export const problemAnchor = (id: string) => `o-${id.replace(/\./g, '-')}`

@@ -6,10 +6,11 @@ import { useReveal } from '#/shared/sidenotes/reveal'
 import { useHydrated } from '#/shared/state/store'
 import { problemAnchor, type ProblemRef } from '../data/exams'
 import { topicNames } from '../data/topics'
-import type { Problem, Section } from '../data/types'
+import type { ExamId, Problem, Section } from '../data/types'
 import { usePracticeShortcuts } from '../lib/practice-shortcuts'
 import { setProblemLevel, store, type AnswerState, type ChoiceEvent, type Level, type ProblemState } from '../lib/store'
 import { AskAI, askPrompt } from './AskAI'
+import { FigureButton, MdWithFigures } from './Figures'
 import { AnswerFields, MyAnswer } from './MyAnswer'
 import { LevelPicker } from './ui'
 
@@ -94,16 +95,25 @@ export function ProblemCard({
       <div className="prob-head">
         <h3 className="prob-num" id={`h-${problemAnchor(problem.id)}`}>
           {withSource ? `${exam.id.toUpperCase()} ${problem.id}` : problem.id}
+          {problem.title && <span className="prob-title"> {problem.title}</span>}
         </h3>
         {problem.points != null && <span className="prob-pts">{problem.points} p</span>}
-        <Link to="/tdt4160/tema/$id" params={{ id: problem.topic }} className="tag">
-          T{problem.topic} {topicNames[problem.topic]}
-        </Link>
-        <span className="tag">{kindName[problem.kind]}</span>
-        {problem.outOfScope && <span className="oos" title={problem.outOfScope}>Utenfor pensum</span>}
+        {/* Tema og type røper noe om svaret, så de vises ikke under eksamen på tid. */}
+        {!locked && (
+          <>
+            <Link to="/tdt4160/tema/$id" params={{ id: problem.topic }} className="tag">
+              T{problem.topic} {topicNames[problem.topic]}
+            </Link>
+            <span className="tag">{kindName[problem.kind]}</span>
+            {problem.outOfScope && <span className="oos" title={problem.outOfScope}>Utenfor pensum</span>}
+          </>
+        )}
       </div>
 
-      <Md>{problem.q}</Md>
+      <MdWithFigures exam={exam.id} text={problem.q} figures={problem.figures} />
+      {!withSource && !problem.figures?.length && !!p.section.figures?.length && (
+        <div className="row"><FigureButton exam={exam.id} figures={p.section.figures} /></div>
+      )}
       {problem.kind === 'flervalg' && problem.choices && <Choices refKey={p.key} problem={problem} locked={locked} onCheck={() => setOpen(true)} />}
       {textBox && writing && myAnswer}
       {fields && <AnswerFields key={p.key} refKey={p.key} fields={fields} row={hydrated ? savedAnswer : undefined} showFasit={open} />}
@@ -123,7 +133,8 @@ export function ProblemCard({
           </Link>
         )}
         <span style={{ flex: 1 }} />
-        {!comparing && levelPicker}
+        {/* Egenvurderingen finnes ikke i Inspera, så den venter til du har levert. */}
+        {!comparing && !locked && levelPicker}
       </div>
 
       <div className={comparing ? 'my-answer-comparison' : 'my-answer-flow'}>
@@ -228,12 +239,12 @@ export function SectionAssumptions({ examId, section }: { examId: string; sectio
 }
 
 /** Det som gjelder alle deloppgavene i en seksjon: figur, tabeller, kode. */
-export function SectionContext({ section }: { section: Section }) {
-  if (!section.context) return null
+export function SectionContext({ exam, section }: { exam: ExamId; section: Section }) {
+  if (!section.context && !section.figures?.length) return null
   return (
     <div className="groupbox figure-win">
-      <span className="legend">Figur</span>
-      <Md>{section.context}</Md>
+      <span className="legend">{section.figures?.length ? 'Figur' : 'Til oppgaven'}</span>
+      <MdWithFigures exam={exam} text={section.context} figures={section.figures} />
     </div>
   )
 }

@@ -1,11 +1,12 @@
-// Én eksamen med alle oppgavene, figurene som tekst og fasit. Markdown-versjonen står i src/subjects/tdt4160/context.ts (samme sti).
+// Én eksamen med alle oppgavene, figurene fra PDF-en (og som tekst) og fasit. Markdown-versjonen står i src/subjects/tdt4160/context.ts (samme sti).
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
+import { Md } from '#/shared/components/Md'
 import { useHydrated } from '#/shared/state/store'
 import { ExamClock, duration, useExamTimer } from '#/subjects/tdt4160/components/ExamTimer'
 import { ProblemCard, SectionAssumptions, SectionContext } from '#/subjects/tdt4160/components/Problem'
 import { Progress, Win } from '#/subjects/tdt4160/components/ui'
-import { examPoints, exams, getExam, problemAnchor } from '#/subjects/tdt4160/data/exams'
+import { examPoints, exams, getExam, problemAnchor, sectionPoints } from '#/subjects/tdt4160/data/exams'
 import type { Exam } from '#/subjects/tdt4160/data/types'
 import { usePageAnchor } from '#/subjects/tdt4160/lib/anchor'
 import { relevanceInfo } from '#/subjects/tdt4160/lib/exams'
@@ -35,7 +36,9 @@ function ExamPage({ exam }: { exam: Exam }) {
   const anchor = usePageAnchor()
   const levels = useLevels('problems')
   const [filter, setFilter] = store.useStored<Filter>('ui:eksamen-filter', 'alle')
-  const activeFilter = hydrated ? filter : 'alle'
+  const timer = useExamTimer(exam)
+  const locked = timer.running
+  const activeFilter = hydrated && !locked ? filter : 'alle'
   const [answers, setAnswers] = useState<{ open: boolean; overrides: Record<string, boolean> }>({ open: false, overrides: {} })
   const page = useRef<HTMLDivElement>(null)
   const toolbar = useRef<HTMLDivElement>(null)
@@ -52,8 +55,6 @@ function ExamPage({ exam }: { exam: Exam }) {
   const i = exams.indexOf(exam)
   const newer = exams[i - 1]
   const older = exams[i + 1]
-  const timer = useExamTimer(exam)
-  const locked = timer.running
   const handIn = () => {
     timer.finish(true)
     setAnswers({ open: true, overrides: {} })
@@ -76,7 +77,7 @@ function ExamPage({ exam }: { exam: Exam }) {
   }, [anchor])
 
   return (
-    <div className="stack ux-exam" ref={page}>
+    <div className="stack ux-exam" data-timed={locked || undefined} ref={page}>
       <Win
         title={`${exam.id.toUpperCase()} · ${exam.title}`}
         icon="floppy"
@@ -94,12 +95,14 @@ function ExamPage({ exam }: { exam: Exam }) {
           <a className="btn btn-sm" href={exam.links.questions} target="_blank" rel="noreferrer">
             Oppgaver (PDF)
           </a>
-          <a className="btn btn-sm" href={exam.links.solution} target="_blank" rel="noreferrer">
-            Fasit (PDF)
-          </a>
-          {exam.links.attachment && (
+          {!locked && (
+            <a className="btn btn-sm" href={exam.links.solution} target="_blank" rel="noreferrer">
+              Fasit (PDF)
+            </a>
+          )}
+          {!locked && exam.links.attachment && (
             <a className="btn btn-sm" href={exam.links.attachment} target="_blank" rel="noreferrer">
-              Vedlegg
+              {exam.refcard ? 'Reference Card (PDF)' : 'Vedlegg (PDF)'}
             </a>
           )}
         </div>
@@ -120,29 +123,43 @@ function ExamPage({ exam }: { exam: Exam }) {
           <option value="" disabled>Hopp til oppgave</option>
           {jumpSections.map((s) => <option key={s.num} value={`s-${s.num}`}>{s.num}. {s.title}</option>)}
         </select>
-        <label className="row ux-filter">
-          Vis
-          <select
-            className="select"
-            value={activeFilter}
-            onChange={(e) => {
-              setFilter(e.target.value as Filter)
-              if (linkedProblem) void navigate({ hash: '', replace: true, resetScroll: false })
-            }}
-          >
-            {Object.entries(filters).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
         {!locked && (
-          <button type="button" className="btn btn-sm" onClick={() => setAnswers({ open: !allOpen, overrides: {} })} disabled={visibleSections.length === 0}>
-            {allOpen ? 'Skjul alle fasiter' : 'Vis alle fasiter'}
-          </button>
+          <>
+            <label className="row ux-filter">
+              Vis
+              <select
+                className="select"
+                value={activeFilter}
+                onChange={(e) => {
+                  setFilter(e.target.value as Filter)
+                  if (linkedProblem) void navigate({ hash: '', replace: true, resetScroll: false })
+                }}
+              >
+                {Object.entries(filters).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
+            <button type="button" className="btn btn-sm" onClick={() => setAnswers({ open: !allOpen, overrides: {} })} disabled={visibleSections.length === 0}>
+              {allOpen ? 'Skjul alle fasiter' : 'Vis alle fasiter'}
+            </button>
+          </>
+        )}
+        {locked && exam.links.attachment && (
+          <a className="btn btn-sm" href={exam.links.attachment} target="_blank" rel="noreferrer">
+            {exam.refcard ? 'Reference Card (PDF)' : 'Vedlegg (PDF)'}
+          </a>
         )}
         <ExamClock t={timer} onHandIn={handIn} />
       </div>
 
+      {exam.cover && (
+        <details key={locked ? 'paa-tid' : 'ovelse'} className="groupbox exam-cover" open={locked}>
+          <summary>Forside: instrukser og hjelpemidler</summary>
+          <Md>{exam.cover}</Md>
+        </details>
+      )}
+
       {visibleSections.length === 0 && <p className="sunken" role="status">Ingen oppgaver.</p>}
-            {exam.sections.map((s) => (
+      {exam.sections.map((s) => (
         <Win
           key={s.num}
           id={`s-${s.num}`}
@@ -150,7 +167,7 @@ function ExamPage({ exam }: { exam: Exam }) {
           icon="chip"
           className={visibleSections.includes(s) ? 'ux-anchor' : 'ux-anchor ux-hidden'}
         >
-          <SectionContext section={s} />
+          <SectionContext exam={exam.id} section={s} />
           {s.problems.map((p) => (
             <ProblemCard
               key={p.id}
@@ -164,6 +181,7 @@ function ExamPage({ exam }: { exam: Exam }) {
             />
           ))}
           <SectionAssumptions examId={exam.id} section={s} />
+          {sectionPoints(s) > 0 && <p className="exam-max">Maks poeng: {String(sectionPoints(s)).replace('.', ',')}</p>}
         </Win>
       ))}
 

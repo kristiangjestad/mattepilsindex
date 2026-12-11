@@ -58,3 +58,28 @@ test('ingen tekst har en backslash foran backtick (String.raw beholder den)', ()
   const all = JSON.stringify([exams, topics, taskTypes])
   expect(all.includes('\\\\`')).toBe(false)
 })
+
+test('figurene finnes i public/tdt4160/eksamen/<eksamen>/ med riktig størrelse', async () => {
+  const { existsSync } = await import('node:fs')
+  const { fileURLToPath } = await import('node:url')
+  const dir = fileURLToPath(new URL('../../../../public/tdt4160/eksamen/', import.meta.url))
+  const bad: string[] = []
+  for (const e of exams)
+    for (const s of e.sections)
+      for (const f of [...(s.figures ?? []), ...s.problems.flatMap((p) => p.figures ?? [])]) {
+        const path = `${dir}${e.id}/${f.src}`
+        if (!existsSync(path) || !f.alt.trim() || !(f.w > 0 && f.h > 0) || (f.scale != null && !(f.scale > 0 && f.scale <= 1))) bad.push(`${e.id}/${f.src}`)
+      }
+  expect(bad).toEqual([])
+})
+
+test('hver {{figur}} i teksten finner en figur', async () => {
+  const { placeFigures } = await import('../lib/figures')
+  const bad: string[] = []
+  for (const e of exams)
+    for (const s of e.sections) {
+      for (const m of placeFigures(s.context, s.figures).missing) bad.push(`${e.id} ${s.num}: ${m}`)
+      for (const p of s.problems) for (const m of placeFigures(p.q, p.figures).missing) bad.push(`${e.id} ${p.id}: ${m}`)
+    }
+  expect(bad).toEqual([])
+})

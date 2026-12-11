@@ -103,8 +103,14 @@ export function AnswerFields({ refKey, fields, row, showFasit }: {
                     const f = table.cell(r, c)
                     return (
                       <td key={c}>
-                        {f && input(f, `${r}, ${c}`)}
-                        {f && showFasit && fasit(f)}
+                        {f?.given ? (
+                          <code title="Oppgitt i eksamen">{f.answer}</code>
+                        ) : f && (
+                          <>
+                            {input(f, `${r}, ${c}`)}
+                            {showFasit && fasit(f)}
+                          </>
+                        )}
                       </td>
                     )
                   })}

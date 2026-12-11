@@ -8,7 +8,7 @@ import { useHydrated } from '#/shared/state/store'
 import { QuickFlashcard } from '#/subjects/tdt4160/components/Flashcards'
 import { Icon } from '#/subjects/tdt4160/components/Icon'
 import { Dot, Win } from '#/subjects/tdt4160/components/ui'
-import { exams, problemAnchor } from '#/subjects/tdt4160/data/exams'
+import { exams, problemAnchor, sectionPoints } from '#/subjects/tdt4160/data/exams'
 import { taskTypes } from '#/subjects/tdt4160/data/tasktypes'
 import { topicNames, topicIds } from '#/subjects/tdt4160/data/topics'
 import { tierInfo, type Exam, type TaskType, type Tier } from '#/subjects/tdt4160/data/types'
@@ -421,7 +421,7 @@ function Anatomy({ exams }: { exams: Exam[] }) {
         {exams.map((e) => {
           const parts = e.sections.map((s) => ({
             s,
-            pts: s.problems.reduce((n, p) => n + (p.points ?? 0), 0),
+            pts: sectionPoints(s),
             topic: s.problems[0]?.topic,
           }))
           const total = parts.reduce((n, p) => n + p.pts, 0) || 1
