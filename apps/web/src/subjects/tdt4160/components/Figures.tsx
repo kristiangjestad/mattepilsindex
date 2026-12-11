@@ -1,5 +1,5 @@
-// Figurene fra eksamenssettet, i samme størrelse og på samme sted som i PDF-en. Et klikk åpner figuren i full
-// størrelse, og beskrivelsen i tekst (for skjermlesere, chatboten og når bildet er vanskelig å lese) ligger lukket under.
+// Figurene fra eksamenssettet, i samme størrelse og på samme sted som i PDF-en. Beskrivelsen i tekst (for
+// skjermlesere, chatboten og når bildet er vanskelig å lese) ligger lukket under.
 import { useRef } from 'react'
 import { Md } from '#/shared/components/Md'
 import type { ExamId, Figure } from '../data/types'
@@ -28,19 +28,17 @@ export function Figures({ exam, figures }: { exam: ExamId; figures?: Figure[] })
 }
 
 function ExamFigure({ exam, f }: { exam: ExamId; f: Figure }) {
-  const dialog = useRef<HTMLDialogElement>(null)
   return (
     <figure className="exam-fig" style={{ ['--fig-scale' as string]: f.scale ?? 1 }}>
-      <button type="button" className="exam-fig-btn" onClick={() => dialog.current?.showModal()} title="Vis i full størrelse">
+      <div className="exam-fig-frame">
         <img src={figureUrl(exam, f)} alt={f.alt} width={f.w} height={f.h} loading="lazy" decoding="async" />
-      </button>
+      </div>
       {f.text && (
         <details className="exam-fig-text">
           <summary>Figuren som tekst</summary>
           <Md>{f.text}</Md>
         </details>
       )}
-      <FigureDialog ref={dialog} exam={exam} figures={[f]} />
     </figure>
   )
 }

@@ -335,7 +335,7 @@ I rad 3 kan operandene bytte plass på inngangene, slik at inverteringen av den 
       title: '2 bit ALU 2',
       figures: [alu(0.4, String.raw`
 
-Figuren er den samme som i oppgave 6, men vist mye mindre i eksamen. Klikk på den for full størrelse.`)],
+Figuren er den samme som i oppgave 6, men vist mye mindre i eksamen. Se oppgave 6 for full størrelse.`)],
       problems: [
         {
           id: '7.1',
