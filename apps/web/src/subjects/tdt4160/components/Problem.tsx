@@ -41,7 +41,9 @@ export function ProblemCard({
   const [localOpen, setLocalOpen] = useState(false)
   // Svaret du redigerer mens fasiten er åpen, så det lukkes når øvingen bytter oppgave.
   const [editingKey, setEditingKey] = useState<string | null>(null)
-  const open = !locked && (answer?.open ?? localOpen)
+  // Skjult snarvei: et trykk på «Fasit når du har levert» viser fasiten likevel under eksamen på tid.
+  const [peek, setPeek] = useState(false)
+  const open = (!locked || peek) && (answer?.open ?? localOpen)
   const { problem, exam } = p
   const fields = problem.fields
   // Forklaringer og svar uten felt får tekstboksen. Den er åpen, bortsett fra når svaret vises ved siden av fasiten.
@@ -120,7 +122,15 @@ export function ProblemCard({
 
       <div className="row">
         {locked ? (
-          <span className="muted">Fasit når du har levert</span>
+          <span
+            className="muted"
+            onClick={() => {
+              setPeek(!open)
+              setOpen(!open)
+            }}
+          >
+            Fasit når du har levert
+          </span>
         ) : (
           <button type="button" className="btn" aria-expanded={open} onClick={toggleAnswer}>
             {open ? 'Skjul fasit' : 'Vis fasit'}
