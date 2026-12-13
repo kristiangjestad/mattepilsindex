@@ -31,6 +31,7 @@
 //  ui:kalk-historikk       { expr, value, base? }[]   de siste 20 utregningene i kalkulatoren
 //  ui:ki                   'claude' | 'chatgpt' | 'kopier'   valget for «Spør KI»-knappen ved oppgavene (components/AskAI.tsx)
 //  ui:lysbilder           boolean        lysbildene er åpne under opptaket på videosidene
+//  ui:lysbilder-zoom      number         zoomen i lysbildene (components/SlideViewer.tsx), 1 = full bredde
 //  ui:hopp-stillhet       boolean        hopp over stillhet i opptakene (src/shared/video/SkipSilence.tsx)
 //  ui:video-bredde         number         bredden på videospilleren i piksler, 0 er normal (components/ResizablePlayer.tsx)
 //  ui:motivasjon-vist   number         da popupen etter tre feil på rad sist ble vist (components/Motivation.tsx, maks én gang i timen)

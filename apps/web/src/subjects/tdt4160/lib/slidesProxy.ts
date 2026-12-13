@@ -1,16 +1,17 @@
 // /api/lysbilder/tdt4160/<id>.pdf: forelesnings-PDF-en fra R2 (files.mattepils.no) på samme domene som siden, så pdf.js
-// kan lese den. Bare PDF-ene i data/pdfs.ts. Range sendes videre, så pdf.js kan hente bare sidene som vises.
-import { pdfs } from '../data/pdfs'
+// kan lese den. Bare PDF-ene i data/pdfs.ts, og tekst.json til søket. Range sendes videre, så pdf.js kan hente bare
+// sidene som vises.
+import { pdfBase, pdfs } from '../data/pdfs'
 
 export const SLIDES_PATH = '/api/lysbilder/tdt4160/'
 
 export async function slidesHandler(request: Request, url: URL) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405 })
-  const id = url.pathname.slice(SLIDES_PATH.length).replace(/\.pdf$/, '')
-  const pdf = pdfs.find((p) => p.id === id)
-  if (!pdf) return new Response('Fant ikke PDF-en', { status: 404 })
+  const name = url.pathname.slice(SLIDES_PATH.length)
+  const file = name === 'tekst.json' ? `${pdfBase}/tekst.json` : pdfs.find((p) => `${p.id}.pdf` === name)?.url
+  if (!file) return new Response('Fant ikke fila', { status: 404 })
   const range = request.headers.get('range')
-  const upstream = await fetch(pdf.url, {
+  const upstream = await fetch(file, {
     method: request.method,
     headers: range ? { range } : {},
     cf: { cacheEverything: true, cacheTtl: 86400 },

@@ -223,7 +223,7 @@ export const context = defineContext({
     {
       path: '/pdf',
       title: 'Forelesnings-PDF-er',
-      summary: 'Lysbilder fra høsten 2026 med tilhørende videoopptak.',
+      summary: 'Lysbilder fra høsten 2026 med tilhørende videoopptak, og søk i teksten på lysbildene (?q=).',
       render: (_, { link }) => bullets(pdfs.map((l) => `[${lectureName(l)}](${l.url}) · ${link('Video', `/video/${l.id}`)}`)),
     },
     {

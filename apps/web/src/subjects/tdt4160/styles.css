@@ -1588,8 +1588,29 @@ td.dp-v { display: table-cell; }
 
 /* Lysbildene tegnet med pdf.js (components/SlideViewer.tsx) */
 .slide-viewer { border: 1px solid var(--dash); background: var(--hover); }
-.slide-scroll { height: 72dvh; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
-.slide-page { position: relative; width: 100%; flex: none; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+.slide-scroll { height: 72dvh; overflow: auto; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; }
+.slide-page { position: relative; flex: none; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+.slide-zoom { display: inline-flex; border: 1px solid var(--dash); }
+.slide-zoom button { background: var(--paper); border: 0; padding: 2px 8px; font: inherit; cursor: pointer; min-width: 28px; }
+.slide-zoom button + button { border-left: 1px solid var(--dash); }
+.slide-zoom button:hover:not(:disabled) { background: var(--hover); }
+.slide-zoom button:disabled { opacity: 0.4; cursor: default; }
+.slide-page .textLayer span.slide-hit { background: rgb(255 200 0 / 0.45); border-radius: 2px; }
+
+/* PDF-siden: lista til venstre, søket ved siden av */
+.pdf-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.pdf-search-col { position: sticky; top: calc(var(--bar-h, 56px) + 12px); max-height: calc(100dvh - var(--bar-h, 56px) - 24px); overflow-y: auto; }
+@media (max-width: 960px) {
+  .pdf-layout { grid-template-columns: minmax(0, 1fr); }
+  .pdf-search-col { position: static; max-height: none; order: -1; }
+}
+.slide-hits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 0.8125rem; }
+.slide-hits ul { list-style: none; margin: 4px 0 0; padding: 0 0 0 8px; border-left: 2px solid var(--dash); display: flex; flex-direction: column; gap: 4px; }
+.slide-hits a { color: inherit; text-decoration: none; display: block; }
+.slide-hits a:hover { background: var(--hover); }
+.slide-hit-head strong { color: var(--accent); }
+.slide-hit-page { font-weight: 700; white-space: nowrap; }
+.slide-hits mark { background: rgb(255 200 0 / 0.5); color: inherit; }
 .slide-page canvas { display: block; width: 100%; height: 100%; }
 .slide-bar { display: flex; gap: 1rem; align-items: center; padding: 6px 10px; font-size: 0.8125rem; border-top: 1px solid var(--dash); }
 .video-slides summary { cursor: pointer; font-weight: 700; font-size: 0.875rem; padding: 4px 0; }
