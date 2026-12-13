@@ -168,8 +168,16 @@ export function ProblemCard({
 
 function Choices({ refKey, problem, locked, onCheck }: { refKey: string; problem: Problem; locked?: boolean; onCheck: () => void }) {
   const choices = problem.choices ?? []
-  const [picked, setPicked] = useState<Set<number>>(new Set())
-  const [checked, setChecked] = useState(false)
+  const hydrated = useHydrated()
+  const saved = store.useRow<AnswerState>('answers', refKey)
+  const picked = new Set(hydrated ? (saved?.picked ?? []) : [])
+  const [checkedState, setChecked] = useState(false)
+  // Tømmes svarene, forsvinner også rettingen.
+  const checked = checkedState && picked.size > 0
+  const setPicked = (next: Set<number>) => {
+    if (next.size) store.put<AnswerState>('answers', refKey, { picked: [...next].sort((a, b) => a - b) })
+    else store.remove('answers', refKey)
+  }
   const multi = choices.filter((c) => c.correct).length !== 1
   const name = `c-${refKey}`
 
@@ -195,12 +203,10 @@ function Choices({ refKey, problem, locked, onCheck }: { refKey: string; problem
                   checked={picked.has(i)}
                   onChange={(e) => {
                     setChecked(false)
-                    setPicked((prev) => {
-                      const next = new Set(multi ? prev : [])
-                      if (e.target.checked) next.add(i)
-                      else next.delete(i)
-                      return next
-                    })
+                    const next = new Set(multi ? picked : [])
+                    if (e.target.checked) next.add(i)
+                    else next.delete(i)
+                    setPicked(next)
                   }}
                 />
                 <Md>{c.text}</Md>

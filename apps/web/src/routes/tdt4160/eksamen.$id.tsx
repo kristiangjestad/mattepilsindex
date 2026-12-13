@@ -10,7 +10,8 @@ import { examPoints, exams, getExam, problemAnchor, sectionPoints } from '#/subj
 import type { Exam } from '#/subjects/tdt4160/data/types'
 import { usePageAnchor } from '#/subjects/tdt4160/lib/anchor'
 import { relevanceInfo, scopeOf, useOnlyScope } from '#/subjects/tdt4160/lib/exams'
-import { levelSlug, store, useLevels } from '#/subjects/tdt4160/lib/store'
+import { handInMd } from '#/subjects/tdt4160/lib/handIn'
+import { levelSlug, store, useLevels, type AnswerState } from '#/subjects/tdt4160/lib/store'
 
 export const Route = createFileRoute('/tdt4160/eksamen/$id')({
   loader: ({ params }) => {
@@ -60,6 +61,20 @@ function ExamPage({ exam }: { exam: Exam }) {
   const i = exams.indexOf(exam)
   const newer = exams[i - 1]
   const older = exams[i + 1]
+  const [copied, setCopied] = useState(false)
+  const copyAnswers = () => {
+    const md = handInMd(exam, (id) => store.row<AnswerState>('answers', `${exam.id}:${id}`), (id) => !outOfScope.has(id))
+    navigator.clipboard?.writeText(md).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    })
+  }
+  const clearAnswers = () => {
+    const mine = store.rows<AnswerState>('answers').filter((r) => r.id.startsWith(`${exam.id}:`))
+    if (!mine.length) return
+    if (!confirm(`Tømme alle svarene dine i ${exam.id.toUpperCase()}? Det kan ikke angres.`)) return
+    for (const r of mine) store.remove('answers', r.id)
+  }
   const handIn = () => {
     timer.finish(true)
     setAnswers({ open: true, overrides: {} })
@@ -169,6 +184,12 @@ function ExamPage({ exam }: { exam: Exam }) {
             {exam.refcard ? 'Reference Card (PDF)' : 'Vedlegg (PDF)'}
           </a>
         )}
+        <button type="button" className="btn btn-sm" onClick={copyAnswers} title="Kopier oppgavetekstene med svarene dine, uten fasit, så du kan sende dem til retting">
+          {copied ? 'Kopiert ✓' : 'Kopier svar'}
+        </button>
+        <button type="button" className="btn btn-sm" onClick={clearAnswers} title="Tøm alle svarfeltene i eksamenen">
+          Tøm svar
+        </button>
         <ExamClock t={timer} onHandIn={handIn} />
       </div>
 
