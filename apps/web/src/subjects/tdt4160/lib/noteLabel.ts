@@ -10,6 +10,7 @@ const fixed: Record<string, string> = {
   '/ov': 'Øv',
   '/formelark': 'Formelark',
   '/video': 'Video',
+  '/pdf': 'Forelesnings-PDF-er',
   '/riscv': 'RISC-V',
   '/datasti': 'Datastien',
   '/flashkort': 'Flashkort',

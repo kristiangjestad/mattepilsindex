@@ -1576,3 +1576,12 @@ td.dp-v { display: table-cell; }
 .changelog-changes h4 { margin-bottom: 2px; color: var(--strong); font-size: 0.9375rem; }
 .changelog .tag { margin-inline-end: 4px; color: var(--ink); background: var(--mark); }
 .changelog-source { margin-top: 3px; }
+
+/* Forelesningslysbildene */
+.slides details { border-bottom: 1px solid var(--dash); }
+.slides summary { cursor: pointer; padding: .85rem .4rem; }
+.slides summary:hover { background: var(--hover); }
+.slides summary strong { display: inline-block; min-width: 3.5rem; color: var(--accent); }
+.slides details[open] summary { background: var(--mark); }
+.slides .slide-tools { display: flex; gap: 1rem; flex-wrap: wrap; padding: .75rem .4rem; }
+.slides iframe { display: block; width: 100%; height: 72dvh; border: 0; margin-bottom: 1rem; }

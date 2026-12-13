@@ -1,6 +1,7 @@
 // LLM-kontekst for TDT4160: hva hver side gir en chatbot som markdown. Én oppføring per side i
 // src/routes/tdt4160/, med samme sti. Se src/shared/context/context.ts og AGENTS.md.
 import { defineContext, type ContextTools } from '#/shared/context/context'
+import { pdfs } from './data/pdfs'
 import { releases } from './data/changelog'
 import { examPoints, exams, getExam, sectionPoints } from './data/exams'
 import { deckCount, decks } from './data/flashcards'
@@ -218,6 +219,12 @@ export const context = defineContext({
         const t = getTopic(id)
         return t ? topicMd(t, link) : null
       },
+    },
+    {
+      path: '/pdf',
+      title: 'Forelesnings-PDF-er',
+      summary: 'Lysbilder fra høsten 2026 med tilhørende videoopptak.',
+      render: (_, { link }) => bullets(pdfs.map((l) => `[${lectureName(l)}](${l.url}) · ${link('Video', `/video/${l.id}`)}`)),
     },
     {
       path: '/video',
