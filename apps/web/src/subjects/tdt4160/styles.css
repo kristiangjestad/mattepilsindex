@@ -1588,6 +1588,8 @@ td.dp-v { display: table-cell; }
 
 /* Lysbildene tegnet med pdf.js (components/SlideViewer.tsx) */
 .slide-viewer { border: 1px solid var(--dash); background: var(--hover); }
+/* Gjort bredere med håndtakene legger visningen seg over søkekolonnen på /pdf, ikke under. */
+.vp-stage:has(> .slide-viewer) { z-index: 2; }
 .slide-scroll { height: 72dvh; overflow: auto; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; }
 .slide-page { position: relative; flex: none; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
 .slide-zoom { display: inline-flex; border: 1px solid var(--dash); }

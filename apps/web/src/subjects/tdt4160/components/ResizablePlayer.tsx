@@ -1,7 +1,8 @@
 // Videospilleren med håndtak på begge sider: dra for å velge bredden selv. Spilleren holder seg midt på siden og
 // vokser ut i margene, men aldri inn under chatten eller utenfor vinduet. Underveis fester den seg til «Normal»,
 // «Passer skjermen» (hele videoen synlig i høyden) og «Full bredde». Dobbeltklikk på et håndtak gir normal størrelse.
-// Bredden lagres i piksler som ui:video-bredde (0 = normal), siden den hører til skjermen og ikke til innholdet.
+// Bredden lagres i piksler under `storageKey` (0 = normal), siden den hører til skjermen og ikke til innholdet.
+// Lysbildene (SlideViewer) bruker den samme uten `aspect`: da finnes ikke «Passer skjermen» og «Kinomodus».
 import { useRef, useState, type ReactNode } from 'react'
 import { useHydrated } from '#/shared/state/store'
 import { store } from '../lib/store'
@@ -12,9 +13,15 @@ const STEP = 32
 
 type Bounds = { base: number; min: number; max: number; fit: number; snaps: { w: number; label: string }[] }
 
-export function ResizablePlayer({ children }: { children: ReactNode }) {
+export function ResizablePlayer({ children, storageKey = 'ui:video-bredde', aspect = 16 / 9, label = 'Bredden på videoen' }: {
+  children: ReactNode
+  storageKey?: string
+  /** Bredde delt på høyde, for «Passer skjermen». `null`: innholdet har ingen fast form. */
+  aspect?: number | null
+  label?: string
+}) {
   const hydrated = useHydrated()
-  const [stored, setStored] = store.useStored<number>('ui:video-bredde', 0)
+  const [stored, setStored] = store.useStored<number>(storageKey, 0)
   const want = hydrated && stored > 0 ? stored : 0
   const [drag, setDrag] = useState<{ w: number; label?: string } | null>(null)
   const stage = useRef<HTMLDivElement>(null)
@@ -32,10 +39,10 @@ export function ResizablePlayer({ children }: { children: ReactNode }) {
     const max = Math.max(base, free)
     const min = Math.min(base, MIN)
     const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 56
-    const fit = ((window.innerHeight - bar - 40) * 16) / 9
+    const fit = aspect ? (window.innerHeight - bar - 40) * aspect : max
     const snaps = [{ w: base, label: 'Normal' }]
     if (max - base > 40) snaps.push({ w: max, label: 'Full bredde' })
-    if (fit > min && fit < max && snaps.every((s) => Math.abs(s.w - fit) > 40)) snaps.push({ w: fit, label: 'Passer skjermen' })
+    if (aspect && fit > min && fit < max && snaps.every((s) => Math.abs(s.w - fit) > 40)) snaps.push({ w: fit, label: 'Passer skjermen' })
     return { base, min, max, fit: Math.max(base, Math.min(max, fit)), snaps }
   }
 
@@ -104,7 +111,7 @@ export function ResizablePlayer({ children }: { children: ReactNode }) {
       className={`vp-grip vp-grip-${dir === 1 ? 'r' : 'l'}`}
       role="separator"
       aria-orientation="vertical"
-      aria-label="Bredden på videoen"
+      aria-label={label}
       aria-valuetext={want ? `${want} piksler` : 'Normal'}
       tabIndex={0}
       title="Dra for å endre størrelsen. Dobbeltklikk for normal."
@@ -131,7 +138,7 @@ export function ResizablePlayer({ children }: { children: ReactNode }) {
         {grip(1)}
         {drag && (
           <span className="vp-size" aria-hidden="true">
-            {Math.round(drag.w)} × {Math.round((drag.w * 9) / 16)}
+            {Math.round(drag.w)}{aspect ? ` × ${Math.round(drag.w / aspect)}` : ' px'}
             {drag.label && <b>{drag.label}</b>}
           </span>
         )}
@@ -144,9 +151,11 @@ export function ResizablePlayer({ children }: { children: ReactNode }) {
         ) : (
           <>
             <span className="vp-hint">Dra i kantene for å velge størrelse</span>
-            <button type="button" className="vp-tool" onClick={cinema}>
-              Kinomodus
-            </button>
+            {aspect && (
+              <button type="button" className="vp-tool" onClick={cinema}>
+                Kinomodus
+              </button>
+            )}
           </>
         )}
       </div>

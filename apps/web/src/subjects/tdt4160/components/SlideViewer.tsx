@@ -1,12 +1,14 @@
 // Lysbildene fra en forelesning, tegnet med pdf.js i en rullbar visning. Sidene tegnes først når de rulles fram, og hver
 // side har et tekstlag, så tekst kan markeres og få sidenotater (src/shared/sidenotes). pdf.js lastes bare i nettleseren.
 // Zoom ut gir flere sider per rad. Zoomen huskes (ui:lysbilder-zoom). Ordene i `highlight` merkes på sidene.
+// Bredden velges med håndtakene på sidene, som for videospilleren (ui:lysbilder-bredde).
 import { useEffect, useRef, useState } from 'react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { useHydrated } from '#/shared/state/store'
 import { pdfSrc, type Pdf } from '../data/pdfs'
 import { searchTerms } from '../lib/slideSearch'
 import { store } from '../lib/store'
+import { ResizablePlayer } from './ResizablePlayer'
 
 type Doc = { doc: PDFDocumentProxy; ratio: number; TextLayer: typeof import('pdfjs-dist').TextLayer }
 
@@ -123,27 +125,29 @@ export function SlideViewer({ pdf, page = 1, onPage, highlight }: {
   const i = ZOOMS.indexOf(zoom)
 
   return (
-    <div className="slide-viewer">
-      <div className="slide-scroll" ref={scroller} style={{ padding: PAD, gap: GAP }}>
-        {state === undefined && <p className="muted" role="status">Henter lysbilder …</p>}
-        {state === 'feil' && <p className="muted" role="status">Fant ikke lysbildene. <a href={pdf.url} target="_blank" rel="noopener noreferrer">Prøv å åpne PDF-en</a>.</p>}
-        {doc && width > 0 && Array.from({ length: doc.doc.numPages }, (_, i) => (
-          <SlidePage key={i + 1} d={doc} n={i + 1} width={width} root={scroller} highlight={highlight} />
-        ))}
-      </div>
-      {doc && (
-        <div className="slide-bar">
-          <span>Side {current} av {doc.doc.numPages}</span>
-          <span className="slide-zoom" role="group" aria-label="Zoom">
-            <button type="button" onClick={() => changeZoom(ZOOMS[i - 1])} disabled={i <= 0} aria-label="Zoom ut" title="Zoom ut">−</button>
-            <button type="button" onClick={() => changeZoom(1)} title="Tilbake til 100 %">{Math.round(zoom * 100)} %</button>
-            <button type="button" onClick={() => changeZoom(ZOOMS[i + 1])} disabled={i >= ZOOMS.length - 1} aria-label="Zoom inn" title="Zoom inn">+</button>
-          </span>
-          <span style={{ flex: 1 }} />
-          <a href={pdf.url} target="_blank" rel="noopener noreferrer">Åpne PDF ↗</a>
+    <ResizablePlayer storageKey="ui:lysbilder-bredde" aspect={null} label="Bredden på lysbildene">
+      <div className="slide-viewer">
+        <div className="slide-scroll" ref={scroller} style={{ padding: PAD, gap: GAP }}>
+          {state === undefined && <p className="muted" role="status">Henter lysbilder …</p>}
+          {state === 'feil' && <p className="muted" role="status">Fant ikke lysbildene. <a href={pdf.url} target="_blank" rel="noopener noreferrer">Prøv å åpne PDF-en</a>.</p>}
+          {doc && width > 0 && Array.from({ length: doc.doc.numPages }, (_, i) => (
+            <SlidePage key={i + 1} d={doc} n={i + 1} width={width} root={scroller} highlight={highlight} />
+          ))}
         </div>
-      )}
-    </div>
+        {doc && (
+          <div className="slide-bar">
+            <span>Side {current} av {doc.doc.numPages}</span>
+            <span className="slide-zoom" role="group" aria-label="Zoom">
+              <button type="button" onClick={() => changeZoom(ZOOMS[i - 1])} disabled={i <= 0} aria-label="Zoom ut" title="Zoom ut">−</button>
+              <button type="button" onClick={() => changeZoom(1)} title="Tilbake til 100 %">{Math.round(zoom * 100)} %</button>
+              <button type="button" onClick={() => changeZoom(ZOOMS[i + 1])} disabled={i >= ZOOMS.length - 1} aria-label="Zoom inn" title="Zoom inn">+</button>
+            </span>
+            <span style={{ flex: 1 }} />
+            <a href={pdf.url} target="_blank" rel="noopener noreferrer">Åpne PDF ↗</a>
+          </div>
+        )}
+      </div>
+    </ResizablePlayer>
   )
 }
 
