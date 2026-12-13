@@ -30,6 +30,7 @@
 //  ui:kalk                 boolean        kalkulatoren nede til høyre er åpen (components/Calculator.tsx)
 //  ui:kalk-historikk       { expr, value, base? }[]   de siste 20 utregningene i kalkulatoren
 //  ui:ki                   'claude' | 'chatgpt' | 'kopier'   valget for «Spør KI»-knappen ved oppgavene (components/AskAI.tsx)
+//  ui:lysbilder           boolean        lysbildene er åpne under opptaket på videosidene
 //  ui:hopp-stillhet       boolean        hopp over stillhet i opptakene (src/shared/video/SkipSilence.tsx)
 //  ui:video-bredde         number         bredden på videospilleren i piksler, 0 er normal (components/ResizablePlayer.tsx)
 //  ui:motivasjon-vist   number         da popupen etter tre feil på rad sist ble vist (components/Motivation.tsx, maks én gang i timen)

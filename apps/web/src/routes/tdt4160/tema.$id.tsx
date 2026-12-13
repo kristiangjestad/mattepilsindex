@@ -12,6 +12,7 @@ import { Multicycle } from '#/subjects/tdt4160/components/Multicycle'
 import { Dot, Progress, Win } from '#/subjects/tdt4160/components/ui'
 import { problemAnchor } from '#/subjects/tdt4160/data/exams'
 import { lectureOf } from '#/subjects/tdt4160/data/lectures'
+import { pdfOf } from '#/subjects/tdt4160/data/pdfs'
 import { getTopic, topics } from '#/subjects/tdt4160/data/topics'
 import { taskTypes } from '#/subjects/tdt4160/data/tasktypes'
 import type { Topic } from '#/subjects/tdt4160/data/types'
@@ -222,6 +223,12 @@ function Lectures({ items }: { items: string[] }) {
                 </Link>
               ) : (
                 s
+              )}
+              {l && pdfOf(l) && (
+                <>
+                  {' '}
+                  (<Link to="/tdt4160/pdf" search={{ f: l.id }} title="Lysbildene fra forelesningen">lysbilder</Link>)
+                </>
               )}
             </span>
           )

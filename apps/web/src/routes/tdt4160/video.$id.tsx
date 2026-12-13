@@ -11,9 +11,11 @@ import { SkipSilence } from '#/shared/video/SkipSilence'
 import { useVideoWatch } from '#/shared/video/useVideoWatch'
 import { canAutoMark } from '#/shared/video/watch'
 import { ResizablePlayer } from '#/subjects/tdt4160/components/ResizablePlayer'
+import { SlideViewer } from '#/subjects/tdt4160/components/SlideViewer'
 import { WatchStrip } from '#/subjects/tdt4160/components/WatchStrip'
 import { Win } from '#/subjects/tdt4160/components/ui'
 import { fmtDate, getLecture, lectures, panoptoEmbed, panoptoViewer, partName, topicsOfLecture, videoKey, type Lecture } from '#/subjects/tdt4160/data/lectures'
+import { pdfOf } from '#/subjects/tdt4160/data/pdfs'
 import { topicNames } from '#/subjects/tdt4160/data/topics'
 import { comments } from '#/subjects/tdt4160/lib/comments'
 import { setVideoSeen, store, type VideoState } from '#/subjects/tdt4160/lib/store'
@@ -150,6 +152,8 @@ function LecturePage({ l }: { l: Lecture }) {
         Ser du ingen video, logg inn i Panopto først.
       </p>
 
+      <Slides l={l} />
+
       {topics.length > 0 && (
         <div className="stack" style={{ gap: 6 }}>
           <span style={{ fontSize: '0.8125rem', fontWeight: 700 }}>Temaer</span>
@@ -200,4 +204,19 @@ function watchText(seen: boolean, pct: number, auto: boolean) {
   if (seen) return pct ? `${pct} % spilt av` : ''
   if (!auto) return pct ? `${pct} % spilt av · merkes ikke av seg selv, siden du valgte selv` : ''
   return pct ? `${pct} % spilt av · blir sett av seg selv når nesten alt er spilt` : 'Blir merket som sett av seg selv når du har spilt det meste'
+}
+
+/** Lysbildene fra forelesningen under spilleren. Om de er åpne, huskes mellom forelesningene (ui:lysbilder). */
+function Slides({ l }: { l: Lecture }) {
+  const hydrated = useHydrated()
+  const [stored, setOpen] = store.useStored<boolean>('ui:lysbilder', false)
+  const pdf = pdfOf(l)
+  if (!pdf) return null
+  const open = hydrated && stored
+  return (
+    <details className="video-slides" open={open} onToggle={(e) => e.currentTarget.open !== open && setOpen(e.currentTarget.open)}>
+      <summary>Lysbilder</summary>
+      {open && <SlideViewer pdf={pdf} />}
+    </details>
+  )
 }
