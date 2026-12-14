@@ -1,49 +1,90 @@
-// Videospilleren med håndtak på begge sider: dra for å velge bredden selv. Spilleren holder seg midt på siden og
-// vokser ut i margene, men aldri inn under chatten eller utenfor vinduet. Underveis fester den seg til «Normal»,
-// «Passer skjermen» (hele videoen synlig i høyden) og «Full bredde». Dobbeltklikk på et håndtak gir normal størrelse.
+// Videospilleren med håndtak på begge sider: dra for å velge bredden selv. Spilleren vokser ut i margene, helst like
+// mye til hver side, men aldri inn under chatten eller utenfor vinduet: står den skjevt på siden (lysbildene på /pdf),
+// vokser den mer mot den siden det er plass. Underveis fester den seg til «Normal», «Passer skjermen» (hele innholdet
+// synlig i høyden) og «Full bredde». Dobbeltklikk på et håndtak gir normal størrelse.
 // Bredden lagres i piksler under `storageKey` (0 = normal), siden den hører til skjermen og ikke til innholdet.
-// Lysbildene (SlideViewer) bruker den samme uten `aspect`: da finnes ikke «Passer skjermen» og «Kinomodus».
-import { useRef, useState, type ReactNode } from 'react'
+// Lysbildene (SlideViewer) bruker den samme, med egen nøkkel og uten raden med verktøy under.
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useHydrated } from '#/shared/state/store'
 import { store } from '../lib/store'
 
 const MIN = 320
 const SNAP = 16
 const STEP = 32
+/** Luft mellom spilleren og kanten av vinduet (eller chatten). */
+const EDGE = 24
 
-type Bounds = { base: number; min: number; max: number; fit: number; snaps: { w: number; label: string }[] }
+/** Den vanlige bredden og hvor mye plass det er på hver side av den. */
+type Room = { base: number; left: number; right: number }
+type Bounds = { min: number; max: number; fit: number; snaps: { w: number; label: string }[] }
 
-export function ResizablePlayer({ children, storageKey = 'ui:video-bredde', aspect = 16 / 9, label = 'Bredden på videoen' }: {
+function measure(stage: HTMLElement): Room | null {
+  const parent = stage.parentElement
+  if (!parent) return null
+  const ps = getComputedStyle(parent)
+  const pr = parent.getBoundingClientRect()
+  const start = pr.left + parseFloat(ps.borderLeftWidth) + parseFloat(ps.paddingLeft)
+  const base = parent.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight)
+  // Chatten ligger i body sin venstre padding, så innholdsboksen til body er plassen vi har.
+  const bs = getComputedStyle(document.body)
+  const br = document.body.getBoundingClientRect()
+  const areaL = br.left + parseFloat(bs.paddingLeft) + EDGE
+  const areaR = Math.min(document.documentElement.clientWidth, br.right) - parseFloat(bs.paddingRight) - EDGE
+  return { base, left: Math.max(0, start - areaL), right: Math.max(0, areaR - (start + base)) }
+}
+
+/** Bredde og venstremarg for ønsket bredde `w`: like mye ut til hver side så langt det er plass. */
+export function place(w: number, r: Room) {
+  const width = Math.max(Math.min(r.base, MIN), Math.min(r.base + r.left + r.right, w))
+  const extra = width - r.base
+  if (extra <= 0) return { width, left: -extra / 2 }
+  return { width, left: -Math.min(r.left, Math.max(extra / 2, extra - r.right)) }
+}
+
+export function ResizablePlayer({ children, storageKey = 'ui:video-bredde', aspect = 16 / 9, label = 'Bredden på videoen', tools = true, chrome = 40 }: {
   children: ReactNode
   storageKey?: string
-  /** Bredde delt på høyde, for «Passer skjermen». `null`: innholdet har ingen fast form. */
+  /** Bredde delt på høyde, for «Passer skjermen». `null`: ukjent ennå. */
   aspect?: number | null
   label?: string
+  /** «Normal størrelse» og «Kinomodus» under spilleren. */
+  tools?: boolean
+  /** Høyden i tillegg til innholdet (verktøylinjer), så «Passer skjermen» får med alt. */
+  chrome?: number
 }) {
   const hydrated = useHydrated()
   const [stored, setStored] = store.useStored<number>(storageKey, 0)
   const want = hydrated && stored > 0 ? stored : 0
   const [drag, setDrag] = useState<{ w: number; label?: string } | null>(null)
+  const [room, setRoom] = useState<Room | null>(null)
   const stage = useRef<HTMLDivElement>(null)
-  const start = useRef({ x: 0, w: 0, dir: 1, last: 0, bounds: null as Bounds | null })
+  const drags = useRef({ grab: 0, start: 0, dir: 1, last: 0, bounds: null as Bounds | null, room: null as Room | null })
 
-  /** Plassen spilleren kan bruke nå: fra den vanlige bredden og ut til kanten av vinduet (eller chatten). */
-  const bounds = (): Bounds | null => {
+  // Plassen endrer seg med vinduet og når chatten åpnes eller lukkes.
+  useLayoutEffect(() => {
     const el = stage.current
-    const parent = el?.parentElement
-    if (!el || !parent) return null
-    const ps = getComputedStyle(parent)
-    const base = parent.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight)
-    const bs = getComputedStyle(document.body)
-    const free = document.documentElement.clientWidth - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight) - 48
-    const max = Math.max(base, free)
-    const min = Math.min(base, MIN)
+    if (!el?.parentElement) return
+    const update = () => setRoom(measure(el))
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(el.parentElement)
+    observer.observe(document.body)
+    window.addEventListener('resize', update)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
+  const bounds = (r: Room): Bounds => {
+    const max = r.base + r.left + r.right
+    const min = Math.min(r.base, MIN)
     const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 56
-    const fit = aspect ? (window.innerHeight - bar - 40) * aspect : max
-    const snaps = [{ w: base, label: 'Normal' }]
-    if (max - base > 40) snaps.push({ w: max, label: 'Full bredde' })
+    const fit = aspect ? (window.innerHeight - bar - EDGE - chrome) * aspect : 0
+    const snaps = [{ w: r.base, label: 'Normal' }]
+    if (max - r.base > 40) snaps.push({ w: max, label: 'Full bredde' })
     if (aspect && fit > min && fit < max && snaps.every((s) => Math.abs(s.w - fit) > 40)) snaps.push({ w: fit, label: 'Passer skjermen' })
-    return { base, min, max, fit: Math.max(base, Math.min(max, fit)), snaps }
+    return { min, max, fit: Math.max(r.base, Math.min(max, fit)), snaps }
   }
 
   const fitTo = (w: number, b: Bounds) => {
@@ -52,37 +93,57 @@ export function ResizablePlayer({ children, storageKey = 'ui:video-bredde', aspe
     return s ? { w: s.w, label: s.label } : { w: c }
   }
 
-  const save = (w: number, b: Bounds) => setStored(Math.abs(w - b.base) <= 1 ? 0 : Math.round(w))
+  const save = (w: number, r: Room) => setStored(Math.abs(w - r.base) <= 1 ? 0 : Math.round(w))
+
+  /** Bredden som legger kanten du drar i, under musa (`x` i vinduet). `start` er der forelderens innhold begynner.
+   *  Kanten flytter seg jevnt med bredden, så et binærsøk holder. */
+  const widthAt = (x: number, dir: number, start: number, r: Room, b: Bounds) => {
+    const edgeOf = (w: number) => {
+      const p = place(w, r)
+      return dir === 1 ? start + p.left + p.width : -(start + p.left)
+    }
+    const target = dir === 1 ? x : -x
+    let lo = b.min
+    let hi = b.max
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2
+      if (edgeOf(mid) < target) lo = mid
+      else hi = mid
+    }
+    return lo
+  }
 
   const onPointerDown = (dir: 1 | -1) => (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return
-    const b = bounds()
-    if (!b || !stage.current) return
+    if (e.button !== 0 || !stage.current) return
+    const r = measure(stage.current)
+    if (!r) return
     e.preventDefault()
     e.currentTarget.setPointerCapture(e.pointerId)
-    const w = stage.current.getBoundingClientRect().width
-    start.current = { x: e.clientX, w, dir, last: w, bounds: b }
-    setDrag({ w: start.current.w })
+    const rect = stage.current.getBoundingClientRect()
+    const edge = dir === 1 ? rect.right : rect.left
+    drags.current = { grab: edge - e.clientX, start: rect.left - place(rect.width, r).left, dir, last: rect.width, bounds: bounds(r), room: r }
+    setRoom(r)
+    setDrag({ w: rect.width })
   }
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const { x, w, dir, bounds: b } = start.current
-    if (!b) return
-    // Spilleren vokser like mye på begge sider, så kanten du drar i følger musa.
-    const next = fitTo(w + 2 * dir * (e.clientX - x), b)
-    start.current.last = next.w
+    const { grab, start, dir, bounds: b, room: r } = drags.current
+    if (!b || !r) return
+    const next = fitTo(widthAt(e.clientX + grab, dir, start, r, b), b)
+    drags.current.last = next.w
     setDrag(next)
   }
   const onPointerUp = () => {
-    const { bounds: b, last } = start.current
-    if (!b) return
-    save(last, b)
-    start.current.bounds = null
+    const { room: r, last, bounds: b } = drags.current
+    if (!b || !r) return
+    save(last, r)
+    drags.current.bounds = null
     setDrag(null)
   }
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const b = bounds()
-    if (!b || !stage.current) return
+    const r = stage.current && measure(stage.current)
+    if (!r || !stage.current) return
+    const b = bounds(r)
     const now = stage.current.getBoundingClientRect().width
     const step = e.shiftKey ? STEP * 4 : STEP
     const next =
@@ -90,22 +151,24 @@ export function ResizablePlayer({ children, storageKey = 'ui:video-bredde', aspe
       : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? now - step
       : e.key === 'Home' ? b.min
       : e.key === 'End' ? b.max
-      : e.key === 'Enter' ? b.base
+      : e.key === 'Enter' ? r.base
       : undefined
     if (next === undefined) return
     e.preventDefault()
-    save(Math.max(b.min, Math.min(b.max, next)), b)
+    save(Math.max(b.min, Math.min(b.max, next)), r)
   }
 
   const cinema = () => {
-    const b = bounds()
-    if (!b) return
-    save(b.fit, b)
+    const r = stage.current && measure(stage.current)
+    if (!r) return
+    save(bounds(r).fit, r)
     // Rull så hele spilleren er synlig rett under menylinja.
     setTimeout(() => stage.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 340)
   }
 
   const live = drag?.w ?? want
+  const at = live && room ? place(live, room) : null
+
   const grip = (dir: 1 | -1) => (
     <div
       className={`vp-grip vp-grip-${dir === 1 ? 'r' : 'l'}`}
@@ -130,8 +193,8 @@ export function ResizablePlayer({ children, storageKey = 'ui:video-bredde', aspe
     <>
       <div
         ref={stage}
-        className={`vp-stage${drag ? ' is-dragging' : ''}`}
-        style={live ? ({ '--vp-want': `${live}px` } as React.CSSProperties) : undefined}
+        className={`vp-stage${drag ? ' is-dragging' : ''}${at && at.width > (room?.base ?? 0) + 1 ? ' is-wide' : ''}`}
+        style={at ? { width: at.width, marginLeft: at.left } : undefined}
       >
         {grip(-1)}
         {children}
@@ -143,22 +206,24 @@ export function ResizablePlayer({ children, storageKey = 'ui:video-bredde', aspe
           </span>
         )}
       </div>
-      <div className="vp-tools">
-        {want ? (
-          <button type="button" className="vp-tool" onClick={() => setStored(0)}>
-            Normal størrelse
-          </button>
-        ) : (
-          <>
-            <span className="vp-hint">Dra i kantene for å velge størrelse</span>
-            {aspect && (
-              <button type="button" className="vp-tool" onClick={cinema}>
-                Kinomodus
-              </button>
-            )}
-          </>
-        )}
-      </div>
+      {tools && (
+        <div className="vp-tools">
+          {want ? (
+            <button type="button" className="vp-tool" onClick={() => setStored(0)}>
+              Normal størrelse
+            </button>
+          ) : (
+            <>
+              <span className="vp-hint">Dra i kantene for å velge størrelse</span>
+              {aspect && (
+                <button type="button" className="vp-tool" onClick={cinema}>
+                  Kinomodus
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
     </>
   )
 }

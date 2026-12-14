@@ -216,7 +216,7 @@ function Slides({ l }: { l: Lecture }) {
   return (
     <details className="video-slides" open={open} onToggle={(e) => e.currentTarget.open !== open && setOpen(e.currentTarget.open)}>
       <summary>Lysbilder</summary>
-      {open && <SlideViewer pdf={pdf} />}
+      {open && <SlideViewer pdf={pdf} widthKey="ui:lysbilder-bredde-video" />}
     </details>
   )
 }

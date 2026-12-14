@@ -1132,15 +1132,12 @@ a.qf-all:hover { color: var(--strong); }
 .video-tabs { margin: 0; max-width: 100%; }
 .video-player { position: relative; aspect-ratio: 16 / 9; width: 100%; background: #14151f; border-radius: var(--r); overflow: hidden; box-shadow: var(--win-sh); }
 .video-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-/* Spilleren med håndtak (components/ResizablePlayer.tsx). Bredden velges ved å dra, og spilleren vokser like mye
-   til begge sider. CSS-taket er plassen i vinduet minus chatten, så en lagret bredde krymper på mindre skjermer. */
+/* Spilleren med håndtak (components/ResizablePlayer.tsx). Bredden velges ved å dra. Bredden og venstremargen
+   regnes ut i komponenten fra plassen i vinduet (minus chatten), så en lagret bredde krymper på mindre skjermer. */
 .vp-stage {
-  --vp-free: calc(100vw - 3rem - var(--vp-chat, 0px));
-  --vp-w: min(var(--vp-want, 100%), max(100%, var(--vp-free)));
-  position: relative; width: var(--vp-w); max-width: none; scroll-margin-top: calc(var(--bar-h) + 20px); margin-left: calc((100% - var(--vp-w)) / 2);
+  position: relative; width: 100%; max-width: none; margin-left: 0; scroll-margin-top: calc(var(--bar-h) + 20px);
   transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), margin-left 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-@media (min-width: 1100px) { html[data-chat='open'] .vp-stage { --vp-chat: calc(var(--lc-w) + 2 * var(--lc-gap)); } }
 .vp-stage.is-dragging { transition: none; user-select: none; }
 .vp-stage.is-dragging iframe { pointer-events: none; }
 .vp-grip {
@@ -1584,12 +1581,13 @@ td.dp-v { display: table-cell; }
 .slides summary strong { display: inline-block; min-width: 3.5rem; color: var(--accent); }
 .slides details[open] summary { background: var(--mark); }
 .slides .slide-tools { display: flex; gap: 1rem; flex-wrap: wrap; padding: .75rem .4rem; }
-.slides .slide-viewer { margin-bottom: 1rem; }
+.slides .vp-stage { margin-bottom: 1rem; }
 
 /* Lysbildene tegnet med pdf.js (components/SlideViewer.tsx) */
 .slide-viewer { border: 1px solid var(--dash); background: var(--hover); }
 /* Gjort bredere med håndtakene legger visningen seg over søkekolonnen på /pdf, ikke under. */
-.vp-stage:has(> .slide-viewer) { z-index: 2; }
+.vp-stage.is-wide:has(> .slide-viewer) { z-index: 2; }
+.vp-stage.is-dragging .slide-scroll { user-select: none; }
 .slide-scroll { height: 72dvh; overflow: auto; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; }
 .slide-page { position: relative; flex: none; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
 .slide-zoom { display: inline-flex; border: 1px solid var(--dash); }
@@ -1615,6 +1613,8 @@ td.dp-v { display: table-cell; }
 .slide-hits mark { background: rgb(255 200 0 / 0.5); color: inherit; }
 .slide-page canvas { display: block; width: 100%; height: 100%; }
 .slide-bar { display: flex; gap: 1rem; align-items: center; padding: 6px 10px; font-size: 0.8125rem; border-top: 1px solid var(--dash); }
+.slide-bar .vp-hint { color: var(--muted); }
+@media (max-width: 43.99rem) { .slide-bar .vp-hint { display: none; } }
 .video-slides summary { cursor: pointer; font-weight: 700; font-size: 0.875rem; padding: 4px 0; }
 .video-slides .slide-scroll { height: 60dvh; }
 
