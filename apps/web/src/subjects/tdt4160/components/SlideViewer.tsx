@@ -13,7 +13,8 @@ import { ResizablePlayer } from './ResizablePlayer'
 
 type Doc = { doc: PDFDocumentProxy; ratio: number; TextLayer: typeof import('pdfjs-dist').TextLayer }
 
-const ZOOMS = [0.25, 0.33, 0.5, 0.75, 1, 1.25, 1.5]
+// Større enn 100 % får du med håndtakene (bredden), så zoom går bare ut.
+const ZOOMS = [0.25, 0.33, 0.5, 0.75, 1]
 const GAP = 8
 const PAD = 8
 /** Ventetid før sidene tegnes på nytt i ny bredde. */

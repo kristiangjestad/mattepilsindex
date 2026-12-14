@@ -41,6 +41,33 @@ export function place(w: number, r: Room) {
   return { width, left: -Math.min(r.left, Math.max(extra / 2, extra - r.right)) }
 }
 
+/**
+ * Bredden som legger kanten du drar i (høyre for `dir` 1, venstre for -1) under musa, `x` i vinduet. `start` er der
+ * forelderens innhold begynner. Er det ikke mer plass på den siden, vokser den videre mot den andre like mye som musa
+ * flytter seg, så den ikke hopper til full bredde.
+ */
+export function widthAt(x: number, dir: number, start: number, r: Room, min: number, max: number) {
+  const edgeOf = (w: number) => {
+    const p = place(w, r)
+    return dir === 1 ? start + p.left + p.width : -(start + p.left)
+  }
+  // Minste bredde der kanten når `target`. Kanten flytter seg aldri bakover når bredden øker.
+  const reach = (target: number) => {
+    let lo = min
+    let hi = max
+    for (let i = 0; i < 30; i++) {
+      const mid = (lo + hi) / 2
+      if (edgeOf(mid) < target) lo = mid
+      else hi = mid
+    }
+    return hi
+  }
+  const target = dir === 1 ? x : -x
+  const pinned = edgeOf(max)
+  if (target <= pinned) return reach(target)
+  return Math.min(max, reach(pinned) + target - pinned)
+}
+
 export function ResizablePlayer({ children, storageKey = 'ui:video-bredde', aspect = 16 / 9, label = 'Bredden på videoen', tools = true, chrome = 40 }: {
   children: ReactNode
   storageKey?: string
@@ -95,24 +122,6 @@ export function ResizablePlayer({ children, storageKey = 'ui:video-bredde', aspe
 
   const save = (w: number, r: Room) => setStored(Math.abs(w - r.base) <= 1 ? 0 : Math.round(w))
 
-  /** Bredden som legger kanten du drar i, under musa (`x` i vinduet). `start` er der forelderens innhold begynner.
-   *  Kanten flytter seg jevnt med bredden, så et binærsøk holder. */
-  const widthAt = (x: number, dir: number, start: number, r: Room, b: Bounds) => {
-    const edgeOf = (w: number) => {
-      const p = place(w, r)
-      return dir === 1 ? start + p.left + p.width : -(start + p.left)
-    }
-    const target = dir === 1 ? x : -x
-    let lo = b.min
-    let hi = b.max
-    for (let i = 0; i < 24; i++) {
-      const mid = (lo + hi) / 2
-      if (edgeOf(mid) < target) lo = mid
-      else hi = mid
-    }
-    return lo
-  }
-
   const onPointerDown = (dir: 1 | -1) => (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || !stage.current) return
     const r = measure(stage.current)
@@ -128,7 +137,7 @@ export function ResizablePlayer({ children, storageKey = 'ui:video-bredde', aspe
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const { grab, start, dir, bounds: b, room: r } = drags.current
     if (!b || !r) return
-    const next = fitTo(widthAt(e.clientX + grab, dir, start, r, b), b)
+    const next = fitTo(widthAt(e.clientX + grab, dir, start, r, b.min, b.max), b)
     drags.current.last = next.w
     setDrag(next)
   }
