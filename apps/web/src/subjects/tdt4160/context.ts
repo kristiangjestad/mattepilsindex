@@ -12,7 +12,7 @@ import { taskTypes } from './data/tasktypes'
 import { fmtDate, getLecture, groupOf, lectureKinds, lectures, panoptoViewer, partName, topicsOfLecture, videoKey, type Lecture } from './data/lectures'
 import { getTopic, topics } from './data/topics'
 import { clock, parseTranscript, transcriptMarkdown, transcriptUrl, wordCount } from './data/transcripts'
-import { guideOf, momentsOfTopic, whereName } from './data/lectureGuide'
+import { examTipsByPart, guideOf, momentsOfTopic, whereName } from './data/lectureGuide'
 import { getPart, parts, partTitle } from './lib/videos'
 import { fieldGrid, tierInfo, type AnswerField, type Exam, type ExamId, type Figure, type Problem, type Tier, type Topic } from './data/types'
 import { drills } from './lib/drill'
@@ -307,6 +307,16 @@ export const context = defineContext({
             ),
           ),
           section('Temaene', bullets(topics.map((t) => topicLink(t, link)))),
+          section(
+            'Om eksamen',
+            join(
+              'Det foreleseren sier om eksamen i opptakene, med egne ord. Tidspunktet lenker til stedet i Panopto.',
+              ...examTipsByPart.map((p) => {
+                const v = p.lecture.videos[p.part - 1]
+                return `### ${whereName(p.lecture, p.part)} · ${p.lecture.title}\n\n${bullets(p.tips.map((e) => `[${clock(e.t)}](${panoptoViewer(v.panopto)}&start=${e.t}) ${e.text}`))}`
+              }),
+            ),
+          ),
         ),
     },
     {

@@ -33,3 +33,11 @@ export const momentsOfTopic = (topic: TopicId) =>
 
 /** Flashkortene fra alle opptakene, med hvor de kommer fra. */
 export const lectureCards = lectures.flatMap((l) => l.videos.flatMap((_, i) => guideOf(videoKey(l, i + 1)).cards.map((c) => ({ ...c, key: videoKey(l, i + 1), lecture: l, part: i + 1 }))))
+
+/** Alt foreleseren sier om eksamen, per opptak i rekkefølgen opptakene kom. Opptak uten tips er utelatt. */
+export const examTipsByPart = lectures.flatMap((l) =>
+  l.videos.flatMap((_, i) => {
+    const tips = guideOf(videoKey(l, i + 1)).examTips
+    return tips.length ? [{ key: videoKey(l, i + 1), lecture: l, part: i + 1, tips }] : []
+  }),
+)
