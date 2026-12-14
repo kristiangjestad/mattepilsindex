@@ -11,7 +11,9 @@ import { QuestionItem } from '#/subjects/tdt4160/components/Question'
 import { Multicycle } from '#/subjects/tdt4160/components/Multicycle'
 import { Dot, Progress, Win } from '#/subjects/tdt4160/components/ui'
 import { problemAnchor } from '#/subjects/tdt4160/data/exams'
+import { momentsOfTopic, whereName } from '#/subjects/tdt4160/data/lectureGuide'
 import { lectureOf } from '#/subjects/tdt4160/data/lectures'
+import { clock } from '#/subjects/tdt4160/data/transcripts'
 import { pdfOf } from '#/subjects/tdt4160/data/pdfs'
 import { getTopic, topics } from '#/subjects/tdt4160/data/topics'
 import { taskTypes } from '#/subjects/tdt4160/data/tasktypes'
@@ -154,6 +156,7 @@ function TopicPage({ topic }: { topic: Topic }) {
               </ul>
             </Win>
           )}
+          <InLectures topic={topic} />
           <Win title="Læringsutbytte" icon="star">
             {topic.goals.map((g) => (
               <div key={g.id}>
@@ -202,6 +205,39 @@ function TopicPage({ topic }: { topic: Topic }) {
         )}
       </div>
     </>
+  )
+}
+
+/** Stedene i opptakene der læringsmålene forklares, gruppert på mål. Et trykk starter opptaket der. */
+function InLectures({ topic }: { topic: Topic }) {
+  const moments = momentsOfTopic(topic.id)
+  if (!moments.length) return null
+  return (
+    <Win title={`I forelesningene (${moments.length})`} icon="play" id="forelesningene" className="ux-anchor">
+      {topic.goals.map((g) => {
+        const ms = moments.filter((m) => m.goal === g.id)
+        if (!ms.length) return null
+        return (
+          <div key={g.id} className="stack" style={{ gap: 4 }}>
+            <strong style={{ fontSize: '0.875rem' }}>
+              {g.id} {g.title}
+            </strong>
+            <ul className="lecture-moments">
+              {ms.map((m) => (
+                <li key={`${m.lecture.id}-${m.part}-${m.t}`}>
+                  <Link to="/tdt4160/video/$id" params={{ id: m.lecture.id }} search={{ ...(m.part === 2 ? { time: 2 } : {}), t: m.t }}>
+                    <span className="muted">
+                      {whereName(m.lecture, m.part)} · {clock(m.t)}
+                    </span>{' '}
+                    {m.what}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      })}
+    </Win>
   )
 }
 

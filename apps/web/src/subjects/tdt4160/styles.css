@@ -1630,6 +1630,16 @@ td.dp-v { display: table-cell; }
 .transcript-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .transcript-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .transcript-list li > span { flex: 1 1 16rem; }
+.flash-source { display: inline-block; margin-top: 8px; font-size: 0.8125rem; }
+
+/* Kapitlene og eksamenstipsene under opptaket (data/lectureGuide.ts) */
+.chapters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 2px 12px; font-size: 0.875rem; }
+.chapters li { display: grid; grid-template-columns: 4.5em 1fr; gap: 6px; align-items: baseline; }
+.exam-tips { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.875rem; }
+.exam-tips li { display: grid; grid-template-columns: 4.5em 1fr; gap: 6px; align-items: baseline; }
+.lecture-moments { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.875rem; }
+.lecture-moments a { text-decoration: none; }
+.lecture-moments a:hover { text-decoration: underline; }
 
 /* Tekstlaget fra pdf.js (pdfjs-dist/web/pdf_viewer.css, bare det som trengs for å markere tekst) */
 .slide-page .textLayer { position: absolute; inset: 0; overflow: clip; line-height: 1; text-align: initial; transform-origin: 0 0; z-index: 0; forced-color-adjust: none;

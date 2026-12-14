@@ -10,6 +10,7 @@ import { useHydrated } from '#/shared/state/store'
 import { PracticeKeys } from '#/subjects/tdt4160/components/PracticeKeys'
 import { Dot, Progress } from '#/subjects/tdt4160/components/ui'
 import { decks, deckCount, flashcards, type DeckId, type Flashcard } from '#/subjects/tdt4160/data/flashcards'
+import { clock } from '#/subjects/tdt4160/data/transcripts'
 import { topicIds, topicNames } from '#/subjects/tdt4160/data/topics'
 import type { TopicId } from '#/subjects/tdt4160/data/types'
 import { pickWeighted } from '#/subjects/tdt4160/lib/pick'
@@ -143,6 +144,7 @@ export function Flashcards({ bunke, tema, onChange }: { bunke?: DeckId; tema?: T
               <div className="answer" aria-live="polite">
                 <span className="answer-label">Svar</span>
                 <Md>{current.back}</Md>
+                <VideoSource card={current} />
               </div>
             ) : (
               <p className="muted flash-hint">Trykk for svar</p>
@@ -243,6 +245,7 @@ export function QuickFlashcard() {
               <div className="qf-back" aria-live="polite">
                 <span className="qf-label">Svar</span>
                 <Md>{current.back}</Md>
+                <VideoSource card={current} />
               </div>
             ) : (
               <span className="qf-hint">trykk for svar</span>
@@ -278,5 +281,22 @@ export function QuickFlashcard() {
         </Link>
       </div>
     </div>
+  )
+}
+
+/** Kort fra forelesningene lenker til stedet i opptaket. Klikket skal ikke snu kortet. */
+function VideoSource({ card }: { card: Flashcard }) {
+  const v = card.video
+  if (!v) return null
+  return (
+    <Link
+      to="/tdt4160/video/$id"
+      params={{ id: v.lecture }}
+      search={{ ...(v.part === 2 ? { time: 2 } : {}), t: v.t }}
+      className="flash-source"
+      onClick={(e) => e.stopPropagation()}
+    >
+      Se forklaringen i {v.label} ({clock(v.t)}) →
+    </Link>
   )
 }

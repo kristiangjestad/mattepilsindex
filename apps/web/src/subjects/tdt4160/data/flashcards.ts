@@ -1,10 +1,11 @@
 // Flashkort laget av innholdet som allerede står på sidene: kontrollspørsmål, formler, fallgruver
 // og oppgavetyper. Kortene arver innholdet, så rettelser i temaene slår gjennom her også.
+import { lectureCards, whereName } from './lectureGuide'
 import { taskTypes } from './tasktypes'
 import { topics } from './topics'
 import type { TopicId } from './types'
 
-export type DeckId = 'sporsmal' | 'formler' | 'fallgruver' | 'oppgavetyper'
+export type DeckId = 'sporsmal' | 'formler' | 'fallgruver' | 'oppgavetyper' | 'forelesning'
 
 export type Flashcard = {
   /** Stabil nøkkel, f.eks. 'q:3.lw-kontroll'. Endres aldri. */
@@ -17,6 +18,8 @@ export type Flashcard = {
   back: string
   /** Kontrollspørsmål deler egenvurdering med temasiden (`questions`-samlingen). */
   question?: { topic: TopicId; id: string }
+  /** Kort fra forelesningene: stedet i opptaket der det forklares. */
+  video?: { lecture: string; part: number; t: number; label: string }
 }
 
 export const decks: { id: DeckId; name: string; about: string }[] = [
@@ -24,6 +27,7 @@ export const decks: { id: DeckId; name: string; about: string }[] = [
   { id: 'formler', name: 'Formler', about: 'Navnet på formelen foran, selve formelen bak.' },
   { id: 'fallgruver', name: 'Fallgruver', about: 'De vanlige feilene i hvert tema.' },
   { id: 'oppgavetyper', name: 'Oppgavetyper', about: 'Hva oppgaven ber om, og hvordan du løser den.' },
+  { id: 'forelesning', name: 'Fra forelesningene', about: 'Det foreleseren forklarer og legger vekt på, med lenke til stedet i opptaket.' },
 ]
 
 /** Kort nok til å brukes i en id, og likt hver gang navnet er likt. */
@@ -81,6 +85,24 @@ const taskTypeCards: Flashcard[] = taskTypes.map((t) => {
   }
 })
 
-export const flashcards: Flashcard[] = [...questionCards, ...formulaCards, ...pitfallCards, ...taskTypeCards]
+// Id-en lages av forsiden, så den står seg når kortene lages på nytt fra opptakene.
+const lectureDeck: Flashcard[] = (() => {
+  const seen = new Map<string, number>()
+  return lectureCards.map((c) => {
+    const base = `l:${c.key}:${slug(c.front).slice(0, 48) || 'kort'}`
+    const n = (seen.get(base) ?? 0) + 1
+    seen.set(base, n)
+    return {
+      id: n === 1 ? base : `${base}-${n}`,
+      deck: 'forelesning' as const,
+      topic: c.topic,
+      front: c.front,
+      back: c.back,
+      video: { lecture: c.lecture.id, part: c.part, t: c.t, label: whereName(c.lecture, c.part) },
+    }
+  })
+})()
+
+export const flashcards: Flashcard[] = [...questionCards, ...formulaCards, ...pitfallCards, ...taskTypeCards, ...lectureDeck]
 
 export const deckCount = (deck: DeckId) => flashcards.filter((c) => c.deck === deck).length

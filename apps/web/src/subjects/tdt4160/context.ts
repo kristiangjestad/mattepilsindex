@@ -11,7 +11,8 @@ import { sheet } from './data/sheet'
 import { taskTypes } from './data/tasktypes'
 import { fmtDate, getLecture, groupOf, lectureKinds, lectures, panoptoViewer, partName, topicsOfLecture, videoKey, type Lecture } from './data/lectures'
 import { getTopic, topics } from './data/topics'
-import { parseTranscript, transcriptMarkdown, transcriptUrl, wordCount } from './data/transcripts'
+import { clock, parseTranscript, transcriptMarkdown, transcriptUrl, wordCount } from './data/transcripts'
+import { guideOf, momentsOfTopic, whereName } from './data/lectureGuide'
 import { getPart, parts, partTitle } from './lib/videos'
 import { fieldGrid, tierInfo, type AnswerField, type Exam, type ExamId, type Figure, type Problem, type Tier, type Topic } from './data/types'
 import { drills } from './lib/drill'
@@ -44,6 +45,15 @@ function lectureMd(l: Lecture, link: Link) {
     [l.date ? `Opptak fra ${fmtDate(l.date)} 2026.` : '', 'Opptakene ligger i Panopto og krever NTNU-innlogging. Alt som blir sagt, finnes som tekst i transkripsjonene under.', 'På siden kan spilleren gjøres større eller mindre ved å dra i håndtakene på sidene av den. Den fester seg til normal størrelse, «Passer skjermen» og full bredde, og «Kinomodus» under spilleren gjør den så stor som skjermhøyden tillater. Bredden huskes. Opptaket merkes som sett av seg selv når det meste er spilt av, og en stripe under spilleren viser hvilke deler som er sett. Knappen «Merk som sett» overstyrer.'].filter(Boolean).join(' '),
     section('Opptak', bullets(l.videos.map((v, i) => `${partName(l, i + 1) || 'Opptak'}${v.duration ? ` (${v.duration})` : ''}: ${panoptoViewer(v.panopto)} · ${link('transkripsjon', `/transkripsjon/${videoKey(l, i + 1)}`)}`))),
     ts.length ? section('Temaer', bullets(ts.map((t) => `${topicLink(t, link)}: ${t.short}`))) : '',
+    ...l.videos.map((v, i) => {
+      const g = guideOf(videoKey(l, i + 1))
+      const at = (sec: number) => `[${clock(sec)}](${panoptoViewer(v.panopto)}&start=${sec})`
+      const name = partName(l, i + 1) || 'Opptaket'
+      return join(
+        g.chapters.length ? section(`Kapitler: ${name.toLowerCase()}`, bullets(g.chapters.map((c) => `${at(c.t)} ${c.title}`))) : '',
+        g.examTips.length ? section(`Om eksamen: ${name.toLowerCase()}`, bullets(g.examTips.map((e) => `${at(e.t)} ${e.text}`))) : '',
+      )
+    }),
   )
 }
 
@@ -97,6 +107,15 @@ function topicMd(t: Topic, link: Link) {
       ? `Det interaktive ${link('samlebåndet', '/samleband')} viser stans, bobler, tømming og fremoversending sykel for sykel. Modusen «Tell sykler» lar studenten beregne totalen selv.`
       : '',
     section('Læringsutbytte', t.goals.map((g) => `### ${g.id} ${g.title}\n\n${bullets(g.items)}`).join('\n\n')),
+    section(
+      'I forelesningene',
+      bullets(
+        momentsOfTopic(t.id).map((m) => {
+          const v = m.lecture.videos[m.part - 1]
+          return `${m.goal}, ${whereName(m.lecture, m.part)} ${clock(m.t)}: ${m.what} ([opptaket](${panoptoViewer(v.panopto)}&start=${m.t}), ${link('transkripsjon', `/transkripsjon/${videoKey(m.lecture, m.part)}`)})`
+        }),
+      ),
+    ),
     t.notes,
     section('Formler', t.formulas.map((f) => `${f.name}:\n\n$$${f.tex}$$`).join('\n\n')),
     section('Fallgruver', bullets(t.pitfalls)),

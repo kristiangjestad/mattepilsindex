@@ -16,7 +16,9 @@ import { Transcript } from '#/subjects/tdt4160/components/Transcript'
 import { WatchStrip } from '#/subjects/tdt4160/components/WatchStrip'
 import { Win } from '#/subjects/tdt4160/components/ui'
 import { fmtDate, getLecture, lectures, panoptoEmbed, panoptoViewer, partName, topicsOfLecture, videoKey, type Lecture } from '#/subjects/tdt4160/data/lectures'
+import { guideOf } from '#/subjects/tdt4160/data/lectureGuide'
 import { pdfOf } from '#/subjects/tdt4160/data/pdfs'
+import { clock } from '#/subjects/tdt4160/data/transcripts'
 import { topicNames } from '#/subjects/tdt4160/data/topics'
 import { comments } from '#/subjects/tdt4160/lib/comments'
 import { setVideoSeen, store, type VideoState } from '#/subjects/tdt4160/lib/store'
@@ -160,6 +162,8 @@ function LecturePage({ l }: { l: Lecture }) {
         Ser du ingen video, logg inn i Panopto først.
       </p>
 
+      <GuideBox partKey={key} onSeek={seek} />
+
       <Slides l={l} />
 
       <TranscriptBox
@@ -212,6 +216,46 @@ function watchText(seen: boolean, pct: number, auto: boolean) {
   if (seen) return pct ? `${pct} % spilt av` : ''
   if (!auto) return pct ? `${pct} % spilt av · merkes ikke av seg selv, siden du valgte selv` : ''
   return pct ? `${pct} % spilt av · blir sett av seg selv når nesten alt er spilt` : 'Blir merket som sett av seg selv når du har spilt det meste'
+}
+
+/** Kapitlene i opptaket og det foreleseren sier om eksamen, med tidspunkt som starter spilleren (data/lectureGuide.ts). */
+function GuideBox({ partKey, onSeek }: { partKey: string; onSeek: (sec: number) => void }) {
+  const g = guideOf(partKey)
+  const at = (t: number) => (
+    <button type="button" className="transcript-time" onClick={() => onSeek(t)} title="Spill av herfra">
+      {clock(t)}
+    </button>
+  )
+  return (
+    <>
+      {g.chapters.length > 0 && (
+        <nav className="stack" style={{ gap: 6 }} aria-label="Kapitler i opptaket">
+          <span style={{ fontSize: '0.8125rem', fontWeight: 700 }}>Kapitler</span>
+          <ol className="chapters">
+            {g.chapters.map((c) => (
+              <li key={c.t}>
+                {at(c.t)}
+                <span>{c.title}</span>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      {g.examTips.length > 0 && (
+        <details className="video-slides">
+          <summary>Om eksamen ({g.examTips.length})</summary>
+          <ul className="exam-tips">
+            {g.examTips.map((e) => (
+              <li key={`${e.t}-${e.text}`}>
+                {at(e.t)}
+                <span>{e.text}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
+  )
 }
 
 /** Hva som blir sagt i opptaket, under spilleren. Om den er åpen, huskes som for lysbildene (ui:transkripsjon). */
