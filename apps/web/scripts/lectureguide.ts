@@ -24,6 +24,9 @@ const isTopic = (v: unknown): v is TopicId => typeof v === 'string' && topics.so
 const str = (v: unknown, max: number) => (typeof v === 'string' && v.trim() && v.trim().length <= max ? v.trim() : null)
 const arr = (v: unknown) => (Array.isArray(v) ? (v as Record<string, unknown>[]) : [])
 
+/** Ord som tyder på at et kort bare gir mening for den som har sett forelesningen. */
+const LECTURE_REF = /\b(foreleser\w*|forelesning\w*|eksempelet|eksemplet|lysbilde\w*|tavla|denne prosessoren|Ripes-eksempl\w*)\b/i
+
 const out: Record<string, Guide> = {}
 let warnings = 0
 const warn = (key: string, msg: string) => {
@@ -69,6 +72,9 @@ for (const key of transcriptKeys) {
       warn(key, `kort med ugyldig tema eller tekst: ${JSON.stringify(c.front)}`)
       continue
     }
+    // Et kort skal kunne besvares uten å ha sett forelesningen.
+    const ref = `${front} ${back}`.match(LECTURE_REF)
+    if (ref) warn(key, `kort viser til forelesningen («${ref[0]}»): ${front}`)
     g.cards.push({ topic, t, front, back })
   }
   for (const e of arr(raw.examTips)) {

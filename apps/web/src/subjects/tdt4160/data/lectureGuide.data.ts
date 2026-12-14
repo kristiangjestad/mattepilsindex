@@ -100,33 +100,15 @@ export const guides: Record<string, Guide> = {
       },
       {
         "topic": "1",
-        "t": 387,
-        "front": "Hva skiller mikroarkitektur fra det foreleseren kaller makroarkitektur?",
-        "back": "Mikroarkitekturen beskriver hvordan for eksempel en prosessor er bygd opp innvendig. Makroarkitekturen beskriver hvordan større deler som prosessorer og minnesystem settes sammen."
-      },
-      {
-        "topic": "1",
         "t": 422,
-        "front": "Hva gjør kompilatoren, og hva gjør operativsystemet?",
-        "back": "Kompilatoren oversetter høynivåkode til instruksjoner. Operativsystemet tilbyr fellestjenester som ellers måtte bygges inn i hvert program."
-      },
-      {
-        "topic": "1",
-        "t": 644,
-        "front": "Hva illustrerer tidsforskjellen mellom NumPy og den enkle matrisemultiplikasjonen?",
-        "back": "To programmer kan beregne samme resultat og likevel bruke svært ulik tid. For store matriser brukte den enkle varianten nesten to minutter og NumPy rundt et tidels sekund. Implementasjonen avgjør hvor godt programmet utnytter maskinvaren."
+        "front": "Hvorfor tilbyr operativsystemet felles tjenester som filhåndtering til programmene på en maskin?",
+        "back": "Da kan programmene bruke samme grensesnitt for å lese og skrive filer. Hvert program slipper å implementere filsystemet og håndtere detaljene ved lagringsenheten selv."
       },
       {
         "topic": "1",
         "t": 996,
-        "front": "Hvordan bruker man den kvantitative metoden til å velge hva som skal optimaliseres?",
-        "back": "Mål kjøretiden, finn hvor tiden går og undersøk hvilke instruksjoner som brukes ofte. Prioriter det vanlige tilfellet. En avansert instruksjon som nesten aldri brukes, gir liten gevinst."
-      },
-      {
-        "topic": "1",
-        "t": 1695,
-        "front": "Hvor utføres beregningene ved KI på kanten?",
-        "back": "På eller nær enheten som samler inn dataene. Utfordringen er å få plass til beregningene innenfor energibudsjettet til en liten enhet."
+        "front": "Du kan halvere tiden brukt på én av to instruksjonstyper uten å påvirke resten av programmet. Hvilken måling avgjør hvilken du bør optimalisere?",
+        "back": "Mål hvor mye av kjøretiden som går til hver instruksjonstype. Velg den som tar mest tid totalt. En sjelden instruksjon kan være så kostbar per utførelse at den likevel står for mest tid."
       }
     ],
     "examTips": [
@@ -295,14 +277,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "1",
         "t": 1694,
-        "front": "Hva gjør henholdsvis kompilatoren og assembleren i eksemplet?",
-        "back": "Kompilatoren oversetter høynivåkode til assemblykode. Assembleren koder instruksjonene som bitmønstre maskinen kan utføre."
-      },
-      {
-        "topic": "1",
-        "t": 1817,
-        "front": "Hva går prinsippet om lagret program ut på?",
-        "back": "Minnet inneholder både instruksjoner og data. Prosessoren henter instruksjoner, utfører operasjonene på data og kan skrive resultatene tilbake til minnet."
+        "front": "En C-kompilator produserer assemblykode. Hva må assembleren gjøre med en instruksjon som `add x5, x6, x7` før prosessoren kan utføre den?",
+        "back": "Assembleren koder operasjonen og registernumrene som et binært instruksjonsord. Prosessoren dekoder dette ordet når den utfører instruksjonen."
       },
       {
         "topic": "1",
@@ -437,14 +413,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "1",
         "t": 1216,
-        "front": "Hvordan beregnes kjøretid med «The Iron Law»?",
-        "back": "$T = N \\cdot \\mathrm{CPI} \\cdot t_{\\text{sykel}} = N \\cdot \\mathrm{CPI}/f$. Her er $N$ antall utførte instruksjoner, CPI gjennomsnittlig antall sykler per instruksjon og $f$ klokkefrekvensen."
+        "front": "Hvordan uttrykker du CPU-tiden med antall utførte instruksjoner, gjennomsnittlig CPI og klokkefrekvens?",
+        "back": "$T = N \\cdot \\mathrm{CPI}/f$. Produktet av instruksjonsantallet $N$ og CPI gir antall klokkesykler. Deler du på frekvensen $f$ i hertz, får du tiden i sekunder."
       },
       {
         "topic": "1",
         "t": 1390,
-        "front": "Hva må holdes konstant for at CPI alene skal si hvilken maskin som kjører programmet raskest?",
-        "back": "Begge må utføre like mange instruksjoner og ha samme sykeltid. Da gir lavere CPI kortere kjøretid. IPC er den inverse av CPI."
+        "front": "Når er CPU-tiden direkte proporsjonal med gjennomsnittlig CPI ved sammenligning av to prosessorer?",
+        "back": "Når forholdet mellom antall utførte instruksjoner og klokkefrekvens er det samme. Det gjelder for eksempel når begge utfører like mange instruksjoner ved samme frekvens. Da er faktoren $N/f$ i $T=(N/f)\\cdot\\mathrm{CPI}$ konstant."
       },
       {
         "topic": "1",
@@ -469,12 +445,6 @@ export const guides: Record<string, Guide> = {
         "t": 2344,
         "front": "Hvordan påvirker spenning og klokkefrekvens dynamisk effekt?",
         "back": "Ved samme aktivitet og kapasitans er $P_{\\text{dyn}} \\propto V^2 f$. Dobbel frekvens gir dobbel dynamisk effekt ved fast spenning. Dobbel spenning gir firedobbel dynamisk effekt ved fast frekvens."
-      },
-      {
-        "topic": "1",
-        "t": 2546,
-        "front": "Hva prøver en testprogramsamling som SPEC CPU å representere?",
-        "back": "En bestemt type arbeidslast. Ved å kjøre de samme utvalgte programmene på flere maskiner kan vi sammenligne hvordan maskinene håndterer denne typen arbeid."
       }
     ],
     "examTips": []
@@ -602,8 +572,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "1",
         "t": 568,
-        "front": "Et program bruker 20 av 100 sekunder på multiplikasjon. Hvor mye raskere blir programmet hvis multiplikasjon går dobbelt så fort?",
-        "back": "Multiplikasjon tar nå 10 sekunder. De øvrige 80 sekundene er uendret. Ytelsen øker med $100/90-1\\approx 11{,}1\\,\\%$."
+        "front": "Et program bruker 20 av 100 sekunder på multiplikasjon. Bare multiplikasjon blir dobbelt så rask. Hvorfor øker ytelsen med mer enn 10 %?",
+        "back": "Tiden faller fra 100 til 90 sekunder, altså med 10 %. Ytelsen er omvendt proporsjonal med tiden og øker derfor med $100/90-1\\approx 11{,}1\\,\\%$."
       },
       {
         "topic": "1",
@@ -614,7 +584,7 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 1317,
-        "front": "Hvordan beregner du $(15+10)-(5+1)$ når verdiene ligger i x5 til x8 i denne rekkefølgen?",
+        "front": "I RV32I inneholder `x5`, `x6`, `x7` og `x8` henholdsvis 15, 10, 5 og 1. Hvordan beregner du $(15+10)-(5+1)$ i `x11` med to `add` og én `sub`? Bruk `x9` og `x10` til delsummene.",
         "back": "`add x9, x5, x6` gir 25. `add x10, x7, x8` gir 6. `sub x11, x9, x10` gir 19 i x11."
       },
       {
@@ -626,14 +596,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 1616,
-        "front": "Hva havner i x9 etter `lw x9, 8(x22)`?",
-        "back": "Prosessoren legger 8 til verdien i x22 for å finne byteadressen. Den leser ordet på denne adressen og legger ordets verdi i x9."
-      },
-      {
-        "topic": "2",
-        "t": 1871,
-        "front": "x6 inneholder startadressen til en tabell med 32-bits ord. Hvordan henter du A[1] til x9?",
-        "back": "`lw x9, 4(x6)`. Hver byte har sin egen adresse, og ett ord tar fire byte. A[0] har forskyvning 0 og A[1] har forskyvning 4."
+        "front": "I RV32I er `x22` lik 1000. Minnet inneholder ordet 42 på byteadresse 1008 og ordet 17 på byteadresse 1032. Hva står i `x9` etter `lw x9, 8(x22)`?",
+        "back": "`x9` inneholder 42. Forskyvningen er oppgitt i byte, så adressen er $1000+8=1008$. Instruksjonen henter ordet som ligger der."
       },
       {
         "topic": "2",
@@ -778,7 +742,7 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 704,
-        "front": "Hvordan kan maskinen skille `add` fra `sub` når begge har samme opcode og funct3?",
+        "front": "Hvilket felt skiller `add` fra `sub` i RV32I når både `opcode` og `funct3` er like?",
         "back": "Den sjekker `funct7`. For `add` er feltet `0000000`, og for `sub` er det `0100000`."
       },
       {
@@ -790,26 +754,26 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 1543,
-        "front": "Hvorfor ble subtraksjonen overskrevet i hvis–ellers-eksemplet?",
-        "back": "Etter `sub` fortsatte maskinen rett til `add`. Et ubetinget hopp til slutten etter `sub` sørger for at bare én gren utføres."
+        "front": "Hva må stå på den tomme linjen for at `x9` skal få summen når `x5` og `x6` er like, og differansen ellers?\n\n```asm\nbeq x5, x6, sum\nsub x9, x7, x8\n___\nsum: add x9, x7, x8\nslutt: nop\n```",
+        "back": "`j slutt` (eller `jal x0, slutt`). Uten hoppet fortsetter prosessoren fra `sub` til `add`, som overskriver differansen i `x9`."
       },
       {
         "topic": "2",
         "t": 1832,
-        "front": "Hva gjør assembleren med `j mål` og `nop`?",
+        "front": "Hvilke RV32I-instruksjoner tilsvarer pseudoinstruksjonene `j mål` og `nop`?",
         "back": "Begge er pseudoinstruksjoner. `j mål` blir `jal x0, mål`, som forkaster returadressen. `nop` blir `addi x0, x0, 0`, som lar registerverdiene stå uendret."
       },
       {
         "topic": "2",
         "t": 2118,
-        "front": "Hvordan får du løkken med telleren x6 satt til 5 til å stoppe etter fem runder?",
-        "back": "Test `beq x6, x0, slutt` øverst. Utfør løkkekroppen, tell ned med `addi x6, x6, -1` og hopp tilbake til testen. Uten nedtellingen forblir testen usann."
+        "front": "`x6` starter på 5. Hvilken `addi`-instruksjon mangler for at løkken skal øke `x7` med 1 nøyaktig fem ganger?\n\n```asm\ntest: beq x6, x0, slutt\n      addi x7, x7, 1\n      ___\n      j test\nslutt: nop\n```",
+        "back": "`addi x6, x6, -1`. Etter fem runder er `x6` lik 0. Neste gang testen utføres, tas grenen til `slutt`."
       },
       {
         "topic": "2",
         "t": 2528,
-        "front": "Hvor plasseres globale variabler og minne fra `malloc` i forelesningens minnekart?",
-        "back": "Globale variabler har fast plass i området for statiske data. `malloc` tildeler plass på heapen under kjøring. I dette kartet vokser heapen mot høyere adresser og stakken mot lavere."
+        "front": "En global peker i C får verdien fra et kall til `malloc`. Hvor i et typisk prosessminne ligger selve pekervariabelen og minnet den peker på?",
+        "back": "Den globale pekervariabelen ligger i området for statiske data. Blokken som `malloc` tildeler under kjøring, ligger på heapen."
       }
     ],
     "examTips": [
@@ -942,20 +906,20 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 481,
-        "front": "Hva må en funksjon gjøre hvis den overskriver et register som kallkonvensjonen krever bevart?",
-        "back": "Den må sørge for at registeret har sin opprinnelige verdi ved retur. Den kan lagre verdien på stakken før den endrer registeret og hente den tilbake til slutt."
+        "front": "En RISC-V-funksjon endrer både `s0` og `t0` og returnerer uten å gjenopprette dem. Hvilken endring bryter med standard kallkonvensjon?",
+        "back": "Endringen av `s0`. Funksjonen må gjenopprette den opprinnelige verdien av `s0` før retur. Hvis den som kaller funksjonen trenger verdien i `t0` etterpå, må den selv sikre den."
       },
       {
         "topic": "2",
         "t": 584,
-        "front": "Hvorfor trekker funksjonen i Godbolt 48 fra `sp` og legger til 48 før retur?",
-        "back": "Stakken vokser mot lavere adresser. Funksjonen reserverer 48 byte til stakkrammen, blant annet for returadressen og s0. Etter å ha gjenopprettet registrene frigir den rammen ved å øke `sp` igjen."
+        "front": "En RISC-V-funksjon starter med `addi sp, sp, -48` og utfører `addi sp, sp, 48` rett før retur. Hva gjør disse instruksjonene med stakken?",
+        "back": "Den første reserverer en stakkramme på 48 byte fordi stakken vokser mot lavere adresser. Den andre frigir plassen ved å flytte stakkpekeren tilbake. Eventuelle lagrede registre må gjenopprettes separat."
       },
       {
         "topic": "2",
         "t": 1030,
-        "front": "Hva returnerer rekursjonseksemplet med startverdi 0 og maksimum 2?",
-        "back": "Kallene med 0, 1 og 2 har hver sin stakkramme. Grunntilfellet returnerer 2. Kallet med 1 returnerer $1+2=3$, og det første kallet returnerer $0+3=3$."
+        "front": "En rekursiv funksjon har $f(2)=2$ og $f(n)=n+f(n+1)$ for $n<2$. Hvilke verdier returnerer kallene i rekkefølge når du starter med $f(0)$?",
+        "back": "Først returnerer $f(2)$ verdien 2. Deretter returnerer $f(1)$ verdien $1+2=3$. Til slutt returnerer $f(0)$ verdien $0+3=3$. Hvert kall bruker sin egen verdi av $n$ når det fortsetter etter det rekursive kallet."
       },
       {
         "topic": "2",
@@ -972,8 +936,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 1866,
-        "front": "Hva er forskjellen mellom baseadressering og PC-relativ adressering?",
-        "back": "Ved baseadressering legges forskyvningen til verdien i et angitt register, som i `lw`. Ved PC-relativ adressering legges forskyvningen til adressen til gjeldende instruksjon."
+        "front": "En `lw` og en `beq` som tas, flyttes begge 64 byte frem i minnet. Registerverdiene og de kodede forskyvningene er uendret. Hvordan endres adressene de beregner?",
+        "back": "`lw` leser fra samme adresse fordi basisregisteret er uendret. Måladressen for `beq` flyttes 64 byte frem fordi forskyvningen legges til greninstruksjonens egen adresse."
       },
       {
         "topic": "2",
@@ -1106,32 +1070,32 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "3",
         "t": 619,
-        "front": "Hvordan kan samme datasti utføre flere instruksjonstyper?",
-        "back": "Kontrollenheten setter signaler som blant annet styrer multipleksere. Dermed kan forskjellige datakilder bruke samme ALU eller skriveport uten at utgangene kobles direkte sammen."
+        "front": "Hvordan gjør multipleksere det mulig å dele én ALU mellom flere instruksjonstyper i en enkeltsykelprosessor?",
+        "back": "Kontrollenheten styrer hvilke data som når ALU-inngangene. For eksempel kan samme inngang få enten en registerverdi eller en konstant fra instruksjonen."
       },
       {
         "topic": "3",
         "t": 964,
-        "front": "PC er 16 og instruksjonen er en vanlig 32-bits add. Når blir PC 20?",
-        "back": "Mens instruksjonen hentes fra adresse 16, beregner en egen adder $16+4=20$. PC-registeret overtar 20 ved neste stigende klokkeflanke."
+        "front": "En enkeltsykelprosessor oppdaterer PC på stigende flanke. Den henter en 32-bits `add` fra byteadresse 16. Hva ligger på PC-registerets inngang og utgang like før neste stigende flanke?",
+        "back": "Inngangen har 20 fra adderen som beregner $16+4$. Utgangen har fortsatt 16 og endres først etter flanken."
       },
       {
         "topic": "3",
         "t": 1341,
-        "front": "Hvilke bit i en R-type-instruksjon velger registrene?",
+        "front": "Hvilke bit i en R-type-instruksjon i RV32I angir de to kilderegistrene og målregisteret?",
         "back": "`rs1` er bit 19–15, `rs2` er bit 24–20 og `rd` er bit 11–7. Hvert felt på fem bit velger ett av 32 registre."
       },
       {
         "topic": "3",
         "t": 1595,
-        "front": "Hva velger ALUSrc for add og lw?",
-        "back": "For `add` får ALU-en den andre registerverdien. For `lw` får den den fortegnsutvidede konstanten som skal legges til basisadressen."
+        "front": "Hvilken verdi velger `ALUSrc` som andre ALU-operand for henholdsvis `add x3, x1, x2` og `lw x3, -8(x1)` i en RV32I-enkeltsykelprosessor?",
+        "back": "For `add` velges innholdet i `x2`. For `lw` velges konstanten −8, fortegnsutvidet til 32 bit. ALU-en legger den til innholdet i `x1`."
       },
       {
         "topic": "3",
         "t": 1689,
-        "front": "Hvorfor skal ikke ALU-resultatet skrives direkte til målet for lw?",
-        "back": "ALU-en beregner adressen. Dataminnet leverer verdien på adressen, og MemtoReg velger denne verdien for tilbakeskriving."
+        "front": "Hva ville havnet i målregisteret hvis `MemtoReg` feilaktig valgte ALU-resultatet under `lw` i en enkeltsykelprosessor?",
+        "back": "Registeret ville fått den effektive adressen, altså basisverdien pluss forskyvningen. `lw` skal skrive inn ordet som dataminnet leverer fra den adressen."
       },
       {
         "topic": "3",
@@ -1142,14 +1106,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "3",
         "t": 2026,
-        "front": "Hvilken adresse er utgangspunktet for et tatt beq-hopp?",
-        "back": "Adressen til selve `beq`-instruksjonen. En egen adder legger den fortegnede byteforskyvningen til gjeldende PC. Alternativet er $PC+4$."
+        "front": "I RV32I ligger `beq` på byteadresse 80. Grenen tas med en forskyvning på −12 byte. Hvilken verdi skal adderen bruke som basis, og hva blir måladressen?",
+        "back": "Basis er adressen til `beq` selv, altså 80. Måladressen blir $80-12=68$. Verdien 84 er adressen til neste sekvensielle instruksjon."
       },
       {
         "topic": "3",
         "t": 2090,
-        "front": "Hvorfor kan ikke Zero alene velge hoppadressen i en prosessor som støtter beq?",
-        "back": "Også `sub` med 2 og 2 gir null. Hoppadressen skal bare velges når både Branch og Zero er 1. En OG-port kombinerer signalene."
+        "front": "En enkeltsykelprosessor har `beq` som eneste greninstruksjon. `Branch` er 1 bare for `beq`, og `Zero` er 1 når ALU-resultatet er null. Hvorfor må valget av grenmål bruke begge signalene?",
+        "back": "En `sub` med like operander gir også `Zero = 1`, men skal gå videre til neste instruksjon. Grenmålet velges bare når både `Branch` og `Zero` er 1."
       }
     ],
     "examTips": [
@@ -1276,8 +1240,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "3",
         "t": 199,
-        "front": "Hvordan havner 30 i x3 ved `add x3, x1, x2` når registrene inneholder 10 og 20?",
-        "back": "ALUSrc = 0 velger registerverdien 20 som andre operand. ALU-en summerer til 30. MemtoReg = 0 velger ALU-resultatet, og RegWrite = 1 tillater skriving til x3. Begge minnesignalene er 0."
+        "front": "En RV32I-enkeltsykelprosessor kjører `add x3, x1, x2` med `x1 = 10` og `x2 = 20`. ALU-resultatet går også til dataminnets adresseinngang. Hvordan skal kontrollen styre minnet og tilbakeskrivingen?",
+        "back": "Sett `MemRead = 0` og `MemWrite = 0` slik at adresse 30 ikke brukes. La `MemtoReg` velge ALU-resultatet og sett `RegWrite = 1` slik at `x3` får 30."
       },
       {
         "topic": "3",
@@ -1287,39 +1251,27 @@ export const guides: Record<string, Guide> = {
       },
       {
         "topic": "3",
-        "t": 970,
-        "front": "Hva gjør sw når basisverdien er 1032, forskyvningen er −4 og x10 inneholder skrivedata 2?",
-        "back": "ALU-en beregner $1032-4=1028$. Verdien 2 går fra andre leseport til dataminnet og skrives på adresse 1028. Ingen registre oppdateres."
-      },
-      {
-        "topic": "3",
         "t": 1067,
-        "front": "Hvorfor kan MemtoReg være «don’t care» for sw, mens RegWrite må være 0?",
+        "front": "I en enkeltsykelprosessor velger `MemtoReg` mellom ALU-resultatet og minnedata for tilbakeskriving. Hvorfor kan `MemtoReg` være «don’t care» for `sw`, mens `RegWrite` må være 0?",
         "back": "RegWrite = 0 hindrer registerskriving uansett hva multiplekseren velger. Hvis RegWrite kunne bli 1, kunne et register blitt overskrevet."
       },
       {
         "topic": "3",
-        "t": 1348,
-        "front": "En beq ligger på adresse 16 med byteforskyvning 8. Hva blir neste PC for 2 mot 2 og 15 mot 2?",
-        "back": "Ved 2 mot 2 gir subtraksjonen null, så neste PC er $16+8=24$. Ved 15 mot 2 blir differansen 13 og Zero blir 0. Da velges $16+4=20$."
-      },
-      {
-        "topic": "3",
         "t": 1845,
-        "front": "Hvorfor må MemRead være 0 når instruksjonen ikke trenger minnedata?",
+        "front": "Hvorfor er det risikabelt å sette `MemRead = 1` under `add` hvis ALU-resultatet er koblet til dataminnets adresseinngang og leseresultatet forkastes?",
         "back": "Selv om resultatet forkastes, kan en lesing fra en ulovlig adresse utløse et unntak. Enkelte adresser kan også gi en tilstandsendring ved lesing."
       },
       {
         "topic": "3",
         "t": 1968,
-        "front": "Hvorfor trenger dataminnet to kontrollbit?",
-        "back": "Det må kunne lese, skrive eller la være å gjøre noe. Ett bit gir bare to alternativer. Kombinasjonen der begge signalene er 1, er ikke spesifisert i denne modellen."
+        "front": "Hvor mange kontrollbit trengs minst for å velge mellom lesing, skriving og ingen tilgang til dataminnet?",
+        "back": "To bit. Ett bit gir bare to kombinasjoner, mens to bit gir fire. Tre av dem er nok til å kode de tre valgene."
       },
       {
         "topic": "3",
         "t": 2295,
-        "front": "Kan hovedkontrollordet alene skille add fra sub i denne prosessoren?",
-        "back": "Nei. De har samme opcode og får samme kontrollord med ALUOp = 10. ALU-kontrollen bruker også funksjonsfeltene, der bit 30 skiller de to."
+        "front": "I en RV32I-enkeltsykelprosessor bruker hovedkontrollen bare opcode. Hvordan kan ALU-kontrollen likevel skille `add` fra `sub`?",
+        "back": "Begge har samme opcode og `funct3`, men instruksjonsbit 30, som ligger i `funct7`, er 0 for `add` og 1 for `sub`. ALU-kontrollen bruker funksjonsbitene sammen med `ALUOp` fra hovedkontrollen."
       }
     ],
     "examTips": [
@@ -1449,18 +1401,6 @@ export const guides: Record<string, Guide> = {
     "cards": [
       {
         "topic": "3",
-        "t": 834,
-        "front": "Hvordan regnes $13-30$ med seks bit i toerkomplement?",
-        "back": "30 er `011110`. Inverter til `100001` og legg til 1 for å få `100010`. Summen `001101 + 100010` blir `101111`, som er $-32+8+4+2+1=-17$."
-      },
-      {
-        "topic": "3",
-        "t": 1206,
-        "front": "Hvorfor blir $5+4$ til $-7$ med fire bit i toerkomplement?",
-        "back": "`0101 + 0100` gir `1001`, som tolkes som $-8+1=-7$. Den riktige summen 9 er større enn største representerbare verdi 7. To positive operander ga negativt resultat, altså overflyt."
-      },
-      {
-        "topic": "3",
         "t": 1307,
         "front": "Er mente ut av det øverste bitet nok til å påvise overflyt i toerkomplement?",
         "back": "Nei. Med fire bit gir `1101 + 1101` en mente ut og resultatet `1010`. Det er riktig verdi for $-3+(-3)=-6$. Ved addisjon oppstår fortegnet overflyt når operandene har samme fortegn og resultatet får motsatt fortegn."
@@ -1474,7 +1414,7 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "3",
         "t": 1774,
-        "front": "Hvordan bygges fulladderens sumbit fra sannhetstabellen med sum av produkter?",
+        "front": "Hvordan kan du bygge sumbitet i en ettbits fulladder med OG-, ELLER- og IKKE-porter ut fra radene i sannhetstabellen?",
         "back": "Lag én OG-port for hver kombinasjon som gir sum 1, altså 001, 010, 100 og 111. Inverter inngangene som er 0 i hver kombinasjon. Koble de fire resultatene til en ELLER-port."
       },
       {
@@ -1621,8 +1561,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "7",
         "t": 156,
-        "front": "Hvor mange parallelle addisjoner kan en 32-bits ALU gjøre med 8-bits SIMD-operander?",
-        "back": "Fire. Mentekjeden brytes ved grensene mellom de fire gruppene, slik at mente fra én sum ikke påvirker den neste. Med 16-bits operander får vi to summer."
+        "front": "En 32-bits SIMD-enhet skal addere to tabeller med 16 elementer hver, parvis. Hvor mange addisjonsinstruksjoner trengs med 8-bits elementer og med 16-bits elementer når alle banene brukes?",
+        "back": "Med 8 bit får vi fire summer per instruksjon og trenger $16/4=4$ instruksjoner. Med 16 bit får vi to summer per instruksjon og trenger $16/2=8$."
       },
       {
         "topic": "3",
@@ -1633,32 +1573,26 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "3",
         "t": 660,
-        "front": "Hva gjør den enkle multiplikasjonskretsen i hver runde?",
-        "back": "Hvis laveste bit i multiplikatoren er 1, legges multiplikanden til produktet. Så skiftes multiplikatoren mot høyre og multiplikanden mot venstre. Produktregisteret starter på 0."
+        "front": "En skift-og-adder-krets for fortegnsløse tall har separate registre for multiplikand, multiplikator og produkt. Produktet starter på 0. Hvordan oppdateres registrene i én runde når multiplikatoren behandles fra minst signifikante bit?",
+        "back": "Hvis multiplikatorens laveste bit er 1, legges multiplikanden til produktet. Ved 0 beholdes produktet. I begge tilfeller skiftes multiplikatoren ett bit til høyre og multiplikanden ett bit til venstre."
       },
       {
         "topic": "3",
         "t": 1084,
-        "front": "Hvordan kan den forbedrede multiplikatoren behandle ett bit per klokkesyklus?",
-        "back": "Den skifter og adderer parallelt. Etter hvert som bitene i multiplikatoren er brukt, kan plassen deres i registeret brukes til produktbit."
-      },
-      {
-        "topic": "3",
-        "t": 1482,
-        "front": "Hva er kvotienten og resten når 104 deles på 14, og hvordan sjekker du svaret?",
-        "back": "Kvotienten er 7 (`111`) og resten er 6 (`110`). Kontrollregningen er $7\\cdot14+6=104$, og resten er mindre enn 14."
+        "front": "Hvorfor kan multiplikatoren og delproduktet dele ett register i en multiplikasjonskrets som behandler ett bit om gangen fra høyre?",
+        "back": "Hvert høyreskift fjerner et ferdigbehandlet bit fra multiplikatoren. Samtidig flyttes et nytt produktbit inn på den ledige plassen. Etter siste runde inneholder registeret hele produktet."
       },
       {
         "topic": "3",
         "t": 1826,
-        "front": "Hvorfor kan ikke den viste divisjonen bruke et tre av subtraksjoner på samme måte som multiplikasjon bruker et addertre?",
-        "back": "Hvert trinn må avgjøre om den forskjøvede divisoren kan trekkes fra. Det avgjør både neste kvotientbit og hvilken rest neste trinn skal bruke."
+        "front": "Hvorfor må hvert trinn i binær langdivisjon vente på forrige trinn, mens delprodukter i multiplikasjon kan summeres parvis i parallell?",
+        "back": "I divisjon avgjør sammenligningen med den forskjøvede divisoren om vi skal trekke den fra. Neste trinn trenger resten etter dette valget. I multiplikasjon kan hvert delprodukt beregnes direkte fra operandene."
       },
       {
         "topic": "3",
         "t": 2000,
-        "front": "Hva er `11,01` i et fortegnsløst fastkommaformat med to brøkbit?",
-        "back": "Bitvektene er $2,1,1/2,1/4$. Tallet er $2+1+1/4=3{,}25$. Flyttes kommaet én plass til venstre med samme bitbredde, blir minste trinn en åttendedel, men største verdi blir mindre."
+        "front": "Et fortegnsløst fastkommaformat har fire bit. Hvordan endres minste trinn og største verdi når antallet brøkbit øker fra to til tre?",
+        "back": "Minste trinn halveres fra $2^{-2}=0{,}25$ til $2^{-3}=0{,}125$. Største verdi har alle fire bit satt og går fra $15/4=3{,}75$ til $15/8=1{,}875$."
       }
     ],
     "examTips": []
@@ -1760,14 +1694,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "3",
         "t": 451,
-        "front": "Hva vinner du på flere brøkbiter eller flere eksponentbiter?",
-        "back": "Flere brøkbiter gir tettere avstand mellom tall ved samme eksponent. Flere eksponentbiter gir et større spenn i størrelsesorden."
+        "front": "Hva skjer med avstanden mellom nabotall i intervallet $[1,2)$ når et binært flyttallsformat får én ekstra brøkbit?",
+        "back": "Avstanden halveres. Med $n$ brøkbiter er avstanden $2^{-n}$. Med én bit til blir den $2^{-(n+1)}$."
       },
       {
         "topic": "3",
         "t": 1204,
-        "front": "Hvorfor kan summen av to motsatt like store flyttall og 1 bli både 0 og 1?",
-        "back": "Legger du sammen de to store tallene først, får du null og deretter 1. Legger du 1 til et svært stort tall først, kan avrunding fjerne eneren. Da blir sluttsummen 0."
+        "front": "I binary32 rundes hvert resultat til nærmeste representerbare tall. La $a=2^{26}$. Hva blir $(a-a)+1$ og $a+(-a+1)$?",
+        "back": "Det første uttrykket gir $1$. I det andre er neste representerbare tall over $-a$ lik $-a+4$. Dermed rundes $-a+1$ til $-a$, og summen blir $0$."
       },
       {
         "topic": "3",
@@ -1789,12 +1723,6 @@ export const guides: Record<string, Guide> = {
       },
       {
         "topic": "3",
-        "t": 2141,
-        "front": "Hvordan koder du −3,25 direkte fra binær form i enkeltpresisjon?",
-        "back": "$-11{,}01_2=-1{,}101_2\\cdot 2^1$. Fortegnsbiten er `1`, eksponentfeltet er `10000000`, og brøkfeltet starter med `101` etterfulgt av 20 nuller."
-      },
-      {
-        "topic": "3",
         "t": 2356,
         "front": "Hva betyr et eksponentfelt med bare nuller i IEEE 754?",
         "back": "Er også brøkfeltet null, får du positiv eller negativ null avhengig av fortegnet. Et brøkfelt ulik null gir et subnormalt tall uten skjult ener."
@@ -1802,8 +1730,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "3",
         "t": 2459,
-        "front": "Hvordan legger maskinvaren sammen to normaliserte flyttall?",
-        "back": "Finn eksponentforskjellen og høyreskift signifikanden til tallet med minst eksponent til eksponentene er like. Legg sammen med hensyn til fortegn, normaliser resultatet og rund av."
+        "front": "To normaliserte binære flyttall har samme eksponent. Hvordan normaliserer du summen når signifikandene gir $1{,}11_2+1{,}01_2=11{,}00_2$?",
+        "back": "Flytt komma én plass mot venstre og øk eksponenten med én. Med opprinnelig eksponent $e$ blir summen $1{,}10_2\\cdot 2^{e+1}$."
       }
     ],
     "examTips": [
@@ -1934,14 +1862,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "3",
         "t": 121,
-        "front": "Hvorfor høyreskiftes signifikanden til 0,28125 tre plasser ved addisjon med 3?",
-        "back": "Eksponentene er −2 og 1. Tre høyreskift kompenserer for at den minste eksponenten økes med tre. Da har bitene samme plassverdi i begge operandene."
+        "front": "Ved binær flyttallsaddisjon av 0,28125 og 3 skal begge tallene ha eksponent 1. Hvordan skrives 0,28125 med denne eksponenten?",
+        "back": "$0{,}28125=1{,}001_2\\cdot 2^{-2}=0{,}001001_2\\cdot 2^1$. Eksponenten øker med tre, så signifikanden høyreskiftes tre plasser."
       },
       {
         "topic": "3",
         "t": 353,
-        "front": "Hvordan kombinerer du eksponentfeltene ved multiplikasjon i enkeltpresisjon?",
-        "back": "Før eventuell normalisering blir det nye feltet $E_1+E_2-127$. Begge feltene inneholder forskyvningen 127, og resultatet skal bare inneholde den én gang."
+        "front": "To normale binary32-tall har eksponentfelt 130 og 125. Hva blir produktets eksponentfelt hvis signifikandproduktet allerede er normalisert?",
+        "back": "Feltet blir $130+125-127=128$. Begge feltene inneholder forskyvningen 127, så vi trekker den fra én gang."
       },
       {
         "topic": "3",
@@ -1952,14 +1880,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "3",
         "t": 1629,
-        "front": "Hvorfor tar load 800 ps når store tar 700 ps i eksemplet?",
-        "back": "Begge bruker 200 ps til instruksjonshenting, 100 ps til registerlesing, 200 ps til adresseberegning og 200 ps til dataminnet. Load trenger i tillegg 100 ps til å skrive verdien til registerfila."
+        "front": "I en enkeltsykelprosessor tar instruksjonshenting, adresseberegning og dataminne hver 200 ps. Registerlesing og registerskriving tar hver 100 ps. Hva blir forsinkelsen gjennom datastien for `lw` og `sw` når andre forsinkelser neglisjeres?",
+        "back": "Begge bruker $200+100+200+200=700$ ps fram til og med dataminnet. `sw` er da ferdig. `lw` må også skrive til registerfila og trenger totalt 800 ps."
       },
       {
         "topic": "3",
         "t": 1994,
-        "front": "Hvorfor er kritisk sti for beq 500 ps når hoppmålet er klart etter 400 ps?",
-        "back": "Valget av neste PC må vente på sammenligningen. Instruksjonshenting, registerlesing og ALU tar til sammen $200+100+200=500$ ps. Beregningen av hoppmålet skjer parallelt."
+        "front": "For `beq` er grenmålet klart etter 400 ps. Parallelt går signalet gjennom instruksjonsminnet (200 ps), registerfila (100 ps) og ALU-en (200 ps) for å sammenligne operandene. Når kan neste PC velges hvis selve valget tar null tid og PC + 4 er klar?",
+        "back": "Etter 500 ps. Sammenligningen tar $200+100+200=500$ ps. Valget må vente på den tregeste av de parallelle signalveiene."
       },
       {
         "topic": "3",
@@ -1976,8 +1904,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "4",
         "t": 2498,
-        "front": "Hvor lagres operandene og summen under addisjonen i flersykelprosessoren?",
-        "back": "Etter dekoding ligger operandene i A og B. ALU-en legger dem sammen, og ALUOut lagrer summen 30. I siste steg skrives 30 til x3."
+        "front": "I en flersykelprosessor beregner ALU-en summen for `add` i én sykel. Registerfila skrives i neste sykel. Hvorfor lagres summen i `ALUOut`?",
+        "back": "ALU-en er kombinatorisk. Utgangen kan endre seg når inngangene eller kontrollsignalene endres. `ALUOut` holder summen stabil fram til registerfila har tatt imot den."
       }
     ],
     "examTips": []
@@ -2099,26 +2027,26 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "4",
         "t": 804,
-        "front": "Hvorfor kan PCWriteCond være likegyldig når PCWrite er 1?",
-        "back": "PCWrite går inn på en ELLER-port som styrer skriving til PC. En ener der sikrer skriving uansett verdi på den betingede inngangen."
+        "front": "Skrivesignalet til PC er `PCWrite OR (PCWriteCond AND Zero)`. Hvorfor kan `PCWriteCond` settes til «likegyldig» når `PCWrite = 1`?",
+        "back": "ELLER-porten gir 1 så snart én inngang er 1. PC oppdateres derfor uansett verdi på `PCWriteCond` og `Zero`."
       },
       {
         "topic": "4",
         "t": 958,
-        "front": "Hvilke tilstander følger add i foreleserens flersykelprosessor?",
-        "back": "Tilstand 0 henter instruksjonen, 1 dekoder den, 6 utfører addisjonen og 7 skriver tilbake. Deretter går kontrollen tilbake til 0."
+        "front": "En flersykelprosessor henter `add x3, x1, x2` og leser registrene under dekoding. Hvordan går verdiene fra `x1` og `x2` videre gjennom datastien i de to siste syklene?",
+        "back": "Først legger ALU-en sammen verdiene fra `x1` og `x2` og lagrer summen i et mellomregister. Deretter skrives summen til `x3`. Instruksjonen trenger ingen tilgang til dataminnet."
       },
       {
         "topic": "5",
         "t": 1210,
-        "front": "Hva skiller en avhengighet fra en fare?",
-        "back": "Avhengigheten ligger i programmet. En fare oppstår når måten en bestemt prosessor utfører instruksjonene på, kan gjøre at avhengigheten brytes."
+        "front": "Hvorfor kan to instruksjoner ha en dataavhengighet uten at det oppstår en datafare?",
+        "back": "Avhengigheten følger av at den ene instruksjonen bruker resultatet fra den andre. Hvis resultatet allerede er tilgjengelig når det leses, gir avhengigheten ingen fare."
       },
       {
         "topic": "5",
         "t": 1466,
-        "front": "Hva illustrerer det at en klesvask blir ferdig hver halvtime etter oppstart?",
-        "back": "Fire steg på en halvtime gir to timers behandlingstid per vask. Når stegene arbeider på hver sin vask samtidig, kan likevel én vask bli ferdig hver halvtime."
+        "front": "Et samlebånd har fire steg på én sykel hver og tar inn én instruksjon per sykel uten stans. Hvordan kan det fullføre én instruksjon per sykel når hver instruksjon tar fire sykler?",
+        "back": "Stegene arbeider samtidig på hver sin instruksjon. Når samlebåndet er fullt, går én instruksjon ut av siste steg i hver sykel, selv om hver enkelt har brukt fire sykler."
       },
       {
         "topic": "5",
@@ -2129,8 +2057,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "5",
         "t": 2291,
-        "front": "Hvorfor går add gjennom MEM selv om den ikke bruker dataminnet?",
-        "back": "Hvis add tok igjen en eldre instruksjon, kunne begge trenge tilbakeskriving i samme sykel. En fast rekkefølge gjennom alle steg unngår denne konflikten."
+        "front": "En `lw` etterfølges av en uavhengig `add` i et samlebånd med IF, ID, EX, MEM og WB. Registerfila har én skriveport. Hvilken konflikt oppstår hvis `add` går rett fra EX til WB?",
+        "back": "Begge når WB i samme sykel. De trenger samme skriveport samtidig, så det oppstår en strukturfare. Lar man `add` passere MEM uten minneaksess, kommer den til WB én sykel senere."
       },
       {
         "topic": "5",
@@ -2257,21 +2185,15 @@ export const guides: Record<string, Guide> = {
     "cards": [
       {
         "topic": "5",
-        "t": 131,
-        "front": "Hvordan finner du IPC for 96 uavhengige instruksjoner i et tomt femstegs samlebånd uten stans?",
-        "back": "Det går fire sykler før første sykel med en ferdig instruksjon. Dermed blir IPC $96/(4+96)=0{,}96$."
-      },
-      {
-        "topic": "5",
         "t": 376,
-        "front": "Hvorfor øker IPC fra 0,91 til 0,991 når programmet vokser fra 91 til 991 instruksjoner i et tistegs samlebånd?",
-        "back": "Begge programmene har ni oppstartssykler. Uten stans blir IPC henholdsvis $91/100$ og $991/1000$. Oppstarten utgjør en mindre andel av totalen."
+        "front": "Et tomt tistegs samlebånd tar inn én instruksjon per sykel uten stans. Hvorfor øker gjennomsnittlig IPC fra 0,91 til 0,991 når programmet vokser fra 91 til 991 instruksjoner?",
+        "back": "Begge programmene bruker ni sykler før den første sykelen med en ferdig instruksjon. Disse ni syklene utgjør en mindre andel i det lange programmet. IPC blir henholdsvis $91/100$ og $991/1000$."
       },
       {
         "topic": "5",
         "t": 436,
-        "front": "Hvorfor gir ikke fem samlebåndssteg automatisk fem ganger så høy ytelse?",
-        "back": "Det tregeste steget bestemmer klokkeperioden. I eksemplet krever femdobling 160 ps per steg, men det tregeste bruker 200 ps. Med full utnyttelse blir forbedringen $800/200=4$."
+        "front": "En enkeltsykelprosessor bruker 800 ps per instruksjon. Et femstegs samlebånd fullfører én instruksjon per sykel når det er fullt. Tregeste steg tar 200 ps. Hvor mange ganger høyere blir gjennomstrømningen uten registerforsinkelse og stans?",
+        "back": "Fire ganger høyere. Det tregeste steget bestemmer klokkeperioden, så forholdet blir $800/200=4$. En femdobling ville krevd en periode på 160 ps."
       },
       {
         "topic": "5",
@@ -2281,21 +2203,9 @@ export const guides: Record<string, Guide> = {
       },
       {
         "topic": "5",
-        "t": 1095,
-        "front": "Hvorfor er ikke videresending alene nok når en add straks trenger resultatet fra lw?",
-        "back": "Etter EX har lw bare beregnet adressen. Verdien kommer først etter MEM, for sent til neste instruksjons EX-steg. Den må vente én sykel."
-      },
-      {
-        "topic": "5",
         "t": 1314,
         "front": "Hva gjør samlebåndet hvis det antar at en forgreining ikke tas, men den tas likevel?",
         "back": "Det forkaster de yngre instruksjonene som ble hentet fra feil vei og fortsetter fra hoppmålet. Det etterlater hull i samlebåndet."
-      },
-      {
-        "topic": "5",
-        "t": 1862,
-        "front": "Hvorfor holder to nop før add i Ripes-eksemplet uten videresending?",
-        "back": "De forsinker registerlesingen til siste addi når WB. Skriving i første halvdel av sykelen og lesing i andre gjør at add får både 17 og 13."
       },
       {
         "topic": "5",
@@ -2431,51 +2341,33 @@ export const guides: Record<string, Guide> = {
     "cards": [
       {
         "topic": "5",
-        "t": 191,
-        "front": "Hva skjer med avhengigheten hvis du setter to uavhengige instruksjoner mellom produsent og forbruker?",
-        "back": "Forbrukeren trenger fortsatt resultatet. I dette femstegs samlebåndet rekker produsenten å skrive før forbrukeren leser, så datafaren forsvinner."
-      },
-      {
-        "topic": "5",
         "t": 830,
-        "front": "Hvordan ser du i et tidsdiagram om videresending er mulig?",
-        "back": "Følg verdien fra den er klar til steget som trenger den. Pilen må gå fremover i tid. Hvis mottakeren trenger verdien tidligere, må den vente."
-      },
-      {
-        "topic": "5",
-        "t": 1260,
-        "front": "Hvorfor blir resultatet av sub 5 når den leste 3 og 10 i ID?",
-        "back": "Instruksjonen foran har regnet ut $5+10=15$ til x3. Videresending fra EX/MEM erstatter den gamle verdien 3 med 15. ALU-en regner derfor ut $15-10=5$."
+        "front": "En verdi er klar ved slutten av sykel 4. En yngre instruksjon trenger den ved starten av sykel 4. Hvor mange sykler må den minst vente hvis verdien kan videresendes straks den er klar?",
+        "back": "Én sykel. Første mulige tidspunkt for bruk er starten av sykel 5. Videresending kan spare venting på tilbakeskriving, men verdien må være beregnet først."
       },
       {
         "topic": "5",
         "t": 1458,
-        "front": "Hvordan får mul riktig resultat når den også har lest 3 fra x3?",
-        "back": "Når mul når EX, ligger den nye x3-verdien 15 i MEM/WB. Den videresendes til andre ALU-inngang, mens første operand er 10. Produktet blir 150."
+        "front": "I et femstegs samlebånd med videresending til EX kjøres `add x3, x1, x2`, en uavhengig instruksjon og `mul x4, x2, x3` uten stans. `x1` er 5 og `x2` er 10. Hvordan får `mul` riktig produkt selv om den leste 3 fra `x3` i ID?",
+        "back": "Når `mul` når EX, ligger summen 15 fra `add` i MEM/WB. Videresending erstatter den gamle verdien 3 på den andre ALU-inngangen. Produktet blir $10\\cdot15=150$."
       },
       {
         "topic": "5",
         "t": 1655,
-        "front": "Hvilken verdi skal velges hvis to eldre instruksjoner begge skriver til samme kilderegister?",
-        "back": "Bruk resultatet fra den yngste av de to eldre instruksjonene. Det er den siste skrivingen før forbrukeren i programrekkefølgen."
-      },
-      {
-        "topic": "5",
-        "t": 1788,
-        "front": "Hvorfor må add vente etter en lw som leverer en av operandene?",
-        "back": "Add trenger verdien ved starten av sykel 4. Lw leverer den først ved slutten av sykel 4. Én sykel med stans gjør videresending fra MEM/WB mulig i sykel 5."
+        "front": "To eldre instruksjoner har beregnet nye verdier for `x3`. EX/MEM inneholder 15 og MEM/WB inneholder 9. Hvilken verdi skal videresendes til EX i et femstegs samlebånd som utfører instruksjonene i programrekkefølge?",
+        "back": "15 fra EX/MEM. Instruksjonen der er den yngste av de to og dermed den siste som skriver til `x3` før instruksjonen i EX."
       },
       {
         "topic": "5",
         "t": 2036,
-        "front": "Hvordan lager faredeteksjonsenheten et hull uten å miste neste instruksjon?",
-        "back": "Hold PC og IF/ID uendret. Sett MemRead, MemWrite og RegWrite til null for hullet som går inn i ID/EX. Eldre instruksjoner fortsetter."
+        "front": "I et femstegs samlebånd står `lw` i EX og en avhengig `add` i ID. Hvordan legger kontrollenheten inn én ventesykel uten å miste `add`?",
+        "back": "Hold PC og IF/ID uendret, slik at `add` blir i ID. Nullstill kontrollsignalene som sendes inn i ID/EX. Da går en boble videre til EX mens `lw` fortsetter til MEM."
       },
       {
         "topic": "5",
         "t": 2472,
-        "front": "Hvorfor trenger add fortsatt videresending etter stansen i eksemplet med adresse 1024?",
-        "back": "Add leste den gamle verdien 1 fra x3. MEM/WB leverer verdien 10 fra minnet, slik at summen blir $10+5=15$."
+        "front": "`lw x3, 0(x1)` henter 10. Neste instruksjon er `add x4, x3, x2`, der `x2` er 5. Etter én stans har `add` fortsatt den gamle verdien 1 for `x3` i ID/EX. Hva må videresendes til EX for at `x4` skal bli riktig?",
+        "back": "Verdien 10 fra MEM/WB må erstatte 1 på første ALU-inngang. Da blir `x4` lik $10+5=15$. Stansen gir lasten tid til å hente verdien, men oppdaterer ikke operanden i ID/EX."
       }
     ],
     "examTips": []
@@ -2602,21 +2494,15 @@ export const guides: Record<string, Guide> = {
       },
       {
         "topic": "5",
-        "t": 962,
-        "front": "Hva skjer med CPI når hver femte instruksjon gir fire ekstra ventesykler ved forgreining?",
-        "back": "Med ideell CPI lik 1 blir gjennomsnittet $1+0{,}2\\cdot4=1{,}8$. Det er 80 prosent høyere CPI."
-      },
-      {
-        "topic": "5",
         "t": 1186,
-        "front": "Hva koster det å flytte sammenligningen for beq til ID?",
-        "back": "Færre instruksjoner må forkastes ved feilprediksjon, men operandene trengs tidligere. Det krever videresending til ID og eventuelt stans hvis resultatet ennå ikke er klart."
+        "front": "Hvorfor kan det oppstå flere datastans hvis `beq` sammenligner registrene i ID i stedet for EX?",
+        "back": "Grenen trenger begge operandene én sykel tidligere. Selv med videresending til ID kan en eldre instruksjon fortsatt være i ferd med å beregne en av verdiene. Da må grenen vente."
       },
       {
         "topic": "5",
         "t": 1404,
-        "front": "Hva skjer når beq på adresse 0 har forskyvning 16 og begge registrene inneholder 15?",
-        "back": "Hoppet tas. Prosessoren forkaster instruksjonen fra adresse 4 ved å tømme IF/ID og henter neste instruksjon fra adresse 16."
+        "front": "En `beq` på adresse 0 har forskyvning +16 byte og sammenligner to registre som begge inneholder 15. Grenen avgjøres i ID mens IF henter fra adresse 4. Hva skjer med instruksjonen i IF og neste PC?",
+        "back": "Grenen tas fordi verdiene er like. Instruksjonen fra adresse 4 forkastes ved å ugyldiggjøre innholdet i IF/ID. Neste PC blir $0+16=16$."
       },
       {
         "topic": "5",
@@ -2627,20 +2513,20 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "5",
         "t": 1981,
-        "front": "Hvorfor er en tobitsprediktor nyttig for et hopp tilbake i en løkke?",
-        "back": "Fra tilstanden sterkt tatt svekker én løkkeavslutning prediksjonen uten å snu den. Neste gang løkken kjøres, forventer prediktoren fortsatt at hoppet tas."
+        "front": "En mettende tobitsteller starter i «sterkt tatt». Grenen tas først ikke, deretter tas den to ganger. Hvor mange feilprediksjoner blir det?",
+        "back": "Én. Første utfall flytter telleren til «svakt tatt». Den predikerer fortsatt tatt og treffer på begge de neste utfallene."
       },
       {
         "topic": "5",
         "t": 2049,
-        "front": "Hva skiller et unntak fra et avbrudd i bokas terminologi?",
-        "back": "Et unntak skyldes programmet som kjører, for eksempel en ukjent instruksjon. Et avbrudd kommer utenfra, for eksempel fra et nettverkskort."
+        "front": "Hva skiller et synkront unntak fra et asynkront avbrudd?",
+        "back": "Et synkront unntak skyldes utføringen av en bestemt instruksjon, for eksempel en ulovlig operasjon. Et asynkront avbrudd kan komme uavhengig av instruksjonen som utføres, for eksempel fra et nettverkskort."
       },
       {
         "topic": "5",
         "t": 2266,
-        "front": "Hvordan sikrer samlebåndet et presist unntak?",
-        "back": "La alle eldre instruksjoner fullføre. Forkast instruksjonen som utløste feilen og de yngre instruksjonene uten at de endrer registre eller minne. Lagre instruksjonsadresse og årsak slik at operativsystemet kan håndtere unntaket."
+        "front": "En `sw` står etter en instruksjon som utløser en sidefeil. Hvorfor må prosessoren hindre at denne `sw` endrer minnet før et presist unntak leveres?",
+        "back": "Minnet skal gjenspeile programmet fram til den feilende instruksjonen. Hvis den yngre `sw` allerede har skrevet, er en senere effekt synlig selv om programmet skal kunne starte igjen ved instruksjonen som feilet."
       }
     ],
     "examTips": [
@@ -2777,8 +2663,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "5",
         "t": 659,
-        "front": "Hvorfor holder det ikke å legge til flere utføringsenheter for å oppnå vedvarende IPC over 1?",
-        "back": "Hvis prosessoren bare henter og dekoder én instruksjon per sykel, får enhetene for lite arbeid. Henting, dekoding og tilbakeskriving må også kunne håndtere flere instruksjoner per sykel."
+        "front": "En prosessor har fire utføringsenheter, men kan bare hente og dekode én instruksjon per sykel. Hva er øvre grense for gjennomsnittlig IPC over et langt program?",
+        "back": "IPC er høyst 1. Utføringsenhetene kan i enkelte sykler behandle flere instruksjoner fra en kø, men køen får bare én ny instruksjon per sykel."
       },
       {
         "topic": "5",
@@ -2789,14 +2675,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "5",
         "t": 965,
-        "front": "Hvorfor er det feil at x3 ender med 20 etter mul og sub i eksemplet?",
-        "back": "Den yngre subtraksjonen skriver $20-10=10$ i sykel 5. Den eldre multiplikasjonen skriver $4\\cdot5=20$ i sykel 7. Uten håndtering av WAW overskriver multiplikasjonen verdien 10 som programmet skulle sett."
+        "front": "En `mul` skal skrive 20 til `x3`, og en etterfølgende `sub` skal skrive 10 til `x3`. `sub` skriver i sykel 5 og `mul` i sykel 7. Hvilken fare oppstår hvis begge skriver direkte til samme register?",
+        "back": "En WAW-fare. Den eldre `mul` overskriver resultatet fra den yngre `sub`. Da blir sluttverdien 20 selv om programrekkefølgen krever 10."
       },
       {
         "topic": "5",
         "t": 1286,
-        "front": "Hvordan kan to instruksjoner skrive til x3 uten å overskrive hverandres resultater?",
-        "back": "Gi første resultat P6 og neste P7. Oppdater tilordningstabellen i programrekkefølge. Senere lesere av x3 får P7, mens tidligere lesere beholder sin opprinnelige tilordning."
+        "front": "Ved registeromdøping får første skriving til `x3` det fysiske registeret `P6` og neste skriving `P7`. Hvilket register leser en instruksjon som står mellom skrivingene, men utføres etter begge?",
+        "back": "Den leser `P6`. Kilderegisteret ble bestemt i programrekkefølge før den andre skrivingen endret tilordningen av `x3` til `P7`."
       },
       {
         "topic": "5",
@@ -2807,14 +2693,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "5",
         "t": 2506,
-        "front": "Hvorfor kan I10 utføres mens I8 fortsatt venter i løkkeeksemplet?",
-        "back": "I8 trenger resultatet fra I7. I10 har allerede verdien fra x1 og kan derfor utføres mens I8 venter. Slik utnytter prosessoren ledig kapasitet."
-      },
-      {
-        "topic": "5",
-        "t": 2536,
-        "front": "Hvorfor kan ikke I10 gjøre resultatet synlig straks den er ferdig?",
-        "back": "Prosessoren må kunne håndtere et unntak i en eldre instruksjon uten at I10 har endret den synlige tilstanden. En rekkefølgebuffer holder styr på programrekkefølgen slik at instruksjonene kan fullføres i riktig orden."
+        "front": "En prosessor kan utføre instruksjoner utenfor programrekkefølge. `add x5, x3, x4` venter på `x3`. Neste instruksjon er `addi x6, x1, 1`. `x1` er klar og en ALU er ledig. Hvorfor kan `addi` utføres først?",
+        "back": "`addi` trenger bare `x1` og konstanten 1. Den er uavhengig av den ventende addisjonen og kan bruke den ledige ALU-en."
       }
     ],
     "examTips": []
@@ -2925,21 +2805,9 @@ export const guides: Record<string, Guide> = {
       },
       {
         "topic": "6",
-        "t": 886,
-        "front": "Hvordan viser to gjennomløp av en tabell begge typene lokalitet?",
-        "back": "Naboelementer ligger på nærliggende adresser og leses rett etter hverandre. Det gir romlig lokalitet. Når neste gjennomløp snart bruker de samme adressene igjen, får vi lokalitet i tid."
-      },
-      {
-        "topic": "6",
-        "t": 1949,
-        "front": "Hvordan deles byteadresse 24 i en direktekoblet hurtigbuffer på 16 byte med firebytesblokker og 8-bits adresser?",
-        "back": "`0001 10 00` gir tagg 1, indeks 2 og forskyvning 0. De to laveste bitene velger byte i blokken, og de to neste velger én av fire linjer."
-      },
-      {
-        "topic": "6",
         "t": 2015,
-        "front": "Hvorfor er lik tagg alene utilstrekkelig for treff?",
-        "back": "Linjen kan være tom etter oppstart eller tømming. Gyldighetsbiten må være satt i tillegg til at taggen stemmer."
+        "front": "I en direkte tilordnet hurtigbuffer stemmer taggen på den valgte linjen. Hvorfor kan oppslaget likevel gi bom?",
+        "back": "Gyldighetsbiten kan være 0, for eksempel rett etter oppstart. Da skal innholdet ignoreres selv om taggen stemmer."
       },
       {
         "topic": "6",
@@ -2950,14 +2818,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "5",
         "t": 2518,
-        "front": "Hva holdes igjen ved en databom i MEM i det enkle samlebåndet?",
-        "back": "PC og samlebåndsregistrene IF/ID, ID/EX og EX/MEM beholder verdiene sine til dataene er klare. Da kan instruksjonene fortsette."
+        "front": "Et femstegs samlebånd (IF, ID, EX, MEM, WB) stanser ved lesebom i MEM. Hvilke registre må holdes uendret for at lasten og alle yngre instruksjoner skal bli stående?",
+        "back": "EX/MEM holder lasten på plass. ID/EX og IF/ID beholder de yngre instruksjonene, og PC holdes fast slik at hentingen ikke går videre."
       },
       {
         "topic": "6",
         "t": 2615,
-        "front": "Hvordan sparer write-back minneskrivinger, og hva må hurtigbufferen huske?",
-        "back": "Flere endringer i samme blokk kan samles til én tilbakeskriving når blokken kastes ut. En dirty-bit viser om blokken er endret siden den ble hentet eller sist skrevet tilbake."
+        "front": "En kjerne får fem skrivetreff i samme rene blokk før den kastes ut. Hvor mange skrivinger går til neste nivå med write-through og med write-back? Anta at ingen skrivinger slås sammen i en skrivebuffer.",
+        "back": "Med write-through går alle fem skrivingene videre. Med write-back merkes blokken som endret ved første skriving, og hele blokken skrives tilbake én gang ved utkastelse."
       },
       {
         "topic": "6",
@@ -3094,14 +2962,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "6",
         "t": 736,
-        "front": "Hvorfor kan mange SRAM-celler kobles til samme bitlinje?",
-        "back": "Raddekoderen aktiverer én ordlinje. Bare den valgte raden driver bitlinjene. Tretilstandsbufferne på de andre radene har høy impedans og er i praksis frakoblet."
+        "front": "I en SRAM-modell er flere celler koblet til samme bitlinje via tretilstandsbuffere. Hvordan unngår man at to celler driver linjen samtidig ved lesing?",
+        "back": "Raddekoderen aktiverer bare én ordlinje. Bufferne i de andre radene har høy impedans, slik at bare den valgte cellen driver bitlinjen."
       },
       {
         "topic": "6",
         "t": 951,
-        "front": "Hvorfor deles adressen i to i et stort SRAM?",
-        "back": "En dekoder velger raden, og multipleksere velger de ønskede bitene fra raden. Da slipper man både en dekoder med én utgang per ord og en enorm multiplekser over alle ordene."
+        "front": "En SRAM har 256 rader med 16 ord i hver rad. Hvordan kan en 12-bits ordadresse brukes til å lese ett ord?",
+        "back": "De øverste 8 bitene velger én av 256 rader via raddekoderen. De nederste 4 bitene styrer en multiplekser som velger ett av de 16 ordene i raden."
       },
       {
         "topic": "6",
@@ -3118,14 +2986,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "6",
         "t": 1812,
-        "front": "Hva gjør flashkontrolleren hvis et program skriver til samme adresse om og om igjen?",
-        "back": "Den lar den logiske adressen vise til ulike fysiske steder over tid. Slik fordeles slitasjen fra sletting og programmering."
-      },
-      {
-        "topic": "6",
-        "t": 2223,
-        "front": "Hvorfor kan to påfølgende DRAM-lesinger ta ulik tid?",
-        "back": "Hvis neste ord ligger i den åpne raden, kan det velges direkte fra radbufferen. Ved radbytte i samme bank må den gamle raden lukkes og en ny aktiveres."
+        "front": "Hvordan kan en flashkontroller fordele slitasjen når et program stadig skriver til samme logiske adresse?",
+        "back": "Kontrolleren kan flytte dataene mellom fysiske blokker og oppdatere koblingen fra logisk til fysisk adresse. Da fordeles slettesyklusene på flere blokker."
       },
       {
         "topic": "6",
@@ -3247,26 +3109,20 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "6",
         "t": 293,
-        "front": "Hvorfor gir første lesing av adresse 8 treff etter en lesing av adresse 12 med åttebytesblokker?",
-        "back": "Begge ordene ligger i blokken som dekker byte 8–15. Da adresse 12 ble lest inn, fulgte ordet på adresse 8 med."
+        "front": "En tom hurtigbuffer henter hele, justerte blokker på 8 byte ved lesebom. Først leses et firebytesord på byteadresse 12, så et ord på byteadresse 8. Hvorfor gir den andre lesingen treff?",
+        "back": "Begge ordene på 4 byte ligger i blokken som dekker byte 8–15. Den første lesingen henter derfor også ordet på adresse 8."
       },
       {
         "topic": "6",
         "t": 1097,
-        "front": "Hva skjer når to blokker med samme indeks brukes vekselvis i en direkte tilordnet hurtigbuffer?",
-        "back": "De fortrenger hverandre ved hvert bytte. I en toveis hurtigbuffer kan begge ligge i samme sett samtidig."
+        "front": "En tom toveis settassosiativ hurtigbuffer leser blokkene A, B, A, B i denne rekkefølgen. A og B tilhører samme sett. Hvor mange bom blir det?",
+        "back": "To. Første oppslag på hver blokk gir bom, men settet har plass til begge. De to siste oppslagene gir derfor treff."
       },
       {
         "topic": "6",
         "t": 1224,
-        "front": "Hvordan velges dataene ved treff i en fireveis settassosiativ hurtigbuffer?",
-        "back": "Indeksen velger et sett. Alle fire taggene sammenlignes parallelt, og hver vei må også være gyldig. Treffsignalene kombineres med ELLER og styrer en multiplekser som velger riktig vei."
-      },
-      {
-        "topic": "6",
-        "t": 1314,
-        "front": "Hvilken blokk velger LRU når et fullt sett må gi plass?",
-        "back": "Den blokken i det aktuelle settet som det er lengst siden ble brukt."
+        "front": "Hvordan velges riktig dataord ved et parallelt oppslag i en fireveis settassosiativ hurtigbuffer med ett ord per blokk?",
+        "back": "Indeksen velger et sett. Hver vei gir treff hvis taggen stemmer og gyldighetsbiten er satt. Treffsignalene styrer en multiplekser som velger ordet fra veien som traff."
       },
       {
         "topic": "6",
@@ -3282,15 +3138,9 @@ export const guides: Record<string, Guide> = {
       },
       {
         "topic": "6",
-        "t": 2369,
-        "front": "L1, L2 og minne tar henholdsvis 1, 10 og 100 sykler per nivå. Lokale bomrater er 5 % og 30 %. Hva blir gjennomsnittet?",
-        "back": "Alle betaler for L1, 5 % for L2 og 1,5 % for hovedminnet. Snittet blir $1+0{,}05\\cdot10+0{,}015\\cdot100=3$ sykler."
-      },
-      {
-        "topic": "6",
         "t": 2556,
-        "front": "Hvordan kan blokkvis matrisemultiplikasjon gi færre bom?",
-        "back": "Regn på mindre delmatriser som får plass i hurtigbufferen. Da blir det færre andre oppslag mellom to bruk av samme verdi, slik at den oftere ligger der ennå."
+        "front": "Hvorfor kan blokkvis matrisemultiplikasjon gi færre bom i hurtigbufferen enn å behandle hele rader og kolonner om gangen?",
+        "back": "Når delmatrisene som brukes sammen får plass i hurtigbufferen, kan de samme elementene brukes flere ganger før andre data fortrenger dem."
       }
     ],
     "examTips": [
@@ -3425,8 +3275,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "6",
         "t": 641,
-        "front": "Hva er avveiningen ved valg av sidestørrelse?",
-        "back": "Små sider gir mange sideoppføringer å holde styr på. Store sider kan gi mye ubrukt plass i hver tildelt side."
+        "front": "Hva er avveiningen mellom størrelsen på sidetabellen og bortkastet minne når sidestørrelsen øker?",
+        "back": "For et gitt adresserom trenger en enkel sidetabell færre oppføringer. Til gjengjeld kan mer plass gå til spille i den siste siden av hvert minneområde. Dette kalles intern fragmentering."
       },
       {
         "topic": "6",
@@ -3437,26 +3287,26 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "6",
         "t": 1269,
-        "front": "Hvorfor kan en TLB-bom koste mye selv om siden ligger i hovedminnet?",
-        "back": "Oversettelsen må finnes i sidetabellen. I den enkle modellen må dette oppslaget fullføres før den fysiske adressen kan brukes til å hente dataene."
+        "front": "En prosessor må ha den fysiske adressen før den kan slå opp i datahurtigbufferen. Hvorfor kan en TLB-bom forsinke en lesing selv om dataene ligger i hurtigbufferen?",
+        "back": "Prosessoren må først finne oversettelsen i sidetabellen. Oppslaget i datahurtigbufferen må vente på resultatet, selv om det deretter blir treff."
       },
       {
         "topic": "6",
         "t": 1679,
-        "front": "Hvordan oppdager en fullassosiativ TLB med fire oppføringer et treff?",
-        "back": "Det virtuelle sidenummeret sammenlignes med alle fire taggene parallelt. Hver likhet må kombineres med oppføringens gyldighetsbit. ELLER av de fire resultatene gir treffsignalet."
+        "front": "Hvordan oppdager en fullassosiativ TLB med fire oppføringer et treff når alle oppføringene gjelder samme prosess og sidestørrelse?",
+        "back": "Det virtuelle sidenummeret sammenlignes parallelt med alle fire taggene. Det er treff hvis minst én gyldig oppføring har riktig tagg."
       },
       {
         "topic": "6",
         "t": 1930,
-        "front": "Hvor mange bit må TLB-en levere til en 30-bits fysisk adresse med sider på 4 KiB?",
+        "front": "En maskin har 30-bits fysiske byteadresser og sider på 4 KiB. Hvor mange bit av den fysiske adressen kommer fra TLB-en ved treff?",
         "back": "$30-12=18$ bit til det fysiske sidenummeret. De tolv laveste bitene kommer direkte fra den virtuelle adressen."
       },
       {
         "topic": "6",
         "t": 2088,
-        "front": "Når kan hurtigbufferen velge sett mens TLB-en oversetter adressen?",
-        "back": "Når alle indeksbitene ligger i sideforskyvningen. De er uendret ved oversettelse, så settets tagger kan leses mens TLB-en finner det fysiske sidenummeret."
+        "front": "En hurtigbuffer har fysiske tagger og blokker på 64 byte. Sidene er på 4 KiB. Hvor mange sett kan den ha hvis hele indeksen skal ligge i sideforskyvningen slik at settet kan leses parallelt med TLB-oppslaget?",
+        "back": "Maksimalt 64 sett. Sideforskyvningen har 12 bit. Blokkforskyvningen bruker 6 av dem, så det gjenstår 6 indeksbit. Det gir $2^6=64$ sett."
       },
       {
         "topic": "6",
@@ -3590,14 +3440,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "5",
         "t": 36,
-        "front": "Hvor skal den lagrede programtelleren peke etter en sidefeil i en load-instruksjon?",
-        "back": "På selve load-instruksjonen. Ved et presist unntak er tidligere instruksjoner fullført, mens denne og senere instruksjoner ikke har endret den synlige tilstanden. Da kan lastingen prøves igjen."
+        "front": "En `lw` på adresse `0x1000` utløser en presis sidefeil. Neste instruksjon ligger på `0x1004`. Hvilken PC-verdi skal brukes når prosessen fortsetter etter at siden er hentet inn?",
+        "back": "`0x1000`. Lasten har ennå ikke skrevet resultatet til målregisteret og må prøves på nytt. Ved å fortsette på `0x1004` ville prosessoren ha hoppet over lasten."
       },
       {
         "topic": "6",
         "t": 104,
-        "front": "Hva må skje før prosess A kan lese en side som ligger på disk?",
-        "back": "Operativsystemet henter siden inn i fysisk minne og oppdaterer sidetabellen. I eksemplet oppdaterer det også TLB-en, gjenoppretter prosessens tilstand og lar den prøve instruksjonen igjen i brukermodus."
+        "front": "En prosess får en sidefeil ved lesing av en lovlig side som bare ligger på disk. Hva må operativsystemet gjøre med siden og adresseoversettelsen før lesingen kan lykkes?",
+        "back": "Operativsystemet skaffer en ledig fysisk ramme, leser siden inn i rammen og oppdaterer sidetabellen slik at den virtuelle siden peker på rammen og er merket som til stede."
       },
       {
         "topic": "6",
@@ -3614,14 +3464,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "7",
         "t": 1368,
-        "front": "Hvorfor gir stadig flere prosessorer avtakende gevinst for en fast oppgave?",
-        "back": "Den parallelle delen tar kortere tid, mens den sekvensielle delen tar like lang tid. Etter hvert dominerer den sekvensielle delen kjøretiden."
-      },
-      {
-        "topic": "7",
-        "t": 1433,
-        "front": "Hva skjer med arbeidsmengden når antallet prosessorer dobles ved sterk og svak skalering?",
-        "back": "Ved sterk skalering er den totale oppgaven den samme. Ved svak skalering dobles også arbeidsmengden, slik at arbeidet per prosessor holdes konstant."
+        "front": "Hvorfor kan den sekvensielle delen etter hvert dominere kjøretiden når en fast oppgave fordeles på stadig flere kjerner?",
+        "back": "Bare den parallelle delen blir raskere med flere kjerner. Den sekvensielle delen tar like lang tid som før og utgjør derfor en stadig større andel av kjøretiden."
       },
       {
         "topic": "7",
@@ -3632,8 +3476,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "7",
         "t": 2127,
-        "front": "Når passer en arbeidslast godt for SIMD, og når passer en CPU-kjerne bedre?",
-        "back": "SIMD passer når mange uavhengige elementer skal behandles likt. Ved uregelmessige forgreninger kan mange SIMD-enheter stå ubrukte. En CPU-kjerne kan da utnytte parallellitet mellom enkeltinstruksjoner."
+        "front": "Hvilken løkke egner seg best for SIMD når tabellene er store og uten overlapp, `a[i] = b[i] + c[i]` eller `a[i] = a[i-1] + c[i]`? Begrunn svaret for direkte utføring av løkkene.",
+        "back": "Den første. Flere elementpar kan adderes uavhengig med én instruksjon. I den andre trenger hver iterasjon resultatet fra forrige iterasjon."
       }
     ],
     "examTips": []
@@ -3767,38 +3611,32 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "7",
         "t": 1260,
-        "front": "Hvordan kan GPU-en i eksemplet holde ti enheter i arbeid når 990 av 1000 tråder venter på minnet?",
-        "back": "Den velger de ti trådene som har arbeid klart. Slik skjules ventetiden uten at selve minneaksessene går raskere."
+        "front": "En forenklet GPU har ti regneenheter som hver kan kjøre én tråd om gangen. Av 1000 tråder venter 990 på minnet. Resten kan kjøres uavhengig på hvilken som helst enhet. Hvor mange enheter kan være i arbeid?",
+        "back": "Alle ti. Det er ti kjøreklare tråder, én per enhet. Dermed kan GPU-en skjule ventetiden selv om 99 % av trådene venter."
       },
       {
         "topic": "7",
         "t": 1353,
-        "front": "Hva deler trådene i en warp ved SIMT, og hva har de hver for seg?",
-        "back": "De deler instruksjonshentingen og utfører samme instruksjon. Hver tråd har egne registerverdier og kan arbeide på ulike data."
+        "front": "Hvordan kan tråder i en SIMT-gruppe (warp) få ulike resultater når de utfører samme addisjonsinstruksjon?",
+        "back": "Trådene deler instruksjonshenting, men hver tråd har egne registerverdier. Samme registernavn kan derfor gi ulike operander i hver tråd."
       },
       {
         "topic": "7",
         "t": 1476,
-        "front": "Hva skjer når noen tråder i en warp skal addere og andre skal subtrahere i hver sin gren?",
-        "back": "I eksemplet kjøres grenene etter tur. Trådene som ikke hører til den aktive grenen, maskeres ut. Hvis alle velger samme gren, unngår man denne oppdelingen."
-      },
-      {
-        "topic": "7",
-        "t": 1759,
-        "front": "Hvorfor kan en ny piksel kreve lesing før skriving?",
-        "back": "En dybdetest må avgjøre om det nye fragmentet er synlig. Ved delvis gjennomsiktighet må den gamle fargen også leses for å blande fargene."
+        "front": "På en GPU utføres ulike grener i samme warp etter tur. Halvparten av trådene skal addere og resten subtrahere. Hvorfor lønner det seg å samle tråder med samme operasjon i egne warper når alle warper kan fylles?",
+        "back": "Da kjører hver warp bare én gren med alle trådene aktive. I en blandet warp må begge grenene kjøres med noen tråder maskert ut."
       },
       {
         "topic": "7",
         "t": 1973,
-        "front": "Hvordan sparer fliser på 16 × 16 piksler minnetrafikk på mobilen?",
-        "back": "En flis er liten nok til å ligge på brikken. Dybdetester og fargeblanding kan gjøres lokalt før den ferdige flisen skrives til hovedminnet."
+        "front": "En GPU behandler bildet i fliser på 16 × 16 piksler. Farge og dybde for én flis får plass på brikken. Hvorfor reduserer dette trafikken til hovedminnet når mange trekanter overlapper?",
+        "back": "GPU-en kan lese og oppdatere farge og dybde lokalt for hver trekant. Mellomresultatene slipper turen til hovedminnet, og den ferdige fargen kan skrives én gang per piksel."
       },
       {
         "topic": "7",
         "t": 2195,
-        "front": "Hva vinner og taper GPU-en ved å beregne bare posisjonene til hjørnepunktene først?",
-        "back": "Mindre data må lagres mellom stegene, og usynlige trekanter kan forkastes tidlig. Senere beregninger kan måtte gjentas for punkter som brukes i flere fliser."
+        "front": "En GPU beregner bare hjørneposisjoner før den fordeler trekanter på fliser. Resten av hjørnedataene beregnes separat i hver flis. Hvorfor kan dette spare minnetrafikk, men øke regnearbeidet?",
+        "back": "Bare posisjonene må lagres mellom stegene. Hvis en trekant dekker flere fliser, kan GPU-en måtte beregne de øvrige dataene for samme hjørne flere ganger."
       }
     ],
     "examTips": []
@@ -3920,43 +3758,37 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "7",
         "t": 571,
-        "front": "Hvordan fordeles summeringen av 500 tall på ti tråder i eksemplet?",
-        "back": "Hver tråd summerer 50 egne elementer i en privat akkumulator. Til slutt kombineres de ti delsummene. Dermed trenger ikke trådene å konkurrere om en felles sum for hvert element."
+        "front": "Ti tråder skal summere 500 tall med lik arbeidsfordeling. Hvordan kan de klare seg med én oppdatering av den delte summen per tråd?",
+        "back": "Hver tråd summerer sin egen gruppe på 50 tall i en privat variabel og legger deretter delsummen til totalsummen i en kritisk seksjon. Slik trengs bare ti beskyttede oppdateringer i stedet for 500."
       },
       {
         "topic": "7",
         "t": 728,
-        "front": "Hvorfor trengs en barriere når bare én tråd om gangen får oppdatere totalsummen?",
-        "back": "Den kritiske seksjonen hindrer at oppdateringer overskriver hverandre. Barrieren sørger for at alle trådene har bidratt før resultatet skrives ut."
-      },
-      {
-        "topic": "7",
-        "t": 1133,
-        "front": "Hvorfor kan første måling favorisere parallell kode hvis den sekvensielle varianten alltid kjøres først?",
-        "back": "Den første kjøringen kan varme opp hurtigbuffere og andre strukturer som neste kjøring drar nytte av. Varm opp før sammenligning og gjenta målingene."
+        "front": "Hver tråd legger delsummen sin til en felles sum under lås. Tråd 0 skal deretter skrive ut totalsummen. Hvorfor trengs en barriere før utskriften hvis det ikke er annen synkronisering?",
+        "back": "Låsen hindrer samtidige oppdateringer, men tråd 0 kan bli ferdig først. Barrieren får den til å vente til alle trådene har lagt til sine delsummer."
       },
       {
         "topic": "7",
         "t": 1269,
-        "front": "Hvorfor kan ti kjerner summere en stor tabell omtrent like sakte som én?",
-        "back": "Kjernene deler minnebussen. Hvis båndbredden allerede er brukt opp, kan flere regneenheter ikke få data raskere. Dette er foreleserens sannsynlige forklaring på målingen."
+        "front": "Én kjerne utnytter hele minnebåndbredden når den summerer en tabell som er for stor for hurtigbufferen. Hvorfor hjelper det lite å fordele tabellen på ti kjerner som deler samme minnebuss?",
+        "back": "Like mange byte må fortsatt hentes fra minnet. Når én kjerne allerede metter bussen, kan ikke de ti kjernene til sammen få levert data raskere."
       },
       {
         "topic": "7",
         "t": 1457,
-        "front": "Hvorfor økte den parallelle gevinsten da hver tabellverdi krevde mer beregning?",
-        "back": "Mengden arbeid per hentet byte økte. Da ble prosessering en større del av kjøretiden, og flere kjerner kunne gjøre mer nyttig arbeid parallelt."
+        "front": "Hvorfor kan flere kjerner gi større fartsøkning når hver tabellverdi krever flere uavhengige beregninger, men minnetrafikken er uendret?",
+        "back": "Det blir mer regnearbeid per hentet byte. Når beregningene tar en større del av tiden, kan flere kjerner utnytte den ekstra regnekapasiteten uten å kreve tilsvarende økning i minnebåndbredden."
       },
       {
         "topic": "7",
         "t": 1682,
-        "front": "Hva forteller fysisk adresse x om forskjellen mellom delt og distribuert minne?",
-        "back": "Med delt adresserom viser x til samme sted fra begge prosessorer. Med separate adresserom kan x vise til ulike steder, og prosessorene kan utveksle data med meldinger."
+        "front": "To prosessorer skriver til samme fysiske adresse `0x1000`. Når kan skrivingene likevel gå til to forskjellige minneceller?",
+        "back": "Når prosessorene har separate fysiske adresserom, kan hver av dem ha sin egen minnecelle på `0x1000`. I et felles fysisk adresserom viser adressen til samme sted."
       },
       {
         "topic": "7",
         "t": 2079,
-        "front": "Hvordan kan en kjerne dra nytte av at en annen allerede har lest en adresse?",
+        "front": "To kjerner har private L1- og L2-buffere og en delt L3. Hvordan kan den ene kjernens lesing spare den andre for en tur til DRAM?",
         "back": "Etter bom i private L1 og L2 kan kjernen finne blokken i delt L3. Da slipper den å hente blokken fra DRAM igjen."
       },
       {
@@ -4085,20 +3917,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "7",
         "t": 139,
-        "front": "L3 har x = 4, men CPU 1 har skrevet x = 3 lokalt. Hvordan får CPU 2 riktig verdi i eksemplet?",
-        "back": "L3-kontrolleren vet at CPU 1 har skriverett. Den ber CPU 2 prøve igjen og får CPU 1 til å levere tilbake den oppdaterte blokken. Neste oppslag gir 3."
+        "front": "En delt L3 har en gammel kopi med `x = 4`. Kjerne 1 eier den endrede blokken og har skrevet `x = 3`. Hvorfor kan ikke L3 svare direkte fra sin kopi når kjerne 2 ber om den nyeste verdien?",
+        "back": "Den oppdaterte verdien finnes hos kjerne 1. Koherensprotokollen må sørge for at kjerne 2 får 3, enten direkte fra eieren eller etter at eieren har levert blokken tilbake."
       },
       {
         "topic": "7",
         "t": 232,
-        "front": "Hva skiller koherens fra minnekonsistens i eksemplet med adressene A og B?",
-        "back": "Koherens krever en felles rekkefølge på skrivinger til samme adresse. Konsistensmodellen avgjør blant annet om en annen kjerne kan se skrivingen til B før skrivingen til A når programmet skrev A først."
-      },
-      {
-        "topic": "7",
-        "t": 893,
-        "front": "Når skifter en kjerne tråd ved grovkornet, finkornet og simultan flertråding?",
-        "back": "Grovkornet flertråding bytter ved en lang ventetid, for eksempel en kostbar bom. Finkornet flertråding bytter hver sykel. Simultan flertråding kan starte instruksjoner fra flere tråder i samme sykel."
+        "front": "En kjerne skriver først til A og så til B. Garanterer hurtigbufferkoherens alene at en annen kjerne observerer skrivingene i denne rekkefølgen når A og B er ulike adresser?",
+        "back": "Nei. Koherens ordner skrivinger til hver enkelt adresse. Hvilke rekkefølger som er tillatt på tvers av adresser, bestemmes av minnekonsistensmodellen."
       },
       {
         "topic": "7",
@@ -4114,15 +3940,9 @@ export const guides: Record<string, Guide> = {
       },
       {
         "topic": "7",
-        "t": 1934,
-        "front": "Hvorfor trenger en GPU flere klare warper enn den kan kjøre samtidig?",
-        "back": "Når én warp må vente på data, kan kjernen velge en annen som er klar. Slik skjules ventetid ved hjelp av parallelliteten programmet tilbyr."
-      },
-      {
-        "topic": "7",
         "t": 2291,
-        "front": "Hvorfor kan en forgrening være effektiv selv om noen GPU-tråder legger til én og andre setter verdien til null?",
-        "back": "Hvis alle trådene i hver warp velger samme gren, kan hele gruppen jobbe samtidig. Ved ulike valg innenfor én warp må tråder maskeres bort mens den andre grenen kjøres."
+        "front": "En GPU kjører tråd 0–31 i én warp og tråd 32–63 i en annen. Tråd 0–31 velger den ene grenen av en `if`, og tråd 32–63 velger den andre. Oppstår det divergens innad i noen warp?",
+        "back": "Nei. Alle trådene i hver warp velger samme gren. De to warpene kan velge ulike grener uten at noen tråder må maskeres bort på grunn av dette valget."
       },
       {
         "topic": "7",
@@ -4261,8 +4081,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "6",
         "t": 1441,
-        "front": "L1, L2 og minnet tar henholdsvis 2, 15 og 50 sykluser per oppslag. Hva blir snittet ved lokale treffrater på 90 % og 50 %?",
-        "back": "De tre mulige veiene tar 2, 17 og 67 sykluser. Vektet snitt blir $0{,}9\\cdot2+0{,}05\\cdot17+0{,}05\\cdot67=6$ sykluser."
+        "front": "Et L1-oppslag tar 2 sykluser. Ved bom tar L2 ytterligere 15 sykluser, og en L2-bom koster 50 til. L1 treffer på 90 % av forespørslene og L2 på 50 % av dem som når dit. Hvor mye bidrar hovedminnet alene til gjennomsnittlig aksesstid?",
+        "back": "5 % av forespørslene går til hovedminnet. Bidraget er $0{,}10\\cdot 0{,}50\\cdot 50=2{,}5$ sykluser per forespørsel."
       },
       {
         "topic": "6",
@@ -4273,14 +4093,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "6",
         "t": 2118,
-        "front": "Hvorfor legges indeksen rett over blokkforskyvningen?",
-        "back": "Disse bitene endres raskest når vi går fra blokk til blokk. Ved sekvensiell lesing bruker vi dermed alle indeksene før vi kommer tilbake til den første."
+        "front": "Hvorfor bruker en vanlig direkte tilordnet hurtigbuffer bitene rett over blokkforskyvningen som indeks?",
+        "back": "Da øker indeksen med én for hver påfølgende blokk, til den går rundt. Sekvensielle aksesser fordeles dermed over alle linjene før en linje brukes på nytt."
       },
       {
         "topic": "6",
         "t": 2373,
-        "front": "Hva blir adresseformatet med fire veier, 256 KiB, 64 byte per blokk og 32-bits byteadresser?",
-        "back": "4096 linjer fordeles på 1024 sett. Det gir 10 indeksbit. Blokkforskyvningen er fortsatt 6 bit, så taggen får 16 bit."
+        "front": "En direkte tilordnet hurtigbuffer har 14 taggbit, 12 indeksbit og 6 bit blokkforskyvning. Hvordan endres feltene når bufferen blir fireveis settassosiativ med samme datakapasitet, blokkstørrelse og adressebredde?",
+        "back": "Det blir en firedel så mange sett. Indeksen krymper med to bit til 10, og taggen vokser til 16 bit. Blokkforskyvningen er fortsatt 6 bit."
       },
       {
         "topic": "6",
@@ -4465,26 +4285,26 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "3",
         "t": 854,
-        "front": "Hvordan skal resultatet av `add` skrives tilbake i enkeltsykelprosessoren?",
-        "back": "Velg ALU-resultatet med `MemToReg = 0` og aktiver `RegWrite = 1`. Både `MemRead` og `MemWrite` skal være 0."
+        "front": "I en enkeltsykelprosessor velger `MemToReg = 0` ALU-resultatet og `MemToReg = 1` minnedata. Hvordan settes `MemToReg` og `RegWrite` for `add x5, x6, x7`?",
+        "back": "`MemToReg = 0` velger summen fra ALU-en. `RegWrite = 1` gjør at summen skrives til `x5`."
       },
       {
         "topic": "3",
         "t": 951,
-        "front": "Hvorfor er `MemRead = X` feil for `add` selv om vi ignorerer minnedataene?",
-        "back": "Et utilsiktet oppslag kan endre innholdet i hurtigbufferen. Et forsøk på å lese en beskyttet side kan også utløse et unntak."
+        "front": "En prosessor sjekker lesetilgang ved hvert dataminneoppslag. Hvorfor må `MemRead` være 0 for `add`, selv om resultatet fra dataminnet ignoreres?",
+        "back": "Med `MemRead = 1` kan summen fra ALU-en bli brukt som leseadresse. Mangler programmet lesetilgang der, kan en vanlig addisjon feilaktig utløse et unntak."
       },
       {
         "topic": "5",
         "t": 1447,
-        "front": "Hvorfor må `and` vente én syklus når forrige instruksjon laster x2 som `and` skal bruke?",
-        "back": "Lastingen leverer x2 først ved slutten av syklus 4. ALU-en trenger operanden tidligere i samme syklus. Etter én ventesyklus kan verdien videresendes fra samlebåndsregisteret til ALU-en."
+        "front": "I et femstegs samlebånd leverer `lw x2, 0(x3)` data ved slutten av syklus 4. Neste instruksjon, `and x5, x2, x6`, trenger `x2` ved starten av EX. Når kan `and` tidligst gå inn i EX med videresending?",
+        "back": "I syklus 5. Da kan verdien videresendes fra MEM/WB til ALU-en. I starten av syklus 4 er bare adressen beregnet."
       },
       {
         "topic": "5",
         "t": 1576,
-        "front": "Hvordan kan en instruksjon lese en ny registerverdi i samme syklus som den skrives?",
-        "back": "I registerfila i eksemplet skjer skriving i første halvdel av syklusen og lesing i andre halvdel."
+        "front": "I samme syklus skriver WB verdien 9 til `x5` og ID leser `x5`, som hadde verdien 3. Registerfila skriver i første halvdel av syklusen og leser i andre. Hvilken verdi får ID?",
+        "back": "ID leser 9. Skrivingen er allerede utført når leseporten brukes."
       },
       {
         "topic": "5",
@@ -4495,8 +4315,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "5",
         "t": 2282,
-        "front": "Hvordan samarbeider registeromdøping og en reorder buffer ved presise unntak?",
-        "back": "Registeromdøping holder foreløpige verdier atskilt fra de fullførte. En reorder buffer holder styr på programrekkefølgen slik at eldre instruksjoner kan fullføres og yngre resultater forkastes."
+        "front": "En prosessor med registeromdøping lar en yngre `add` skrive et nytt resultat for `x5` før en eldre instruksjon utløser et unntak. Hvordan kan prosessoren få tilbake den gamle verdien av `x5` uten å beregne den på nytt?",
+        "back": "Resultatet fra `add` ligger i et annet fysisk register. Siden instruksjoner godkjennes i programrekkefølge, er det gamle registeret fortsatt tilgjengelig. Prosessoren gjenoppretter koblingen fra `x5` til dette registeret."
       }
     ],
     "examTips": [
@@ -4663,7 +4483,7 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 1308,
-        "front": "Hva betyr `1110` med og uten fortegn på fire bit?",
+        "front": "Hvilke verdier representerer `1110` som henholdsvis firebits toerkomplement og et firebits heltall uten fortegn?",
         "back": "I toerkomplement har det øverste bitet vekt $-8$, så verdien er $-8+4+2=-2$. Uten fortegn er verdien $8+4+2=14$. Tolkningen avgjør hva bitmønsteret betyr."
       },
       {
@@ -4675,14 +4495,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 1758,
-        "front": "Hvorfor må du legge til 1 etter å ha invertert bitene for å skifte fortegn?",
+        "front": "Hvorfor må du legge til 1 etter å ha invertert alle bitene når du skifter fortegn i toerkomplement?",
         "back": "Hvert bit og dets inverse summerer seg til 1. Dermed er $x+\\overline{x}=-1$ i toerkomplement. Det gir $-x=\\overline{x}+1$ når resultatet kan representeres."
       },
       {
         "topic": "2",
         "t": 2114,
-        "front": "Hvordan utvider du `1110` og `0010` fra fire til seks bit uten å endre verdien i toerkomplement?",
-        "back": "Kopier det mest signifikante bitet to ganger foran resten. `1110` blir `111110` og er fortsatt −2. `0010` blir `000010` og er fortsatt 2."
+        "front": "Hvorfor beholder `1110` verdien sin når det fortegnsutvides til `111110` i toerkomplement?",
+        "back": "Det opprinnelige fortegnsbitet hadde vekt $-8$. De tre øverste enerne i det utvidede tallet bidrar til sammen med $-32+16+8=-8$. De tre laveste bitene er uendret, så verdien er fortsatt $-2$."
       },
       {
         "topic": "3",
@@ -4834,20 +4654,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "3",
         "t": 1279,
-        "front": "Hvilket produktledd gir raden $S=0,A=1,B=0$ når utgangen er 1?",
+        "front": "Hvilket produktledd er 1 bare for raden $S=0, A=1, B=0$ i en sannhetstabell?",
         "back": "$\\overline S A\\overline B$. Innganger med verdi 0 negeres. Produktleddet blir dermed 1 akkurat for denne raden."
       },
       {
         "topic": "3",
         "t": 1342,
-        "front": "Hvordan beskrives en multiplekser som velger A ved S = 0 og B ved S = 1?",
+        "front": "En multiplekser velger $A$ når $S=0$ og $B$ når $S=1$. Skriv utgangen $C$ som en sum av to produkter.",
         "back": "$C=\\overline S A+SB$. B er uten betydning i første ledd og A i andre."
-      },
-      {
-        "topic": "3",
-        "t": 1807,
-        "front": "Hva gjør en dekoder med tre inngangsbit når inngangen er 010?",
-        "back": "Binært 010 er 2. Utgang 2 blir høy, og de sju andre blir lave."
       },
       {
         "topic": "3",
@@ -4992,20 +4806,20 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "4",
         "t": 1052,
-        "front": "Hva skjer når D endres på en D-lås som er åpen ved høy klokke?",
-        "back": "Så lenge klokken er høy, følger Q inngangen D. Ved lav klokke holder låsen den siste verdien."
+        "front": "En aktiv-høy D-lås har $D=1$ når klokken går lav. Deretter går D til 0 og tilbake til 1 mens klokken er lav. Hva skjer med Q?",
+        "back": "Q holder seg på 1. Låsen lagrer verdien D hadde da den lukket seg, og slipper først gjennom endringer når klokken blir høy igjen."
       },
       {
         "topic": "4",
         "t": 1531,
-        "front": "Hvorfor kan en kort puls på D forsvinne i en D-vippe som reagerer på fallende flanke?",
-        "back": "Den første låsen kan følge pulsen mens klokken er høy. Hvis D er tilbake på 0 før den fallende flanken, overføres 0 til utgangen."
+        "front": "En D-vippe utløses på fallende flanke og har $Q=0$. D gir en kort puls fra 0 til 1 og tilbake til 0 mens klokken er høy. D er stabil før og under neste fallende flanke. Hva blir Q?",
+        "back": "Q forblir 0. Vippen registrerer D på den fallende flanken, og da er pulsen over."
       },
       {
         "topic": "4",
         "t": 2013,
-        "front": "Hvorfor øker ikke nødvendigvis maksimal klokkefrekvens når du gjør én signalvei raskere?",
-        "back": "Signalveien med størst forsinkelse mellom sekvensielle elementer bestemmer minste klokkeperiode. En annen vei kan allerede være like treg eller bli den nye kritiske stien."
+        "front": "To signalveier mellom registre har forsinkelser på 250 og 220 ps. Den lengste kortes ned til 190 ps. Hvor mye kan minste klokkeperiode reduseres hvis alle andre veier er raskere og registerforsinkelsene er like og uendret?",
+        "back": "Med 30 ps. Den andre veien blir kritisk, så den største forsinkelsen går fra 250 til 220 ps."
       },
       {
         "topic": "4",
@@ -5134,43 +4948,37 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "4",
         "t": 30,
-        "front": "Hvorfor har registerfilen to lesemultipleksere i enkeltsykelprosessoren?",
-        "back": "En R-type-instruksjon kan trenge to kildeoperander i samme klokkesyklus. Hver multiplekser velger ett register uavhengig av den andre."
-      },
-      {
-        "topic": "4",
-        "t": 327,
-        "front": "Alle registrene får 15 på datainngangen. Hvorfor endres bare x1?",
-        "back": "Dekoderen aktiverer bare linjen for x1. Med felles skrivesignal satt til 1 får bare x1 aktivert skriving på stigende klokkeflanke."
+        "front": "Hvorfor trenger `add x3, x1, x2` to uavhengige leseporter i en enkeltsykelprosessor med én registerfil som leses én gang per sykel?",
+        "back": "ALU-en trenger både verdien i `x1` og verdien i `x2` i samme sykel. Hver leseport har en egen multiplekser som velger register ut fra sitt adressefelt."
       },
       {
         "topic": "4",
         "t": 393,
-        "front": "Hva skjer med x30 når skriveadressen er 30, data er 42 og RegWrite er 0?",
+        "front": "En registerfil har skriveadresse 30, skrivedata 42 og `RegWrite = 0`. Hva skjer med `x30` ved neste aktive klokkeflanke?",
         "back": "x30 beholder verdien. Hver dekoderutgang kombineres med RegWrite i en OG-port, så alle lokale skrivesignaler blir 0."
       },
       {
         "topic": "4",
         "t": 619,
-        "front": "Hvilke deler av en tilstandsmaskin husker og beregner tilstand?",
+        "front": "Hvordan samarbeider tilstandsregisteret og den kombinatoriske logikken i en synkron tilstandsmaskin?",
         "back": "Et register husker nåværende tilstand. Kombinatorisk logikk bruker denne tilstanden og inngangssignalene til å beregne verdien registeret skal lagre ved neste aktive flanke."
       },
       {
         "topic": "4",
         "t": 778,
-        "front": "Hvorfor har trafikklyskontrolleren to ventetilstander når begge viser rødt i begge retninger?",
-        "back": "Veien må tømmes før retningen skifter. De to tilstandene husker hvilken retning som skal få grønt neste gang."
+        "front": "To kjøreretninger får grønt annenhver gang, med rødt i begge retninger mellom byttene. Kontrollerens eneste inngang er et signal om å gå videre. Hvorfor trenger den to ulike tilstander med rødt begge veier?",
+        "back": "Tilstanden må huske hvem som skal få grønt neste gang. Med én felles rød tilstand ville samme inngang alltid gitt samme neste retning."
       },
       {
         "topic": "4",
         "t": 1224,
-        "front": "Hva skjer med trafikklyskontrolleren i tilstand 01 når bytt er 0 eller 1?",
-        "back": "Ved 0 blir kontrolleren i 01 med rødt begge veier. Ved 1 går den til 10, som gir grønt til høyre."
+        "front": "En tilstandsmaskin går ett steg i syklusen `00 → 01 → 10 → 11 → 00` når `bytt = 1`, ellers står den stille. Den starter i `01`. Hvilke tilstander får den etter tre klokkeflanker med `bytt` lik 0, 1 og 1?",
+        "back": "`01 → 10 → 11`. Første flanke beholder tilstanden. De to neste flytter maskinen ett steg hver."
       },
       {
         "topic": "4",
         "t": 1441,
-        "front": "Hvordan får du de to grønne lysene fra tilstandsbitene $T_1T_0$?",
+        "front": "Et trafikklys har tilstandsbit $T_1T_0$. Venstre får grønt bare i `00` og høyre bare i `10`. Hvilke boolske uttrykk gir de to aktive høye grønnlysene?",
         "back": "Venstre får grønt i 00, altså $G_V=\\overline{T_1}\\,\\overline{T_0}$. Høyre får grønt i 10, altså $G_H=T_1\\overline{T_0}$. Begge kan bruke samme inverterte $T_0$."
       }
     ],
@@ -5293,14 +5101,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 651,
-        "front": "Hva er registerfeltene i `add x3, x8, x21`?",
-        "back": "Målregisteret `rd` er x3, og kildene `rs1` og `rs2` er x8 og x21. Med fem bit per felt blir det henholdsvis `00011`, `01000` og `10101`."
-      },
-      {
-        "topic": "2",
-        "t": 1577,
-        "front": "Hvorfor viser Ripes `0x00000014` etter `li a3, 20`?",
-        "back": "Registeret vises heksadesimalt. $1\\cdot16+4=20$ i titallsystemet."
+        "front": "Hvordan kodes registerfeltene `rd`, `rs1` og `rs2` med fem bit hver i RISC-V-instruksjonen `add x3, x8, x21`?",
+        "back": "`rd = 00011` (x3), `rs1 = 01000` (x8) og `rs2 = 10101` (x21). Feltene angir registernumrene, uavhengig av verdiene i registrene."
       },
       {
         "topic": "2",
@@ -5316,27 +5118,15 @@ export const guides: Record<string, Guide> = {
       },
       {
         "topic": "2",
-        "t": 2172,
-        "front": "Hvordan skriver du ut et linjeskift med `ecall` i Ripes?",
-        "back": "Legg tegnkoden 10 i `a0` og tjenestenummeret 11 for tegnutskrift i `a7`. Utfør deretter `ecall`."
-      },
-      {
-        "topic": "2",
         "t": 2362,
-        "front": "En løkke skriver ut t0 og trekker så fra én. Hvorfor stopper `bne t0, zero, loop` ved utskriften 1 når telleren starter på 20?",
-        "back": "Etter utskriften av 1 blir telleren 0, så hoppet tas ikke. Med `bge t0, zero, loop` får løkka også skrevet ut 0."
+        "front": "`t0` starter på 20. Hver runde skriver ut `t0`, trekker 1 fra `t0` og hopper tilbake med `bne t0, zero, loop`. Hva blir siste utskrift hvis du bytter hoppet til `bge t0, zero, loop`?",
+        "back": "0. Etter utskriften av 1 er telleren 0, og `bge` tar hoppet også ved likhet. Etter utskriften av 0 blir telleren −1, og løkka avsluttes."
       },
       {
         "topic": "2",
         "t": 2426,
         "front": "Hvordan uttrykkes `bgt t0, t1, mål` med en basisinstruksjon?",
         "back": "`blt t1, t0, mål` tester det samme ved å bytte om operandene."
-      },
-      {
-        "topic": "2",
-        "t": 2638,
-        "front": "Hva ligger i a0 etter `call add1` når a0 var 30 og funksjonen utfører `addi a0, a0, 1` og `ret`?",
-        "back": "Verdien er 31. Funksjonen tar imot argumentet i a0, øker det og returnerer svaret i samme register."
       }
     ],
     "examTips": [
@@ -5493,8 +5283,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 1359,
-        "front": "Hva lagres hvor med `sw x9, 8(x14)`?",
-        "back": "Innholdet i x9 skrives som et ord til adressen som er verdien i x14 pluss åtte byte. Registeret i parentes gir grunnadressen."
+        "front": "I RV32 inneholder `x14` adressen `0x1000` og `x9` verdien 12. Hva skriver `sw x9, 8(x14)` til minnet?",
+        "back": "Instruksjonen skriver 12 som et 32-bits ord fra adresse `0x1008` til og med `0x100B`. Forskyvningen på åtte byte legges til adressen i `x14`."
       },
       {
         "topic": "2",
@@ -5505,20 +5295,20 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 1738,
-        "front": "Hvor lander et tatt `bne` med forskyvning −8 fra adressen `0x14`?",
-        "back": "På `0x0C`. Forskyvningen regnes fra adressen til selve hoppinstruksjonen. I eksemplet er det to instruksjoner bakover."
+        "front": "En RISC-V-instruksjon `bne x5, x6, loop` ligger på `0x14`. Forskyvningen til `loop` er −8 byte og registrene har ulike verdier. Hva blir ny PC?",
+        "back": "`0x0C`. Hoppet tas, og de åtte bytene trekkes fra adressen til selve `bne`, altså `0x14`."
       },
       {
         "topic": "2",
         "t": 2234,
-        "front": "Hva er forskjellen mellom `la a0, mine_tall` og `lw t0, 0(a0)` når tabellen starter med 4?",
-        "back": "`la` legger adressen til tabellen i a0. Deretter leser `lw` ordet på adressen og legger verdien 4 i t0."
+        "front": "Tabellen `mine_tall` starter på `0x1000` og har 4 som første 32-bits ord. Hva inneholder `a0` og `t0` etter `la a0, mine_tall` fulgt av `lw t0, 0(a0)`?",
+        "back": "`a0` inneholder adressen `0x1000`. `t0` inneholder 4 fordi `lw` leser ordet på den adressen."
       },
       {
         "topic": "2",
         "t": 2541,
-        "front": "Hvorfor øker summeringsløkka a0 med fire, men t0 med innholdet i t1?",
-        "back": "a0 er en byteadresse og må flyttes ett ord frem. t0 er summen og skal økes med selve tallet som nettopp ble lastet i t1. Løkka avsluttes når a0 når sluttadressen i a1."
+        "front": "En RV32-løkke starter med `a0 = 0x1000` og `t0 = 7`. Ordet på `0x1000` er 12. Hva er `a0` og `t0` etter `lw t1, 0(a0)`, `add t0, t0, t1` og `addi a0, a0, 4`?",
+        "back": "`a0 = 0x1004` og `t0 = 19`. Pekeren flyttes fire byte til neste ord, mens summen øker med verdien 12."
       }
     ],
     "examTips": [
@@ -5649,14 +5439,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 307,
-        "front": "Hvordan tolkes 32 enere ved sammenligning med og uten fortegn?",
-        "back": "Med fortegn i toerkomplement er verdien $-1$. Uten fortegn er den $2^{32}-1$. Valget av sammenligningsinstruksjon kan derfor avgjøre om hoppet tas."
+        "front": "I RV32 er `a0 = 0xFFFFFFFF` og `a1 = 1`. Hvilket av hoppene `blt a0, a1, mål` og `bltu a0, a1, mål` tas?",
+        "back": "Bare `blt` tas. Med fortegn er `a0` lik −1, som er mindre enn 1. Uten fortegn er verdien $2^{32}-1$, som er større enn 1."
       },
       {
         "topic": "2",
         "t": 521,
-        "front": "Hvordan finner `blt a0, a1, done` etterfulgt av `mv a0, a1` det minste tallet når `done` står ved `ret`?",
-        "back": "Er a0 minst, hoppes kopieringen over. Ellers kopieres a1 til a0. Begge veier ender ved `ret` med minimumsverdien i a0."
+        "front": "En RV32-funksjon utfører `blt a0, a1, done`, deretter `mv a0, a1` og til slutt `done: ret`. Hvilken funksjon av de to heltallsargumentene returneres i `a0`?",
+        "back": "Minimum av de to tallene tolket med fortegn. Hvis `a0` er mindre, hoppes kopieringen over. Ellers kopieres `a1` til `a0`."
       },
       {
         "topic": "2",
@@ -5673,26 +5463,20 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 1565,
-        "front": "Hvorfor kan `median` bli stående i en løkke etter å ha kalt `min`?",
-        "back": "`call min` erstatter returadressen til `main` med en adresse inne i `median`. Uten gjenoppretting hopper `ret` tilbake inn i `median` hver gang."
+        "front": "`main` kaller `median`, som avsluttes med `call min` direkte etterfulgt av `ret`. `median` har ikke lagret `ra`. Hvor hopper `ret` i `median` når `min` har returnert normalt?",
+        "back": "Til seg selv. `call min` satte `ra` til adressen til den påfølgende `ret`. Returadressen til `main` er overskrevet, så `ret` gjentas i en uendelig løkke."
       },
       {
         "topic": "2",
         "t": 2192,
-        "front": "Returadressen ligger på `0(sp)` i øvingens forenklede stakkramme på fire byte. Hvordan avsluttes funksjonen?",
-        "back": "Kjør `lw ra, 0(sp)`, deretter `addi sp, sp, 4` og til slutt `ret`. Les kopien før du frigjør plassen."
-      },
-      {
-        "topic": "2",
-        "t": 2377,
-        "front": "Kan du regne med at t0 og s0 beholder verdiene sine gjennom et funksjonskall?",
-        "back": "Den kalte funksjonen kan overskrive t0 fritt. Bruker den s0, må den gjenopprette innholdet før retur. Kalleren må selv sikre en verdi i t0 som trengs senere."
+        "front": "En RV32-funksjon har reservert 16 byte på stakken og lagret returadressen på `0(sp)`. Ingen andre registre skal gjenopprettes. Hvordan avslutter den med `lw`, `addi` og `ret`?",
+        "back": "Kjør `lw ra, 0(sp)`, så `addi sp, sp, 16` og til slutt `ret`. Returadressen må leses med den forskyvningen som gjelder før rammen frigjøres."
       },
       {
         "topic": "2",
         "t": 2608,
-        "front": "Hvilke ord kan du bruke etter `addi sp, sp, -16`, og hvorfor er `16(sp)` feil?",
-        "back": "De fire ordene starter på `0(sp)`, `4(sp)`, `8(sp)` og `12(sp)`. Adressen `16(sp)` er den gamle stakkpekeren og ligger utenfor den nye rammen."
+        "front": "En RV32-funksjon reserverer plass med `addi sp, sp, -16`. Hvilke forskyvninger fra ny `sp` kan brukes til firebytejusterte ord helt innenfor den nye stakkrammen?",
+        "back": "0, 4, 8 og 12 byte. Det siste ordet dekker byte 12–15. `16(sp)` er adressen `sp` hadde før reservasjonen, utenfor rammen."
       }
     ],
     "examTips": [
@@ -5822,12 +5606,6 @@ export const guides: Record<string, Guide> = {
     "cards": [
       {
         "topic": "2",
-        "t": 683,
-        "front": "Hva er adressene til de tre første ordene når a0 peker på `0xF000`?",
-        "back": "`0(a0)`, `4(a0)` og `8(a0)` gir henholdsvis `0xF000`, `0xF004` og `0xF008`. Forskyvningen måles i byte."
-      },
-      {
-        "topic": "2",
         "t": 774,
         "front": "Må funksjonen nullstille kopien av ra når den frigjør stakkplassen?",
         "back": "Nei. Etter at ra er gjenopprettet, holder det å flytte sp tilbake. Kopien kan fortsatt ligge i minnet, men plassen kan nå brukes av andre."
@@ -5841,20 +5619,14 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 1029,
-        "front": "Hvordan kan du summere resultatene fra `func1` og `func2` når begge returnerer i a0?",
-        "back": "Ta vare på opprinnelig s0 og ra. Etter `call func1` kopierer du a0 til s0. Kjør `call func2` og deretter `add a0, s0, a0`. Gjenopprett s0 og ra før retur."
+        "front": "En RISC-V-funksjon har lagret opprinnelig `s0` og `ra` på stakken. Den kaller `func1` og `func2` uten argumenter. Begge følger kallkonvensjonen og returnerer i `a0`. Hvordan kan funksjonen bruke `s0` til å summere resultatene i `a0`?",
+        "back": "Kjør `call func1`, `mv s0, a0`, `call func2` og `add a0, s0, a0`. `func2` må bevare `s0`, så det første resultatet er tilgjengelig etter kallet. Gjenopprett `s0` og `ra` og frigjør stakkrammen før retur."
       },
       {
         "topic": "2",
         "t": 1093,
-        "front": "Hvorfor må main ta vare på sin opprinnelige s0 selv om func2 bevarer s0?",
-        "back": "`func2` bevarer verdien som `main` ga den. `main` har selv en kaller som forventer å få tilbake den verdien s0 hadde før `main` startet."
-      },
-      {
-        "topic": "2",
-        "t": 1557,
-        "front": "Når skal sp flyttes i forhold til lagring og lasting i en vanlig prolog og epilog?",
-        "back": "Senk sp før registerkopiene skrives til den nye rammen. Les kopiene tilbake med de samme forskyvningene før sp økes til den opprinnelige verdien."
+        "front": "Når `f` kalles, er `s0` lik 6. `f` setter `s0` til 9 og kaller `g`. Begge følger RISC-Vs kallkonvensjon. Hvilken verdi skal `s0` ha når henholdsvis `g` og `f` returnerer?",
+        "back": "Når `g` returnerer, skal `s0` være 9. Når `f` returnerer, skal det være 6. Hver funksjon må bevare verdien den selv mottok."
       },
       {
         "topic": "2",
@@ -5865,8 +5637,8 @@ export const guides: Record<string, Guide> = {
       {
         "topic": "2",
         "t": 1800,
-        "front": "Hvorfor hjelper det lite å velge et sjelden brukt register som s7 for å unngå lagring ved rekursjon?",
-        "back": "Neste kall kjører samme kode og bruker dermed også s7. Hvert kall må bevare den forrige verdien, slik at flere aktive kall kan bruke samme register uten å ødelegge for hverandre."
+        "front": "En rekursiv RISC-V-funksjon legger et lokalt tall i `s7` før den kaller seg selv. Hvorfor må hvert kall som endrer `s7`, lagre den gamle verdien selv om ingen andre funksjoner bruker registeret?",
+        "back": "Neste kall kjører samme kode og overskriver `s7`. Med en egen kopi i hver stakkramme kan hvert kall gjenopprette verdien som det ytre kallet trenger."
       }
     ],
     "examTips": [
