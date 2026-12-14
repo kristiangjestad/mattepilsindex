@@ -5,7 +5,7 @@ export { stages }
 type AluOp = 'add' | 'sub' | 'and' | 'or'
 export type Instruction =
   | { op: AluOp; rd: number; rs1: number; rs2: number }
-  | { op: 'addi' | 'lw'; rd: number; rs1: number; imm: number }
+  | { op: 'addi' | 'andi' | 'lw'; rd: number; rs1: number; imm: number }
   | { op: 'sw'; rs1: number; rs2: number; imm: number }
   | { op: 'beq'; rs1: number; rs2: number; target: number }
 
@@ -51,6 +51,8 @@ function alu(instruction: Instruction, { a, b }: Operands): number {
     case 'and': return a & b
     case 'or': return a | b
     case 'addi': return (a + instruction.imm) | 0
+    // RISC-V fortegnsutvider også immediate-feltet i andi fra 12 bit.
+    case 'andi': return a & ((instruction.imm << 20) >> 20)
     case 'lw':
     case 'sw': return (a + instruction.imm) >>> 0
     case 'beq': return 0
@@ -184,6 +186,7 @@ export function assembly(ins: Instruction): string {
     case 'lw': return `lw ${x(ins.rd)}, ${ins.imm}(${x(ins.rs1)})`
     case 'sw': return `sw ${x(ins.rs2)}, ${ins.imm}(${x(ins.rs1)})`
     case 'addi': return `addi ${x(ins.rd)}, ${x(ins.rs1)}, ${ins.imm}`
+    case 'andi': return `andi ${x(ins.rd)}, ${x(ins.rs1)}, 0x${(ins.imm & 0xfff).toString(16)}`
     default: return `${ins.op} ${x(ins.rd)}, ${x(ins.rs1)}, ${x(ins.rs2)}`
   }
 }
@@ -205,7 +208,7 @@ function loop(reordered: boolean): Program {
       { op: 'lw', rd: 7, rs1: 5, imm: 4 },
       ...(reordered ? [step, sum] : [sum, step]),
       { op: 'beq', rs1: 6, rs2: 0, target: 0 },
-      { op: 'addi', rd: 10, rs1: 8, imm: 0 },
+      { op: 'andi', rd: 5, rs1: 5, imm: 0x800 },
     ],
     // Hvert par inneholder et stoppflagg og et tall som legges til summen.
     memory: { 4: 3, 12: 9, 20: 2, 24: 1, 28: 7 },

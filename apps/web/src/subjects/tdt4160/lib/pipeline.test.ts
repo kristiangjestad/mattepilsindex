@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { pipelineExamples, simulatePipeline, type Program } from './pipeline'
+import { assembly, pipelineExamples, simulatePipeline, type Program } from './pipeline'
 
 const forwarding = { forwarding: true, branchInId: false }
 
@@ -111,12 +111,38 @@ describe('Femstegs samlebånd', () => {
       expect(run.cycles.reduce((sum, c) => sum + c.flushed.length, 0)).toBe(penalty)
       expect(run.cycles.flatMap((c) => c.branch?.taken === false ? [c.branch] : [])).toHaveLength(1)
       expect(run.retired).toBe(21)
-      expect(run.registers[10]).toBe(21)
+      expect(run.registers[8]).toBe(21)
+      expect(run.registers[5]).toBe(0)
     }
     const base = simulatePipeline(original, forwarding)
     expect(base.cycles.flatMap(({ slots, number }) =>
       slots.WB?.kind === 'instruction' && slots.WB.instruction.op === 'beq' ? [number] : [],
     )).toEqual([10, 18, 26, 34])
+  })
+
+  test('K26 uten fremoversending: siste andi venter på x5 etter at hoppet faller gjennom', () => {
+    const program = pipelineExamples[1].program
+    expect(assembly(program.code.at(-1)!)).toBe('andi x5, x5, 0x800')
+    const run = simulatePipeline(program, { forwarding: false, branchInId: false })
+    expect(run.totalCycles).toBe(40)
+    const wait = run.cycles.find((cycle) =>
+      cycle.slots.ID?.kind === 'instruction' && cycle.slots.ID.instruction.op === 'andi' && cycle.stall,
+    )!
+    expect(wait.stall).toEqual({ reason: 'raw', register: 5 })
+    expect(wait.slots.MEM).toMatchObject({ kind: 'instruction', instruction: { op: 'addi', rd: 5 } })
+    expect(wait.branch).toMatchObject({ taken: false, stage: 'EX' })
+    expect(run.cycles[wait.number].slots.WB).toBe(wait.slots.MEM)
+    expect(run.cycles[wait.number].stall).toBeNull()
+    expect(run.registers[5]).toBe(0)
+    expect(run.registers[8]).toBe(21)
+  })
+
+  test('andi bruker fortegnsutvidet 12-bits immediate', () => {
+    const run = simulatePipeline({
+      code: [{ op: 'andi', rd: 5, rs1: 5, imm: 0x800 }],
+      registers: { 5: 0x12345abc },
+    }, forwarding)
+    expect(run.registers[5]).toBe(0x12345800)
   })
 
   test('Alle eksemplene får samme sluttverdier med alle innstillinger', () => {
