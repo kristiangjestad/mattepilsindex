@@ -20,6 +20,8 @@ const site = 'https://tdt4160.mattepils.no'
 /** Lenken man gir sin egen chatbot: alle opptakene, med lenke til hver transkripsjon som markdown. */
 export const transcriptIndexUrl = `${site}/transkripsjon.md`
 export const transcriptPageUrl = (key: string) => `${site}/transkripsjon/${key}.md`
+/** Søk i alle transkripsjonene som markdown (context.ts, '/transkripsjon/sok/$q'). */
+export const searchUrl = (q: string) => `${site}/transkripsjon/sok/${encodeURIComponent(q.trim())}.md`
 /** Bestillingen «Spør KI»-knappene sender: lenken og hva chatboten skal gjøre med den. */
 export const chatbotPrompt = (url: string, what: string) =>
   `Les ${url}. Det er transkripsjoner av ${what} i TDT4160 Datamaskiner ved NTNU (automatisk transkribert med Whisper, så faguttrykk kan være feilstavet). Svar på spørsmålene mine ut fra det foreleseren sier, og vis til tidspunktene. Mitt første spørsmål: `
