@@ -38,7 +38,7 @@ export function Transcript({ part, onSeek }: { part: Part; onSeek?: (sec: number
   const t = useTranscript(part.id)
   const [query, setQuery] = useState('')
   const blocks = useMemo(() => (typeof t === 'object' ? searchBlocks(t, query) : []), [t, query])
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const terms = query.toLowerCase().split(/[\s,]+/).filter(Boolean)
 
   if (t === undefined) return <p className="muted" role="status">Henter transkripsjonen …</p>
   if (t === 'feil') return <p className="muted" role="status">Fant ikke transkripsjonen av dette opptaket.</p>

@@ -47,13 +47,20 @@ export function transcriptMarkdown(t: Transcript, panopto: string) {
   return t.blocks.map(([sec, text]) => `[${clock(sec)}](${panoptoViewer(panopto)}&start=${Math.floor(sec)}) ${text || '*(ingen tale)*'}`).join('\n\n')
 }
 
-/** Avsnittene som inneholder alle ordene i søket (uten hensyn til store og små bokstaver). */
+/**
+ * Avsnittene som passer til søket, uten hensyn til store og små bokstaver. Komma skiller alternativer, og et avsnitt
+ * passer hvis det har alle ordene i ett av dem: «vliw, statisk multi-issue».
+ */
 export function searchBlocks(t: Transcript, query: string) {
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
-  if (!terms.length) return t.blocks
+  const alts = query
+    .toLowerCase()
+    .split(',')
+    .map((a) => a.split(/\s+/).filter(Boolean))
+    .filter((a) => a.length)
+  if (!alts.length) return t.blocks
   return t.blocks.filter(([, text]) => {
     const lower = text.toLowerCase()
-    return terms.every((w) => lower.includes(w))
+    return alts.some((words) => words.every((w) => lower.includes(w)))
   })
 }
 

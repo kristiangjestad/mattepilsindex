@@ -25,6 +25,8 @@ describe('transkripsjoner', () => {
     expect(searchBlocks(t, 'forwarding').map((b) => b[0])).toEqual([30, 3725])
     expect(searchBlocks(t, 'forwarding hurtigbuffer').map((b) => b[0])).toEqual([3725])
     expect(searchBlocks(t, '  ')).toBe(t.blocks)
+    expect(searchBlocks(t, 'vliw, hurtigbuffer').map((b) => b[0])).toEqual([3725])
+    expect(searchBlocks(t, 'vliw, samlebåndet, hurtigbuffer').map((b) => b[0])).toEqual([30, 3725])
   })
   test('markdown har Panopto-lenke per avsnitt og merker stillhet', () => {
     const md = transcriptMarkdown(t, 'abc')

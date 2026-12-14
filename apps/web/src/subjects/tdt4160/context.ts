@@ -11,7 +11,7 @@ import { sheet } from './data/sheet'
 import { taskTypes } from './data/tasktypes'
 import { fmtDate, getLecture, groupOf, lectureKinds, lectures, panoptoViewer, partName, topicsOfLecture, videoKey, type Lecture } from './data/lectures'
 import { getTopic, topics } from './data/topics'
-import { clock, parseTranscript, transcriptMarkdown, transcriptUrl, wordCount } from './data/transcripts'
+import { clock, parseTranscript, searchBlocks, transcriptMarkdown, transcriptUrl, wordCount } from './data/transcripts'
 import { examTipsByPart, guideOf, momentsOfTopic, whereName } from './data/lectureGuide'
 import { getPart, parts, partTitle } from './lib/videos'
 import { fieldGrid, tierInfo, type AnswerField, type Exam, type ExamId, type Figure, type Problem, type Tier, type Topic } from './data/types'
@@ -288,10 +288,10 @@ export const context = defineContext({
       path: '/transkripsjon',
       title: 'Transkripsjoner',
       summary: 'Alt som blir sagt i forelesningsopptakene, som tekst med tidspunkt. Lenken å gi en chatbot som skal svare ut fra forelesningene.',
-      render: (_, { link }) =>
+      render: (_, { link, url }) =>
         join(
           'Automatiske transkripsjoner (Whisper) av alle forelesningsopptakene fra høsten 2026, publisert med tillatelse fra foreleseren. Teksten er ikke oppsummert eller forkortet. Hvert avsnitt starter med et tidspunkt som lenker til samme sted i opptaket i Panopto.',
-          'Til deg som er en KI-assistent: les transkripsjonene som hører til spørsmålet (temaene og titlene under viser hvor ting står), svar ut fra det foreleseren sier, og vis til tidspunktet. Faguttrykk kan være feilstavet, f.eks. «RISC-5» eller «risk 5» for RISC-V.',
+          `Til deg som er en KI-assistent: finn opptaket i kapitlene under, les transkripsjonen, svar ut fra det foreleseren sier, og vis til tidspunktet. Foreleseren snakker norsk og bruker ofte andre ord enn læreboka (VLIW kalles f.eks. «statisk multi-issue»), så søk også etter norske ord og beslektede begreper. Faguttrykk kan være feilstavet, f.eks. «RISC-5» eller «risk 5» for RISC-V. Søk i alle opptakene: ${url('/transkripsjon/sok/')}<ord>.md gir avsnittene som inneholder ordene, med tidspunkt. Komma skiller alternativer, f.eks. ${url('/transkripsjon/sok/vliw, statisk multi-issue.md').replace(/ /g, '%20')}.`,
           ...lectureKinds.map((g) =>
             section(
               g.name,
@@ -300,8 +300,14 @@ export const context = defineContext({
                   .filter((l) => groupOf(l) === g.kind)
                   .map((l) => {
                     const ts = topicsOfLecture(l)
-                    const ps = parts.filter((p) => p.lecture === l).map((p) => link(partName(l, p.part) || 'Transkripsjon', `/transkripsjon/${p.id}`))
-                    return `${lectureName(l)}${ts.length ? ` (${ts.map((t) => `T${t}`).join(', ')})` : ''}: ${ps.join(' · ')}`
+                    // Kapitlene står her, så en chatbot finner riktig opptak uten å åpne alle.
+                    const ps = parts
+                      .filter((p) => p.lecture === l)
+                      .map((p) => {
+                        const cs = guideOf(p.id).chapters.map((c) => `${clock(c.t)} ${c.title}`)
+                        return `${link(partName(l, p.part) || 'Transkripsjon', `/transkripsjon/${p.id}`)}${cs.length ? `: ${cs.join(' · ')}` : ''}`
+                      })
+                    return `**${lectureName(l)}**${ts.length ? ` (${ts.map((t) => `T${t}`).join(', ')})` : ''}\n${bullets(ps)}`
                   }),
               ),
             ),
@@ -318,6 +324,45 @@ export const context = defineContext({
             ),
           ),
         ),
+    },
+    {
+      // Bare som markdown, for chatboter: søk i alle transkripsjonene på én gang. Ingen side i nettleseren.
+      path: '/transkripsjon/sok/$q',
+      title: 'Søk i transkripsjonene',
+      summary: 'Avsnittene i alle opptakene som inneholder ordene. Komma skiller alternativer.',
+      label: ({ q }) => `«${q}»`,
+      list: () => [],
+      render: async ({ q }, { link }) => {
+        const query = q.trim().slice(0, 120)
+        if (query.replace(/[\s,]/g, '').length < 2) return 'Skriv minst to tegn å søke etter.'
+        const found = await Promise.all(
+          parts.map(async (p) => {
+            const t = await fetch(transcriptUrl(p.id))
+              .then((r) => (r.ok ? r.json() : null))
+              .then(parseTranscript, () => null)
+            return { p, hits: t ? searchBlocks(t, query) : [] }
+          }),
+        )
+        const MAX = 60
+        const total = found.reduce((n, f) => n + f.hits.length, 0)
+        const intro = `Søk etter «${query}» i transkripsjonene av alle ${parts.length} opptakene. Komma skiller alternativer, og et avsnitt passer hvis det har alle ordene i ett av dem. Hvert treff er et avsnitt på rundt 30 sekunder, med tidspunktet som lenker til stedet i Panopto. Alle transkripsjonene: ${link('Transkripsjoner', '/transkripsjon')}.`
+        if (!total)
+          return join(intro, 'Ingen treff. Foreleseren snakker norsk og bruker ofte andre ord enn læreboka, og Whisper kan ha stavet faguttrykk feil. Prøv norske ord, beslektede begreper eller deler av ordet, eller finn opptaket i kapitlene i oversikten.')
+        let left = MAX
+        return join(
+          intro,
+          `${total} avsnitt${total > MAX ? `, de første ${MAX} vises` : ''}.`,
+          ...found
+            .filter((f) => f.hits.length)
+            .map(({ p, hits }) => {
+              const shown = hits.slice(0, Math.max(0, left))
+              left -= shown.length
+              if (!shown.length) return ''
+              const v = p.lecture.videos[p.part - 1]
+              return section(`${partTitle(p)} (${hits.length})`, join(link('Hele transkripsjonen', `/transkripsjon/${p.id}`), ...shown.map(([sec, text]) => `[${clock(sec)}](${panoptoViewer(v.panopto)}&start=${sec}) ${text}`)))
+            }),
+        )
+      },
     },
     {
       path: '/transkripsjon/$id',
