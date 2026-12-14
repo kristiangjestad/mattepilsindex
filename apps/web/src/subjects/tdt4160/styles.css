@@ -1618,6 +1618,19 @@ td.dp-v { display: table-cell; }
 .video-slides summary { cursor: pointer; font-weight: 700; font-size: 0.875rem; padding: 4px 0; }
 .video-slides .slide-scroll { height: 60dvh; }
 
+/* Transkripsjonene (components/Transcript.tsx, routes/tdt4160/transkripsjon.*) */
+.video-slides .transcript-blocks { max-height: 60dvh; overflow-y: auto; }
+.transcript-blocks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; line-height: 1.55; }
+.transcript-blocks li { display: grid; grid-template-columns: 4.5em 1fr; gap: 8px; align-items: baseline; }
+.transcript-time { font: inherit; font-size: 0.8125rem; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: none; }
+.transcript-time:hover { text-decoration: underline; }
+.transcript mark { background: rgb(255 200 0 / 0.5); color: inherit; }
+.transcript-bot { padding: 12px; border: 1px solid var(--frame); border-radius: 8px; background: var(--surface); }
+.transcript-url { font-size: 0.8125rem; padding: 2px 6px; background: var(--well); border-radius: 4px; word-break: break-all; }
+.transcript-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.transcript-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.transcript-list li > span { flex: 1 1 16rem; }
+
 /* Tekstlaget fra pdf.js (pdfjs-dist/web/pdf_viewer.css, bare det som trengs for å markere tekst) */
 .slide-page .textLayer { position: absolute; inset: 0; overflow: clip; line-height: 1; text-align: initial; transform-origin: 0 0; z-index: 0; forced-color-adjust: none;
   --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }

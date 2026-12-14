@@ -9,7 +9,8 @@
 //  5. /chat på et fag er live chat (WebSocket). Alle fag deler ett rom; serveren sier hvilket fag meldingene kommer fra (src/chat).
 //  6. POST /api/latex formaterer matte som LaTeX med AI (src/shared/latex), på alle verter.
 //  7. /api/konto håndterer konto og online lagring (src/konto), på alle verter.
-//  8. /api/lysbilder/tdt4160/<id>.pdf henter forelesnings-PDF-en fra R2 (src/subjects/tdt4160/lib/slidesProxy.ts).
+//  8. /api/lysbilder/tdt4160/<id>.pdf henter forelesnings-PDF-en fra R2 (src/subjects/tdt4160/lib/slidesProxy.ts), og
+//     /api/transkripsjon/tdt4160/<nøkkel>.json transkripsjonen av et opptak.
 //
 // Hver tekst- og markdownhenting i 3 og 4 telles i PostHog som `markdown_fetch`.
 import { env, waitUntil } from 'cloudflare:workers'
@@ -23,7 +24,8 @@ import { handoffPage } from './shared/handoff'
 import { latexHandler } from './shared/latex/handler'
 import { gifHandler } from './chat/gif'
 import { INGEST_PATH, POSTHOG_HOST, POSTHOG_KEY } from './shared/posthog'
-import { SLIDES_PATH, slidesHandler } from './subjects/tdt4160/lib/slidesProxy'
+import { TRANSCRIPT_PATH } from './subjects/tdt4160/data/transcripts'
+import { SLIDES_PATH, slidesHandler, transcriptHandler } from './subjects/tdt4160/lib/slidesProxy'
 
 // Durable Objects må eksporteres fra serverinngangen.
 export { Feedback } from './feedback/store'
@@ -105,6 +107,7 @@ export default createServerEntry({
     if (url.pathname === '/api/gif') return gifHandler(request)
     if (url.pathname === '/api/konto' || url.pathname.startsWith('/api/konto/')) return kontoHandler(request)
     if (url.pathname.startsWith(SLIDES_PATH)) return slidesHandler(request, url)
+    if (url.pathname.startsWith(TRANSCRIPT_PATH)) return transcriptHandler(request, url)
 
     // 1. Gamle adresser
     const legacy = host.base && host.sub ? LEGACY_HOSTS[host.sub] : undefined

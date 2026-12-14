@@ -12,6 +12,7 @@ import { useVideoWatch } from '#/shared/video/useVideoWatch'
 import { canAutoMark } from '#/shared/video/watch'
 import { ResizablePlayer } from '#/subjects/tdt4160/components/ResizablePlayer'
 import { SlideViewer } from '#/subjects/tdt4160/components/SlideViewer'
+import { Transcript } from '#/subjects/tdt4160/components/Transcript'
 import { WatchStrip } from '#/subjects/tdt4160/components/WatchStrip'
 import { Win } from '#/subjects/tdt4160/components/ui'
 import { fmtDate, getLecture, lectures, panoptoEmbed, panoptoViewer, partName, topicsOfLecture, videoKey, type Lecture } from '#/subjects/tdt4160/data/lectures'
@@ -19,7 +20,7 @@ import { pdfOf } from '#/subjects/tdt4160/data/pdfs'
 import { topicNames } from '#/subjects/tdt4160/data/topics'
 import { comments } from '#/subjects/tdt4160/lib/comments'
 import { setVideoSeen, store, type VideoState } from '#/subjects/tdt4160/lib/store'
-import { EMBED_ID, coverage } from '#/subjects/tdt4160/lib/videos'
+import { EMBED_ID, coverage, getPart } from '#/subjects/tdt4160/lib/videos'
 
 export const Route = createFileRoute('/tdt4160/video/$id')({
   loader: ({ params }) => {
@@ -83,6 +84,13 @@ function LecturePage({ l }: { l: Lecture }) {
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
   }, [record])
+  // Et tidspunkt i et notat eller i transkripsjonen starter opptaket der.
+  const seek = (at: number) => {
+    currentTime.current = undefined
+    reset()
+    frame.current?.scrollIntoView({ block: 'nearest' })
+    setStart((s) => ({ key, at, n: s.n + 1 }))
+  }
   const topics = topicsOfLecture(l)
   const i = lectures.indexOf(l)
   const prev = lectures[i - 1]
@@ -154,6 +162,11 @@ function LecturePage({ l }: { l: Lecture }) {
 
       <Slides l={l} />
 
+      <TranscriptBox
+        partKey={key}
+        onSeek={seek}
+      />
+
       {topics.length > 0 && (
         <div className="stack" style={{ gap: 6 }}>
           <span style={{ fontSize: '0.8125rem', fontWeight: 700 }}>Temaer</span>
@@ -173,12 +186,7 @@ function LecturePage({ l }: { l: Lecture }) {
         title={l.videos.length > 1 ? `Notater til ${partName(l, part).toLowerCase()}` : 'Notater til opptaket'}
         className="video-notes stack"
         getCurrentTime={() => currentTime.current}
-        onSeek={(at) => {
-          currentTime.current = undefined
-          reset()
-          frame.current?.scrollIntoView({ block: 'nearest' })
-          setStart((s) => ({ key, at, n: s.n + 1 }))
-        }}
+        onSeek={seek}
       />
 
       <div className="row video-nav">
@@ -204,6 +212,28 @@ function watchText(seen: boolean, pct: number, auto: boolean) {
   if (seen) return pct ? `${pct} % spilt av` : ''
   if (!auto) return pct ? `${pct} % spilt av · merkes ikke av seg selv, siden du valgte selv` : ''
   return pct ? `${pct} % spilt av · blir sett av seg selv når nesten alt er spilt` : 'Blir merket som sett av seg selv når du har spilt det meste'
+}
+
+/** Hva som blir sagt i opptaket, under spilleren. Om den er åpen, huskes som for lysbildene (ui:transkripsjon). */
+function TranscriptBox({ partKey, onSeek }: { partKey: string; onSeek: (sec: number) => void }) {
+  const hydrated = useHydrated()
+  const [stored, setOpen] = store.useStored<boolean>('ui:transkripsjon', false)
+  const part = getPart(partKey)
+  if (!part) return null
+  const open = hydrated && stored
+  return (
+    <details className="video-slides" open={open} onToggle={(e) => e.currentTarget.open !== open && setOpen(e.currentTarget.open)}>
+      <summary>Transkripsjon</summary>
+      {open && (
+        <div className="stack" style={{ gap: 8 }}>
+          <Link to="/tdt4160/transkripsjon/$id" params={{ id: partKey }} className="muted" style={{ fontSize: '0.8125rem' }}>
+            Åpne som egen side, eller gi den til din egen chatbot →
+          </Link>
+          <Transcript key={partKey} part={part} onSeek={onSeek} />
+        </div>
+      )}
+    </details>
+  )
 }
 
 /** Lysbildene fra forelesningen under spilleren. Om de er åpne, huskes mellom forelesningene (ui:lysbilder). */

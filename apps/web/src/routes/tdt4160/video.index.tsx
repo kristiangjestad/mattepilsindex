@@ -34,6 +34,9 @@ function Videos() {
       <p className="muted" style={{ margin: 0 }}>
         Alle forelesningsopptakene fra høsten 2026. De fleste har to opptak, første og andre time. Et opptak blir merket som sett av seg selv når du har spilt det meste, eller du kan krysse av her.
       </p>
+      <Link to="/tdt4160/transkripsjon" style={{ fontSize: '0.875rem' }}>
+        Transkripsjoner: les alt som blir sagt, eller gi det til din egen chatbot →
+      </Link>
       <Progress done={allKeys.filter((k) => seen.has(k)).length} total={allKeys.length} label="Opptak du har sett" />
       {lastPart && last && (
         <div className="resume">

@@ -31,6 +31,7 @@
 //  ui:kalk-historikk       { expr, value, base? }[]   de siste 20 utregningene i kalkulatoren
 //  ui:ki                   'claude' | 'chatgpt' | 'kopier'   valget for «Spør KI»-knappen ved oppgavene (components/AskAI.tsx)
 //  ui:lysbilder           boolean        lysbildene er åpne under opptaket på videosidene
+//  ui:transkripsjon      boolean        transkripsjonen er åpen under opptaket på videosidene
 //  ui:lysbilder-zoom      number         zoomen i lysbildene (components/SlideViewer.tsx), 1 = full bredde
 //  ui:lysbilder-bredde    number         bredden på lysbildene på /pdf i piksler, 0 er normal (components/SlideViewer.tsx)
 //  ui:lysbilder-bredde-video  number     det samme for lysbildene under opptaket på videosidene

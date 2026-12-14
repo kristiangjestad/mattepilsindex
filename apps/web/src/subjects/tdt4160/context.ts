@@ -9,8 +9,10 @@ import { riscvExample } from './data/riscv-example'
 import { refcardMarkdown } from './data/refcard'
 import { sheet } from './data/sheet'
 import { taskTypes } from './data/tasktypes'
-import { fmtDate, getLecture, groupOf, lectureKinds, lectures, panoptoViewer, partName, topicsOfLecture, type Lecture } from './data/lectures'
+import { fmtDate, getLecture, groupOf, lectureKinds, lectures, panoptoViewer, partName, topicsOfLecture, videoKey, type Lecture } from './data/lectures'
 import { getTopic, topics } from './data/topics'
+import { parseTranscript, transcriptMarkdown, transcriptUrl, wordCount } from './data/transcripts'
+import { getPart, parts, partTitle } from './lib/videos'
 import { fieldGrid, tierInfo, type AnswerField, type Exam, type ExamId, type Figure, type Problem, type Tier, type Topic } from './data/types'
 import { drills } from './lib/drill'
 import { placeFigures } from './lib/figures'
@@ -39,8 +41,8 @@ const lectureName = (l: Lecture) => (l.kind === 'gjest' ? l.title : `${l.code} $
 function lectureMd(l: Lecture, link: Link) {
   const ts = topicsOfLecture(l).flatMap((id) => getTopic(id) ?? [])
   return join(
-    [l.date ? `Opptak fra ${fmtDate(l.date)} 2026.` : '', 'Opptakene ligger i Panopto og krever NTNU-innlogging, så innholdet i videoen finnes ikke som tekst her.', 'På siden kan spilleren gjøres større eller mindre ved å dra i håndtakene på sidene av den. Den fester seg til normal størrelse, «Passer skjermen» og full bredde, og «Kinomodus» under spilleren gjør den så stor som skjermhøyden tillater. Bredden huskes. Opptaket merkes som sett av seg selv når det meste er spilt av, og en stripe under spilleren viser hvilke deler som er sett. Knappen «Merk som sett» overstyrer.'].filter(Boolean).join(' '),
-    section('Opptak', bullets(l.videos.map((v, i) => `${partName(l, i + 1) || 'Opptak'}${v.duration ? ` (${v.duration})` : ''}: ${panoptoViewer(v.panopto)}`))),
+    [l.date ? `Opptak fra ${fmtDate(l.date)} 2026.` : '', 'Opptakene ligger i Panopto og krever NTNU-innlogging. Alt som blir sagt, finnes som tekst i transkripsjonene under.', 'På siden kan spilleren gjøres større eller mindre ved å dra i håndtakene på sidene av den. Den fester seg til normal størrelse, «Passer skjermen» og full bredde, og «Kinomodus» under spilleren gjør den så stor som skjermhøyden tillater. Bredden huskes. Opptaket merkes som sett av seg selv når det meste er spilt av, og en stripe under spilleren viser hvilke deler som er sett. Knappen «Merk som sett» overstyrer.'].filter(Boolean).join(' '),
+    section('Opptak', bullets(l.videos.map((v, i) => `${partName(l, i + 1) || 'Opptak'}${v.duration ? ` (${v.duration})` : ''}: ${panoptoViewer(v.panopto)} · ${link('transkripsjon', `/transkripsjon/${videoKey(l, i + 1)}`)}`))),
     ts.length ? section('Temaer', bullets(ts.map((t) => `${topicLink(t, link)}: ${t.short}`))) : '',
   )
 }
@@ -261,6 +263,52 @@ export const context = defineContext({
       render: ({ id }, { link }) => {
         const l = getLecture(id)
         return l ? lectureMd(l, link) : null
+      },
+    },
+    {
+      path: '/transkripsjon',
+      title: 'Transkripsjoner',
+      summary: 'Alt som blir sagt i forelesningsopptakene, som tekst med tidspunkt. Lenken å gi en chatbot som skal svare ut fra forelesningene.',
+      render: (_, { link }) =>
+        join(
+          'Automatiske transkripsjoner (Whisper) av alle forelesningsopptakene fra høsten 2026, publisert med tillatelse fra foreleseren. Teksten er ikke oppsummert eller forkortet. Hvert avsnitt starter med et tidspunkt som lenker til samme sted i opptaket i Panopto.',
+          'Til deg som er en KI-assistent: les transkripsjonene som hører til spørsmålet (temaene og titlene under viser hvor ting står), svar ut fra det foreleseren sier, og vis til tidspunktet. Faguttrykk kan være feilstavet, f.eks. «RISC-5» eller «risk 5» for RISC-V.',
+          ...lectureKinds.map((g) =>
+            section(
+              g.name,
+              bullets(
+                lectures
+                  .filter((l) => groupOf(l) === g.kind)
+                  .map((l) => {
+                    const ts = topicsOfLecture(l)
+                    const ps = parts.filter((p) => p.lecture === l).map((p) => link(partName(l, p.part) || 'Transkripsjon', `/transkripsjon/${p.id}`))
+                    return `${lectureName(l)}${ts.length ? ` (${ts.map((t) => `T${t}`).join(', ')})` : ''}: ${ps.join(' · ')}`
+                  }),
+              ),
+            ),
+          ),
+          section('Temaene', bullets(topics.map((t) => topicLink(t, link)))),
+        ),
+    },
+    {
+      path: '/transkripsjon/$id',
+      title: 'Transkripsjon',
+      summary: 'Alt som blir sagt i ett opptak, med tidspunkt.',
+      label: ({ id }) => {
+        const p = getPart(id)
+        return p ? partTitle(p) : id
+      },
+      list: () => parts.map((p) => ({ id: p.id })),
+      render: async ({ id }, { link }) => {
+        const p = getPart(id)
+        if (!p) return null
+        const panopto = p.lecture.videos[p.part - 1].panopto
+        const t = await fetch(transcriptUrl(id))
+          .then((r) => (r.ok ? r.json() : null))
+          .then(parseTranscript, () => null)
+        const intro = `Automatisk transkripsjon (Whisper) av ${partTitle(p)}, publisert med tillatelse fra foreleseren. Faguttrykk og tall kan være feil; sjekk mot opptaket. Hvert avsnitt starter med tidspunktet, som lenker til samme sted i Panopto (krever NTNU-innlogging). Opptaket på siden: ${link(lectureName(p.lecture), `/video/${p.lecture.id}`)}. Alle transkripsjonene: ${link('Transkripsjoner', '/transkripsjon')}.`
+        if (!t) return join(intro, 'Transkripsjonen kunne ikke hentes akkurat nå. Prøv igjen litt senere.')
+        return join(intro, `${wordCount(t)} ord.`, transcriptMarkdown(t, panopto))
       },
     },
     {
