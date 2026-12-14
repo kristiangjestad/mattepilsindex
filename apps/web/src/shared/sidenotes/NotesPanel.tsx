@@ -3,6 +3,7 @@
 // først når panelet åpnes, så innholdet i faget ikke havner i den første pakken.
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type TextareaHTMLAttributes } from 'react'
 import { Tex } from '#/shared/components/Tex'
+import { formatKey } from '#/shared/latex/format'
 import { LatexButton } from '#/shared/latex/LatexButton'
 import { noSuggestions } from '#/shared/noSuggestions'
 import { NoteIcon } from './Icon'
@@ -339,11 +340,11 @@ function NoteItem({ note: n, api, under, active, lost, here, onGoTo, onHover, on
   )
 }
 
-/** Tekstfelt som vokser med innholdet. */
-function Grow({ ref, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: React.Ref<HTMLTextAreaElement> }) {
+/** Tekstfelt som vokser med innholdet. ⌘/Ctrl + B og I gir fet og kursiv skrift (src/shared/latex/format.ts). */
+function Grow({ ref, onKeyDown, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: React.Ref<HTMLTextAreaElement> }) {
   return (
     <div className="sn-grow" data-value={props.value}>
-      <textarea ref={ref} rows={1} {...noSuggestions} {...props} />
+      <textarea ref={ref} rows={1} {...noSuggestions} {...props} onKeyDown={(e) => formatKey(e) || onKeyDown?.(e)} />
     </div>
   )
 }
