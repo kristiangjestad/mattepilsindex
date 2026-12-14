@@ -1,6 +1,7 @@
 // Notatene til én video, med tidspunkt. Begynner man å skrive mens videoen spilles, får notatet tidspunktet i videoen,
 // og et trykk på tidspunktet spiller av derfra. Lagringen ligger i comments.ts. Faget sender med sitt eget sett (`api`).
 import { useId, useRef, useState, type FormEvent } from 'react'
+import { formatKey } from '#/shared/latex/format'
 import { LatexButton } from '#/shared/latex/LatexButton'
 import { noSuggestions } from '#/shared/noSuggestions'
 import { NoteIcon } from '#/shared/sidenotes/Icon'
@@ -125,7 +126,7 @@ function CommentForm({ initial, submit, onSubmit, onCancel, getCurrentTime }: Fo
           placeholder={initial ? undefined : 'Kommentar. Formler: $x^2$'}
           className="input"
           {...noSuggestions}
-          rows={3} value={text} onChange={(e) => write(e.target.value)} disabled={!hydrated} />
+          rows={3} value={text} onChange={(e) => write(e.target.value)} onKeyDown={formatKey} disabled={!hydrated} />
       </div>
       <div className="row">
         <div className="field">
