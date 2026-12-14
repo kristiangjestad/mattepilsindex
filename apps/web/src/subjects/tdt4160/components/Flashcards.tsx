@@ -22,27 +22,43 @@ export type FlashcardFilter = { bunke?: DeckId; tema?: TopicId }
 const isTopic = (v: unknown): v is TopicId => typeof v === 'string' && (topicIds as string[]).includes(v)
 export const isDeck = (v: unknown): v is DeckId => typeof v === 'string' && decks.some((d) => d.id === v)
 
+/** Rekken av kort i ett utvalg: hvilke kort man har sett, hvor man er, og om svaret vises. */
+type Trail = { key: string; ids: string[]; pos: number; revealed: boolean }
+
+/**
+ * Rekken per utvalg, så samme kort med samme svar vises når man følger lenken til opptaket og går tilbake. Den ligger
+ * i minnet i fanen (ikke i lageret), så den varer til siden lastes på nytt.
+ */
+const savedTrails = new Map<string, Trail>()
+const cardById = new Map(flashcards.map((c) => [c.id, c]))
+
 /**
  * Kortene man har sett, så ← går tilbake og → fram igjen. Ved slutten trekkes et nytt kort (pickWeighted). Et nytt utvalg
- * (`pool`) starter på nytt. Kortet trekkes først i nettleseren, så server og klient ikke viser forskjellige kort.
+ * (`key`) har sin egen rekke. Kortet trekkes først i nettleseren, så server og klient ikke viser forskjellige kort.
  */
-function useCardTrail(pool: Flashcard[], levelOf: (c: Flashcard) => Level | undefined, hydrated: boolean) {
-  const [trail, setTrail] = useState<{ cards: Flashcard[]; pos: number }>({ cards: [], pos: 0 })
+function useCardTrail(key: string, pool: Flashcard[], levelOf: (c: Flashcard) => Level | undefined, hydrated: boolean) {
+  const [trail, setTrail] = useState<Trail>({ key: '', ids: [], pos: 0, revealed: false })
   useEffect(() => {
     if (!hydrated) return
+    const saved = savedTrails.get(key)
+    if (saved?.ids.every((id) => cardById.has(id))) return setTrail(saved)
     const first = pickWeighted(pool, levelOf)
-    setTrail({ cards: first ? [first] : [], pos: 0 })
+    setTrail({ key, ids: first ? [first.id] : [], pos: 0, revealed: false })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pool, hydrated])
-  const current = trail.cards[trail.pos]
+  }, [key, hydrated])
+  useEffect(() => {
+    if (trail.key) savedTrails.set(trail.key, trail)
+  }, [trail])
+  const current = trail.key === key ? cardById.get(trail.ids[trail.pos] ?? '') : undefined
   const next = () =>
     setTrail((t) => {
-      if (t.pos < t.cards.length - 1) return { ...t, pos: t.pos + 1 }
-      const card = pickWeighted(pool, levelOf, t.cards[t.pos])
-      return card ? { cards: [...t.cards, card].slice(-100), pos: Math.min(t.pos + 1, 99) } : t
+      if (t.pos < t.ids.length - 1) return { ...t, pos: t.pos + 1, revealed: false }
+      const card = pickWeighted(pool, levelOf, cardById.get(t.ids[t.pos]))
+      return card ? { ...t, ids: [...t.ids, card.id].slice(-100), pos: Math.min(t.pos + 1, 99), revealed: false } : t
     })
-  const prev = () => setTrail((t) => (t.pos > 0 ? { ...t, pos: t.pos - 1 } : t))
-  return { current, next, prev, hasPrev: trail.pos > 0 }
+  const prev = () => setTrail((t) => (t.pos > 0 ? { ...t, pos: t.pos - 1, revealed: false } : t))
+  const flip = () => setTrail((t) => (t.ids.length ? { ...t, revealed: !t.revealed } : t))
+  return { current, next, prev, flip, revealed: !!current && trail.revealed, hasPrev: trail.pos > 0 }
 }
 
 /** Et klikk flytter ikke fokus til knappen, så mellomrom fortsatt snur kortet etterpå. */
@@ -52,7 +68,6 @@ export function Flashcards({ bunke, tema, onChange }: { bunke?: DeckId; tema?: T
   const hydrated = useHydrated()
   const qLevels = useLevels('questions')
   const cLevels = useLevels('cards')
-  const [revealed, setRevealed] = useState(false)
 
   const pool = useMemo(
     () => flashcards.filter((c) => (!bunke || c.deck === bunke) && (!tema || c.topic === tema)),
@@ -61,10 +76,9 @@ export function Flashcards({ bunke, tema, onChange }: { bunke?: DeckId; tema?: T
   const levelOf = (c: Flashcard): Level | undefined =>
     c.question ? qLevels[questionKey(c.question.topic, c.question.id)] : cLevels[c.id]
   const known = hydrated ? pool.filter((c) => levelOf(c) === 2).length : 0
-  const { current, next, prev, hasPrev } = useCardTrail(pool, levelOf, hydrated)
+  const { current, next, prev, flip, revealed, hasPrev } = useCardTrail(`${bunke ?? ''}|${tema ?? ''}`, pool, levelOf, hydrated)
   const deck = decks.find((d) => d.id === current?.deck)
 
-  useEffect(() => setRevealed(false), [current])
   // Vurderingen bytter ikke kort: samme nivå igjen fjerner den, og N eller «Neste» gir neste kort.
   const rate = (level: Level) => {
     if (!current) return
@@ -72,7 +86,6 @@ export function Flashcards({ bunke, tema, onChange }: { bunke?: DeckId; tema?: T
     if (current.question) setQuestionLevel(questionKey(current.question.topic, current.question.id), value)
     else setCardLevel(current.id, value)
   }
-  const flip = () => current && setRevealed((v) => !v)
   usePracticeShortcuts(hydrated && current ? next : undefined, flip, rate, prev)
   const set = onChange
 
@@ -155,7 +168,7 @@ export function Flashcards({ bunke, tema, onChange }: { bunke?: DeckId; tema?: T
             <button type="button" className="btn" onClick={prev} onMouseDown={keepFocus} disabled={!hasPrev} aria-keyshortcuts="ArrowLeft" title="Forrige kort (←)">
               ← Forrige
             </button>
-            <button type="button" className="btn btn-primary" onClick={() => setRevealed(true)} onMouseDown={keepFocus} disabled={revealed} aria-keyshortcuts="Space F" title="Vis svar (mellomrom)">
+            <button type="button" className="btn btn-primary" onClick={flip} onMouseDown={keepFocus} disabled={revealed} aria-keyshortcuts="Space F" title="Vis svar (mellomrom)">
               Vis svar
             </button>
             <button type="button" className="btn" onClick={next} onMouseDown={keepFocus} aria-keyshortcuts="ArrowRight N" title="Neste kort (→)">
@@ -188,11 +201,9 @@ export function QuickFlashcard() {
   const hydrated = useHydrated()
   const qLevels = useLevels('questions')
   const cLevels = useLevels('cards')
-  const [revealed, setRevealed] = useState(false)
   const levelOf = (c: Flashcard): Level | undefined =>
     c.question ? qLevels[questionKey(c.question.topic, c.question.id)] : cLevels[c.id]
-  const { current, next, prev, hasPrev } = useCardTrail(flashcards, levelOf, hydrated)
-  useEffect(() => setRevealed(false), [current])
+  const { current, next, prev, flip, revealed, hasPrev } = useCardTrail('forsiden', flashcards, levelOf, hydrated)
   // Et klikk på en knapp gir fokus til kortet, så tastene virker videre og mellomrom snur kortet.
   const card = useRef<HTMLDivElement>(null)
   const focusCard = (e: { preventDefault: () => void }) => {
@@ -207,7 +218,6 @@ export function QuickFlashcard() {
     else setCardLevel(current.id, value)
   }
   const deck = decks.find((d) => d.id === current?.deck)
-  const flip = () => current && setRevealed((v) => !v)
 
   return (
     <div className="qf" onKeyDown={(e) => current && runPracticeKey(e.nativeEvent, next, flip, rate, prev)}>
@@ -255,7 +265,7 @@ export function QuickFlashcard() {
       </div>
       <div className="row qf-actions">
         {!revealed && (
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => setRevealed(true)} onMouseDown={focusCard} disabled={!current} aria-keyshortcuts="Space F">
+          <button type="button" className="btn btn-primary btn-sm" onClick={flip} onMouseDown={focusCard} disabled={!current} aria-keyshortcuts="Space F">
             Vis svar
           </button>
         )}
