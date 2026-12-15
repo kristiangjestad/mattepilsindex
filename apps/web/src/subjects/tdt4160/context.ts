@@ -14,6 +14,7 @@ import { getTopic, topics } from './data/topics'
 import { clock, parseTranscript, searchBlocks, transcriptMarkdown, transcriptUrl, wordCount } from './data/transcripts'
 import { examTipsByPart, guideOf, momentsOfTopic, whereName } from './data/lectureGuide'
 import { getPart, parts, partTitle } from './lib/videos'
+import { examLink as goalExamLink, examWeight, goals, momentsOfGoal, recentExamCount, slideLink, type Goal } from './data/goals'
 import { fieldGrid, tierInfo, type AnswerField, type Exam, type ExamId, type Figure, type Problem, type Tier, type Topic } from './data/types'
 import { drills } from './lib/drill'
 import { placeFigures } from './lib/figures'
@@ -36,6 +37,28 @@ const about = [
   'Eksamenene fra og med høsten 2024 har samme pensum og emneansvarlig som nå. Typisk oppsett: maskinkode, kontrollsignaler i enkeltsykel- og flersykelprosessoren, ALU/multiplikator, flyttall, samlebånd, hurtigbuffer og AMAT, og teori om høyere ytelse og parallelle maskiner.',
   'Mange oppgaver kommer i par: først svaret, så «Forklar hvordan du kom frem til …», som rettes for seg. Riktig fremgangsmåte gir poeng selv om tallet er feil.',
 ]
+
+/** Læringsmålene med svar, foreleserens vinkling, lysbilder og eksamensoppgaver. */
+function goalsMd(link: Link) {
+  const refs = (rs: string[]) =>
+    rs.flatMap((r) => {
+      const e = goalExamLink(r)
+      return e ? [link(`${e.label} (${e.title})`, `/eksamen/${e.exam.id}#${e.hash}`)] : []
+    }).join(', ')
+  const slides = (rs: string[]) => rs.flatMap((r) => { const s = slideLink(r); return s ? [link(s.label, s.path)] : [] }).join(', ')
+  const goal = (g: Goal) => {
+    const w = examWeight(g)
+    const head = [`P&H ${g.chapters}`, w ? `${w} av ${recentExamCount} sett med dagens pensum` : 'sjelden på eksamen', g.slides.length ? `lysbilder: ${slides(g.slides)}` : '', g.exam.length ? `eksamen: ${refs(g.exam)}` : '', g.book.length ? `oppgaver i boka: ${g.book.join(', ')}` : ''].filter(Boolean).join(' · ')
+    const points = g.points.map((p) => join(`### ${p.text}`, p.answer, p.said ? `**Foreleseren:** ${p.said}` : '', [p.slides?.length ? `Lysbilder: ${slides(p.slides)}` : '', p.exam?.length ? `Eksamen: ${refs(p.exam)}` : ''].filter(Boolean).join(' · ')))
+    const n = momentsOfGoal(g.id).length
+    const moments = n ? `${n} steder i opptakene forklarer målet. De står med tidspunkt på ${link(`temasiden T${g.topic}`, `/tema/${g.topic}`)}.` : ''
+    return join(`## ${g.id} ${g.title}`, head, moments, ...points)
+  }
+  return join(
+    'Alle punktene i læringsutbyttebeskrivelsen for TDT4160, med kort svar, hva foreleseren (Magnus Jahre) la vekt på i lysbildene og ønskereprisen (F13), og eksamensoppgavene som prøver punktet. Lysbildelenkene går til PDF-en på riktig side. På siden kan studenten lese alt eller gå gjennom ett og ett punkt og vurdere seg selv (kan ikke, usikker, kan).',
+    ...goals.map(goal),
+  )
+}
 
 const lectureName = (l: Lecture) => (l.kind === 'gjest' ? l.title : `${l.code} ${l.title}`)
 
@@ -240,6 +263,12 @@ export const context = defineContext({
         const t = getTopic(id)
         return t ? topicMd(t, link) : null
       },
+    },
+    {
+      path: '/maal',
+      title: 'Læringsmål',
+      summary: 'Hvert punkt i læringsutbyttet med kort svar, hva foreleseren la vekt på, lysbilder og eksamensoppgaver.',
+      render: (_, { link }) => goalsMd(link),
     },
     {
       path: '/pdf',

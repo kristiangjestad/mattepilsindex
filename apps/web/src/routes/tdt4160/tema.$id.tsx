@@ -157,7 +157,7 @@ function TopicPage({ topic }: { topic: Topic }) {
             </Win>
           )}
           <InLectures topic={topic} />
-          <Win title="Læringsutbytte" icon="star">
+                    <Win title="Læringsutbytte" icon="star" menu={<Link to="/tdt4160/maal" hash={topic.goals[0]?.id.replace('.', '-')}>Gå gjennom punktene</Link>}>
             {topic.goals.map((g) => (
               <div key={g.id}>
                 <strong>

@@ -25,6 +25,7 @@ import { Route as Tdt4160DatastiRouteImport } from './routes/tdt4160/datasti'
 import { Route as Tdt4160FlashkortRouteImport } from './routes/tdt4160/flashkort'
 import { Route as Tdt4160FlersykelRouteImport } from './routes/tdt4160/flersykel'
 import { Route as Tdt4160FormelarkRouteImport } from './routes/tdt4160/formelark'
+import { Route as Tdt4160MaalRouteImport } from './routes/tdt4160/maal'
 import { Route as Tdt4160NotaterRouteImport } from './routes/tdt4160/notater'
 import { Route as Tdt4160OvRouteImport } from './routes/tdt4160/ov'
 import { Route as Tdt4160PdfRouteImport } from './routes/tdt4160/pdf'
@@ -139,6 +140,11 @@ const Tdt4160FlersykelRoute = Tdt4160FlersykelRouteImport.update({
 const Tdt4160FormelarkRoute = Tdt4160FormelarkRouteImport.update({
   id: '/formelark',
   path: '/formelark',
+  getParentRoute: () => Tdt4160RouteRoute,
+} as any)
+const Tdt4160MaalRoute = Tdt4160MaalRouteImport.update({
+  id: '/maal',
+  path: '/maal',
   getParentRoute: () => Tdt4160RouteRoute,
 } as any)
 const Tdt4160NotaterRoute = Tdt4160NotaterRouteImport.update({
@@ -333,6 +339,7 @@ export interface FileRoutesByFullPath {
   '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
   '/tdt4160/flersykel': typeof Tdt4160FlersykelRoute
   '/tdt4160/formelark': typeof Tdt4160FormelarkRoute
+  '/tdt4160/maal': typeof Tdt4160MaalRoute
   '/tdt4160/notater': typeof Tdt4160NotaterRouteWithChildren
   '/tdt4160/ov': typeof Tdt4160OvRoute
   '/tdt4160/pdf': typeof Tdt4160PdfRoute
@@ -382,6 +389,7 @@ export interface FileRoutesByTo {
   '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
   '/tdt4160/flersykel': typeof Tdt4160FlersykelRoute
   '/tdt4160/formelark': typeof Tdt4160FormelarkRoute
+  '/tdt4160/maal': typeof Tdt4160MaalRoute
   '/tdt4160/ov': typeof Tdt4160OvRoute
   '/tdt4160/pdf': typeof Tdt4160PdfRoute
   '/tdt4160/riscv': typeof Tdt4160RiscvRoute
@@ -434,6 +442,7 @@ export interface FileRoutesById {
   '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
   '/tdt4160/flersykel': typeof Tdt4160FlersykelRoute
   '/tdt4160/formelark': typeof Tdt4160FormelarkRoute
+  '/tdt4160/maal': typeof Tdt4160MaalRoute
   '/tdt4160/notater': typeof Tdt4160NotaterRouteWithChildren
   '/tdt4160/ov': typeof Tdt4160OvRoute
   '/tdt4160/pdf': typeof Tdt4160PdfRoute
@@ -489,6 +498,7 @@ export interface FileRouteTypes {
     | '/tdt4160/flashkort'
     | '/tdt4160/flersykel'
     | '/tdt4160/formelark'
+    | '/tdt4160/maal'
     | '/tdt4160/notater'
     | '/tdt4160/ov'
     | '/tdt4160/pdf'
@@ -538,6 +548,7 @@ export interface FileRouteTypes {
     | '/tdt4160/flashkort'
     | '/tdt4160/flersykel'
     | '/tdt4160/formelark'
+    | '/tdt4160/maal'
     | '/tdt4160/ov'
     | '/tdt4160/pdf'
     | '/tdt4160/riscv'
@@ -589,6 +600,7 @@ export interface FileRouteTypes {
     | '/tdt4160/flashkort'
     | '/tdt4160/flersykel'
     | '/tdt4160/formelark'
+    | '/tdt4160/maal'
     | '/tdt4160/notater'
     | '/tdt4160/ov'
     | '/tdt4160/pdf'
@@ -749,6 +761,13 @@ declare module '@tanstack/react-router' {
       path: '/formelark'
       fullPath: '/tdt4160/formelark'
       preLoaderRoute: typeof Tdt4160FormelarkRouteImport
+      parentRoute: typeof Tdt4160RouteRoute
+    }
+    '/tdt4160/maal': {
+      id: '/tdt4160/maal'
+      path: '/maal'
+      fullPath: '/tdt4160/maal'
+      preLoaderRoute: typeof Tdt4160MaalRouteImport
       parentRoute: typeof Tdt4160RouteRoute
     }
     '/tdt4160/notater': {
@@ -1043,6 +1062,7 @@ interface Tdt4160RouteRouteChildren {
   Tdt4160FlashkortRoute: typeof Tdt4160FlashkortRoute
   Tdt4160FlersykelRoute: typeof Tdt4160FlersykelRoute
   Tdt4160FormelarkRoute: typeof Tdt4160FormelarkRoute
+  Tdt4160MaalRoute: typeof Tdt4160MaalRoute
   Tdt4160NotaterRoute: typeof Tdt4160NotaterRouteWithChildren
   Tdt4160OvRoute: typeof Tdt4160OvRoute
   Tdt4160PdfRoute: typeof Tdt4160PdfRoute
@@ -1065,6 +1085,7 @@ const Tdt4160RouteRouteChildren: Tdt4160RouteRouteChildren = {
   Tdt4160FlashkortRoute: Tdt4160FlashkortRoute,
   Tdt4160FlersykelRoute: Tdt4160FlersykelRoute,
   Tdt4160FormelarkRoute: Tdt4160FormelarkRoute,
+  Tdt4160MaalRoute: Tdt4160MaalRoute,
   Tdt4160NotaterRoute: Tdt4160NotaterRouteWithChildren,
   Tdt4160OvRoute: Tdt4160OvRoute,
   Tdt4160PdfRoute: Tdt4160PdfRoute,

@@ -5,6 +5,7 @@
 //  problems/<eks>:<oppg>   ProblemState   egenvurdering av en eksamensoppgave, f.eks. problems/d25:1.1
 //  questions/<tema>.<id>   QuestionState  egenvurdering av et kontrollspørsmål
 //  cards/<id>              CardState      egenvurdering av et flashkort (formler, fallgruver, oppgavetyper, fra forelesningene)
+//  goals/<mål>.<punkt>     GoalState      egenvurdering av et punkt i læringsutbyttet, f.eks. goals/T3.1.kontrollord (data/goals)
 //  answers/<eks>:<oppg>    AnswerState    ditt eget svar på en eksamensoppgave, f.eks. answers/d25:1.1: tekst (Md), felt eller valgte alternativer
 //  videos/<forel>-<del>   VideoState     sett (manuelt/auto), sist åpnet og avspilte deler (maks 200), f.eks. videos/f4-1
 //  comments/<id>          Comment        notat til et opptak (video: <forel>-<del>), med valgfritt tidspunkt (lib/comments.ts og src/shared/video)
@@ -12,7 +13,7 @@
 //  pages/<id>             Page           egne notatsider med BlockNote-blokker
 //  notes/<id>             Note           sidenotat til en side, med valgfritt sitat (lib/notes.ts og src/shared/sidenotes)
 //  tdt4160:filer (IndexedDB)             bildefiler som blokkene peker til med fil:<id>
-//  events/<id>             hendelseslogg  (store.log): 'problem', 'question', 'card', 'choice', 'tasktype', 'drill' og 'exam'
+//  events/<id>             hendelseslogg  (store.log): 'problem', 'question', 'card', 'goal', 'choice', 'tasktype', 'drill' og 'exam'
 //  eksamen-tid             { [eksamen]: ExamTimerState }  eksamen på tid som pågår (components/ExamTimer.tsx)
 //  eksamen-resultat        { [eksamen]: ExamResult }      siste levering på tid per eksamen
 //  chat-id                 string         tilfeldig id til live chat; navnet regnes ut fra den (src/chat)
@@ -38,6 +39,9 @@
 //  ui:hopp-stillhet       boolean        hopp over stillhet i opptakene (src/shared/video/SkipSilence.tsx)
 //  ui:video-bredde         number         bredden på videospilleren i piksler, 0 er normal (components/ResizablePlayer.tsx)
 //  ui:motivasjon-vist   number         da popupen etter tre feil på rad sist ble vist (components/Motivation.tsx, maks én gang i timen)
+//  ui:maal-modus           'les' | 'ov'   læringsmålsiden: les alt eller gå gjennom ett og ett punkt
+//  ui:maal-filter          'alle' | 'igjen'   alle punkter, eller bare de du ikke kan ennå
+//  ui:maal-svar            boolean        svarene vises uten å trykke (lesemodus)
 //  ui:datasti             'utforsk' | 'kontroll' | 'baklengs'   modusen i datastien på T3 (components/Datapath.tsx)
 //  ui:flersykel           'utforsk' | 'kontroll' | 'baklengs'   modusen i flersykelprosessoren på T4 (components/Multicycle.tsx)
 //  ui:samleband           'utforsk' | 'ov'   modusen i samlebåndet på T5 (components/Pipeline.tsx)
@@ -59,6 +63,7 @@ export const levelSlug = (l: Level | undefined) => (l === undefined ? 'ny' : (['
 export type ProblemState = { level?: Level }
 export type QuestionState = { level?: Level }
 export type CardState = { level?: Level }
+export type GoalState = { level?: Level }
 export type TaskTypeState = { done?: boolean }
 /**
  * Det du selv har skrevet som svar på en eksamensoppgave (components/MyAnswer.tsx). `text` er tekstboksen (Md), `fields`
@@ -79,6 +84,7 @@ export function setVideoSeen(key: string, seen: boolean) {
 export type ProblemEvent = { ref: string; level: Level | null }
 export type QuestionEvent = { ref: string; level: Level | null }
 export type CardEvent = { ref: string; level: Level | null }
+export type GoalEvent = { ref: string; level: Level | null }
 export type ChoiceEvent = { ref: string; ok: boolean }
 export type TaskTypeEvent = { ref: string; done: boolean }
 export type DrillEvent = { drill: string; ok: boolean }
@@ -100,8 +106,13 @@ export function setCardLevel(id: string, level: Level | undefined) {
   store.log<CardEvent>('card', { ref: id, level: level ?? null })
 }
 
+export function setGoalLevel(key: string, level: Level | undefined) {
+  store.put<GoalState>('goals', key, { level })
+  store.log<GoalEvent>('goal', { ref: key, level: level ?? null })
+}
+
 /** Egenvurderingene som oppslag: nøkkel → nivå. */
-export function useLevels(collection: 'problems' | 'questions' | 'cards'): Record<string, Level | undefined> {
+export function useLevels(collection: 'problems' | 'questions' | 'cards' | 'goals'): Record<string, Level | undefined> {
   const rows = store.useRows<ProblemState>(collection)
   const out: Record<string, Level | undefined> = {}
   for (const r of rows) out[r.id] = r.level

@@ -453,6 +453,12 @@ a.chip:visited { color: var(--ink); }
 .prob-pts { font-size: 0.8125rem; color: var(--muted); }
 .answer { border-left: 2px solid color-mix(in srgb, var(--kan) 60%, transparent); padding-left: 12px; display: flex; flex-direction: column; gap: 10px; }
 .answer-label { font-size: 0.875rem; font-weight: 600; color: var(--kan); }
+
+/* ── Læringsmål (routes/tdt4160/maal.tsx) ──────────────── */
+.goal-said { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: var(--r); background: var(--well); }
+.goal-said .answer-label { color: var(--accent); }
+.goal-card { font-size: 1.125rem; font-weight: 600; color: var(--strong); padding: 14px 16px; border-radius: var(--r); background: var(--well); border: 1px solid var(--line); }
+.goal-card p { margin: 0; }
 .figure-win .sunken { font-size: 0.9375rem; }
 .oos { font-size: 0.8125rem; background: color-mix(in srgb, var(--orange) 16%, var(--paper)); color: var(--ink); padding: 1px 8px; border-radius: var(--r-sm); }
 
