@@ -30,7 +30,7 @@ function Goals() {
   const levels = useLevels('goals')
   const [mode, setMode] = store.useStored<Mode>('ui:maal-modus', 'les')
   const [filter, setFilter] = store.useStored<Filter>('ui:maal-filter', 'alle')
-  const [order, setOrder] = useState<Order>('pensum')
+  const [order, setOrder] = store.useStored<Order>('ui:maal-rekkefolge', 'pensum')
   const lv = (key: string) => (hydrated ? levels[key] : undefined)
 
   const sorted = useMemo(() => (order === 'pensum' ? goals : [...goals].sort((a, b) => examWeight(b) - examWeight(a))), [order])
@@ -263,6 +263,8 @@ function PointItem({ goal, point, level, open }: { goal: Goal; point: GoalPoint;
   )
 }
 
+const DONE = 'ferdig'
+
 /** Ett punkt om gangen: tenk gjennom svaret, vis det, vurder deg selv, og neste kommer. */
 function Walkthrough({ goals, filter, lv, ready }: { goals: Goal[]; filter: Filter; lv: Lv; ready: boolean }) {
   // Køen låses når gjennomgangen starter, så et punkt du nettopp merket «kan» ikke forsvinner under deg.
@@ -270,12 +272,25 @@ function Walkthrough({ goals, filter, lv, ready }: { goals: Goal[]; filter: Filt
     const pts: PointRef[] = goals.flatMap((goal) => goal.points.map((point) => ({ goal, point, key: `${goal.id}.${point.id}` })))
     return filter === 'alle' ? pts : pts.filter((p) => lv(p.key) !== 2)
   }, [goals, filter, ready])
-  const [i, setI] = useState(0)
+  // Hvor du er, lagres som punktet (ikke som et tall), så du kommer tilbake til det samme punktet selv om rekkefølgen
+  // eller utvalget er byttet. Finnes det ikke i køen lenger (du merket det «kan»), fortsetter du med det neste.
+  const [pos, setPos] = store.useStored<string>('ui:maal-punkt', '')
+  const i = useMemo(() => {
+    if (pos === DONE) return queue.length
+    const at = queue.findIndex((p) => p.key === pos)
+    if (at >= 0 || !pos) return Math.max(at, 0)
+    const all = goals.flatMap((g) => g.points.map((p) => `${g.id}.${p.id}`))
+    const from = all.indexOf(pos)
+    if (from < 0) return 0
+    const next = queue.findIndex((p) => all.indexOf(p.key) > from)
+    return next < 0 ? queue.length : next
+  }, [pos, queue, goals])
   const [open, setOpen] = useState(false)
   const cur = queue[Math.min(i, queue.length - 1)]
 
   const go = (n: number) => {
-    setI(Math.max(0, Math.min(n, queue.length)))
+    const to = Math.max(0, Math.min(n, queue.length))
+    setPos(to >= queue.length ? DONE : queue[to].key)
     setOpen(false)
   }
   const rate = (level: Level | undefined) => {

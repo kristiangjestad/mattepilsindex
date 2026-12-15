@@ -42,6 +42,8 @@
 //  ui:maal-modus           'les' | 'ov'   læringsmålsiden: les alt eller gå gjennom ett og ett punkt
 //  ui:maal-filter          'alle' | 'igjen'   alle punkter, eller bare de du ikke kan ennå
 //  ui:maal-svar            boolean        svarene vises uten å trykke (lesemodus)
+//  ui:maal-rekkefolge      'pensum' | 'eksamen'   målene i pensumrekkefølge, eller de som oftest er på eksamen først
+//  ui:maal-punkt           string         punktet du er på i gjennomgangen ('T3.1.kontrollord'), 'ferdig' etter siste
 //  ui:datasti             'utforsk' | 'kontroll' | 'baklengs'   modusen i datastien på T3 (components/Datapath.tsx)
 //  ui:flersykel           'utforsk' | 'kontroll' | 'baklengs'   modusen i flersykelprosessoren på T4 (components/Multicycle.tsx)
 //  ui:samleband           'utforsk' | 'ov'   modusen i samlebåndet på T5 (components/Pipeline.tsx)
