@@ -459,6 +459,29 @@ a.chip:visited { color: var(--ink); }
 .goal-said .answer-label { color: var(--accent); }
 .goal-card { font-size: 1.125rem; font-weight: 600; color: var(--strong); padding: 14px 16px; border-radius: var(--r); background: var(--well); border: 1px solid var(--line); }
 .goal-card p { margin: 0; }
+.goal-src { font-size: 0.8125rem; }
+/* Gjennomgangen: mål øverst, spørsmålet stort, svaret i seksjoner, vurdering og navigasjon nederst. */
+.gw { display: flex; flex-direction: column; gap: 14px; }
+.gw-goal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.gw-id { font-family: var(--mono); font-weight: 700; color: var(--accent); }
+.gw-title { font-weight: 600; color: var(--strong); }
+.gw-tags { display: flex; gap: 6px; margin-left: auto; }
+.gw-tag { font-size: 0.75rem; color: var(--muted); background: var(--hover); padding: 1px 8px; border-radius: var(--r-sm); white-space: nowrap; }
+.gw-tag.hot { color: var(--strong); background: color-mix(in srgb, var(--orange) 22%, var(--paper)); }
+.gw .goal-card { font-size: 1.25rem; padding: 22px 20px; line-height: 1.4; }
+.gw-reveal { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 0 4px; }
+.gw-reveal p { margin: 0; }
+.gw-reveal kbd { margin-left: 6px; opacity: 0.8; }
+.gw .answer { gap: 12px; }
+.gw-rate { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; padding: 12px; border-radius: var(--r); border: 1px dashed var(--line); opacity: 0.6; }
+.gw-rate.on { opacity: 1; border-style: solid; background: var(--well); }
+.gw-label { font-size: 0.875rem; font-weight: 600; }
+.gw-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--dash); padding-top: 12px; }
+.gw-nav .ux-keys { margin: 0; text-align: center; }
+.gw-more { font-size: 0.875rem; }
+.gw-more > summary { color: var(--muted); cursor: pointer; }
+.gw-more[open] { display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 560px) { .gw-nav .ux-keys { display: none; } .gw-tags { margin-left: 0; } }
 .figure-win .sunken { font-size: 0.9375rem; }
 .oos { font-size: 0.8125rem; background: color-mix(in srgb, var(--orange) 16%, var(--paper)); color: var(--ink); padding: 1px 8px; border-radius: var(--r-sm); }
 

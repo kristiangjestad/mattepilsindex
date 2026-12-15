@@ -45,6 +45,7 @@ function Goals() {
         title="Læringsmål"
         status={[`${allPoints.length} punkter i ${goals.length} mål`, `${known} kan`, `${shaky} usikre`]}
       >
+        {mode === 'les' && (
         <p className="muted" style={{ margin: 0 }}>
           Hvert punkt i læringsutbyttet med et kort svar, hva Magnus la vekt på i forelesningene, lysbildene, stedene i opptakene og eksamensoppgavene som prøver det. «{recentExamCount} sett» er eksamenene med dagens pensum. Alt han sa om eksamen står på{' '}
           <Link to="/tdt4160/transkripsjon" hash="eksamen">
@@ -52,7 +53,8 @@ function Goals() {
           </Link>
           .
         </p>
-        <Progress done={known} total={allPoints.length} label="Punkter du kan" />
+        )}
+        {mode === 'les' && <Progress done={known} total={allPoints.length} label="Punkter du kan" />}
         <div className="row">
           <div className="lvl-pick" role="group" aria-label="Modus">
             <button type="button" className="btn btn-sm" aria-pressed={mode === 'les'} onClick={() => setMode('les')}>
@@ -213,10 +215,11 @@ function GoalMoments({ goal }: { goal: Goal }) {
 }
 
 /** Svaret, foreleserens vinkling, lysbildene og eksamensoppgavene til et punkt. */
-function PointBody({ point }: { point: GoalPoint }) {
+function PointBody({ point, labelled }: { point: GoalPoint; labelled?: boolean }) {
   const exam = point.exam ?? []
   return (
     <div className="answer">
+      {labelled && <span className="answer-label">Svar</span>}
       <Md>{point.answer}</Md>
       {point.said && (
         <div className="goal-said">
@@ -225,7 +228,8 @@ function PointBody({ point }: { point: GoalPoint }) {
         </div>
       )}
       {(point.slides?.length || exam.length > 0) && (
-        <div className="row" style={{ fontSize: '0.8125rem' }}>
+        <div className="row goal-src">
+          <span className="muted">Kilder:</span>
           {point.slides?.map((s) => <Slide key={s} ref_={s} />)}
           <ExamChips refs={exam} />
         </div>
@@ -294,39 +298,61 @@ function Walkthrough({ goals, filter, lv, ready }: { goals: Goal[]; filter: Filt
     )
 
   const { goal, point, key } = cur
+  const nth = goal.points.indexOf(point) + 1
+  const w = examWeight(goal)
   return (
-    <Win
-      icon="joystick"
-      title={`${goal.id} ${goal.title}`}
-      menu={<GoalMeta goal={goal} />}
-      status={[`${i + 1} av ${queue.length}`, `${queue.length - i - 1} igjen`]}
-    >
+    <Win icon="joystick" title="Gjennomgang" status={[`${i + 1} av ${queue.length}`, `${queue.length - i - 1} igjen`]} bodyClass="gw">
       <Progress done={i} total={queue.length} label="Gjennomgått" />
-      <GoalExams goal={goal} />
-      <GoalMoments goal={goal} />
+
+      <div className="gw-goal">
+        <span className="gw-id">{goal.id}</span>
+        <span className="gw-title">{goal.title}</span>
+        <span className="gw-tags">
+          <span className="gw-tag">
+            punkt {nth} av {goal.points.length}
+          </span>
+          <span className={`gw-tag ${w >= 3 ? 'hot' : ''}`} title="Eksamenene med dagens pensum som har en oppgave på målet">
+            {w ? `${w} av ${recentExamCount} sett` : 'sjelden på eksamen'}
+          </span>
+        </span>
+      </div>
+
       <div className="goal-card">
         <Md>{point.text}</Md>
       </div>
-      <p className="muted" style={{ margin: 0 }}>
-        Forklar det høyt eller skriv det ned før du ser svaret.
-      </p>
-      <div className="row">
-        <button type="button" className="btn btn-sm" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? 'Skjul svar' : 'Vis svar'}
-        </button>
-        <span style={{ flex: 1 }} />
+
+      {open ? (
+        <PointBody point={point} labelled />
+      ) : (
+        <div className="gw-reveal">
+          <p className="muted">Forklar det høyt eller skriv det ned først.</p>
+          <button type="button" className="btn btn-primary" onClick={() => setOpen(true)}>
+            Vis svar <kbd>F</kbd>
+          </button>
+        </div>
+      )}
+
+      <div className={`gw-rate ${open ? 'on' : ''}`}>
+        <span className="gw-label">Hvor godt kunne du det?</span>
         <LevelPicker label="Hvor godt kan du dette?" level={ready ? lv(key) : undefined} disabled={!ready} onChange={rate} />
       </div>
-      {open && <PointBody point={point} />}
-      <div className="row">
+
+      <div className="gw-nav">
         <button type="button" className="btn btn-sm" onClick={() => go(i - 1)} disabled={i === 0}>
           ← Forrige
         </button>
+        <PracticeKeys answer="svar" />
         <button type="button" className="btn btn-sm" onClick={() => go(i + 1)}>
           Hopp over →
         </button>
       </div>
-      <PracticeKeys answer="svar" />
+
+      <details className="gw-more">
+        <summary>Mer om {goal.id}: pensum, eksamen og opptak</summary>
+        <GoalMeta goal={goal} />
+        <GoalExams goal={goal} />
+        <GoalMoments goal={goal} />
+      </details>
     </Win>
   )
 }
